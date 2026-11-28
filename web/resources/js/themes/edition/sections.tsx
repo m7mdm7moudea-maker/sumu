@@ -12,8 +12,8 @@ import { waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { ProductCardData, StoreShared } from '@/types/store';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, BookOpen, Images, ListOrdered, Navigation, Palette, Shirt, Star, Wind } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, BookOpen, Images, ListOrdered, Palette, Shirt, Star, Wind } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { LOOKS, media, type HomeProps } from '../types';
 import { Cover, type CoverProps } from './cover';
 import { useReveal, useScrollVar } from './use-scroll-var';
@@ -83,139 +83,6 @@ const cover: SectionDef<CoverProps> = {
             <Cover {...p} />
         </div>
     ),
-};
-
-/* ───────────────────────── chapter navigation ───────────────────────── */
-
-const CHAPTERS = [
-    { id: 'ch-collection', label: 'الكوليكشن', legacy: 'c1' },
-    { id: 'ch-colors', label: 'الألوان', legacy: 'c2' },
-    { id: 'ch-fabric', label: 'الخامة', legacy: 'c3' },
-    { id: 'ch-looks', label: 'الإطلالات', legacy: 'c4' },
-    { id: 'ch-reviews', label: 'آراء', legacy: 'c5' },
-    { id: 'ch-order', label: 'اطلبي', legacy: 'c6' },
-] as const;
-
-interface NavProps {
-    showIndex: boolean;
-    items: { label: Bi; chapter: string }[];
-    ariaLabel: Bi;
-    /** labels saved before the list existed (c1…c6) keep applying until the owner edits the list */
-    c1?: Bi;
-    c2?: Bi;
-    c3?: Bi;
-    c4?: Bi;
-    c5?: Bi;
-    c6?: Bi;
-}
-
-function ChapterNav({ props }: { props: NavProps }) {
-    const tr = useTr();
-    const [active, setActive] = useState<string | null>(null);
-    // chapters that really exist on this page (a link to a missing chapter would do nothing)
-    const [present, setPresent] = useState<Set<string> | null>(null);
-    const bar = useRef<HTMLDivElement>(null);
-
-    const chapters = props.items.flatMap((it) => {
-        const def = CHAPTERS.find((c) => c.id === it.chapter);
-        if (!def || (present && !present.has(def.id))) return [];
-        const own = tr(it.label);
-        const legacy = props[def.legacy];
-        // an untouched default label + a custom label saved the old way → keep the old one
-        const label = legacy && it.label.ar === def.label && !it.label.en ? tr(legacy) || own : own;
-        return [{ id: def.id as string, label: label || tr(bi(def.label)) }];
-    });
-    const key = chapters.map((c) => c.id).join();
-
-    useEffect(() => setPresent(new Set(CHAPTERS.map((c) => c.id as string).filter((id) => document.getElementById(id)))), []);
-
-    useEffect(() => {
-        const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' });
-        key.split(',').forEach((id) => {
-            const el = id && document.getElementById(id);
-            if (el) io.observe(el);
-        });
-        // hide the bar while the cover is on screen
-        const cover = document.getElementById('ch-cover');
-        const coverIo = new IntersectionObserver(([e]) => e.isIntersecting && setActive(null), { threshold: 0.4 });
-        if (cover) coverIo.observe(cover);
-        return () => {
-            io.disconnect();
-            coverIo.disconnect();
-        };
-    }, [key]);
-
-    // keep the active pill centred in the bar — scroll the bar only, never the page
-    useEffect(() => {
-        const el = bar.current?.querySelector<HTMLElement>(`[data-ch="${active}"]`);
-        const b = bar.current;
-        if (!el || !b) return;
-        const target = el.offsetLeft + el.offsetWidth / 2 - b.clientWidth / 2; // LTR coordinates
-        const left = document.documentElement.dir === 'rtl' ? target - (b.scrollWidth - b.clientWidth) : target;
-        b.scrollTo({ left, behavior: 'smooth' });
-    }, [active]);
-
-    if (!props.showIndex || chapters.length === 0) return null;
-    const visible = active !== null;
-
-    return (
-        <nav aria-label={tr(props.ariaLabel)} className={cn('pointer-events-none fixed inset-x-0 top-16 z-30 transition duration-500', visible ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0')}>
-            <div
-                ref={bar}
-                className={cn(
-                    'ed-scrollbar-none mx-auto flex w-full gap-2 overflow-x-auto bg-[var(--ed-paper)]/85 px-4 py-2 shadow-[0_8px_20px_-18px_rgba(0,0,0,.6)] backdrop-blur-md',
-                    'lg:mt-3 lg:w-fit lg:max-w-3xl lg:gap-1 lg:rounded-full lg:px-2 lg:py-1.5 lg:shadow-[0_14px_34px_-18px_rgba(0,0,0,.55)] lg:ring-1 lg:ring-[var(--ed-camel)]/25',
-                    visible && 'pointer-events-auto',
-                )}
-            >
-                {chapters.map((c, i) => (
-                    <a
-                        key={c.id + i}
-                        href={`#${c.id}`}
-                        data-ch={c.id}
-                        className={cn(
-                            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition lg:px-3.5',
-                            c.id === active ? 'bg-[var(--ed-chip)] text-[var(--ed-chip-ink)]' : 'text-[var(--ed-ink)]/60 hover:text-[var(--ed-ink)]',
-                        )}
-                    >
-                        <span className="ed-num">{pad(i + 1)}</span>
-                        {c.label}
-                    </a>
-                ))}
-            </div>
-        </nav>
-    );
-}
-
-const nav: SectionDef<NavProps> = {
-    type: 'edition.nav',
-    label: 'شريط المحطات',
-    description: 'شريط التنقل بين المحطات بيظهر مع النزول',
-    icon: Navigation,
-    fields: [
-        { kind: 'toggle', key: 'showIndex', label: 'إظهار فهرس الفصول' },
-        {
-            kind: 'list',
-            key: 'items',
-            label: 'المحطات',
-            itemLabel: 'محطة',
-            max: 8,
-            hint: 'المحطة اللي مش موجودة في الصفحة بتتخطى لوحدها.',
-            showIf: { key: 'showIndex', value: true },
-            fields: [
-                { kind: 'text', key: 'label', label: 'الاسم' },
-                { kind: 'select', key: 'chapter', label: 'بتودّي لأنهي محطة؟', options: CHAPTERS.map((c, i) => ({ value: c.id, label: `المحطة ${i + 1} — ${c.label}` })) },
-            ],
-            newItem: () => ({ label: bi(''), chapter: CHAPTERS[0].id }),
-        },
-        { kind: 'text', key: 'ariaLabel', label: 'وصف الشريط (لقارئ الشاشة)' },
-    ],
-    defaults: () => ({
-        showIndex: true,
-        items: CHAPTERS.map((c) => ({ label: bi(c.label), chapter: c.id })),
-        ariaLabel: bi('فصول الإصدار'),
-    }),
-    Component: ({ props }) => <ChapterNav props={props} />,
 };
 
 /* ───────────────────────── 1 · collection ───────────────────────── */
@@ -804,10 +671,10 @@ const end: SectionDef<EndProps> = {
 
 /* ───────────────────────── theme exports ───────────────────────── */
 
-export const editionSections: SectionDef[] = [cover, nav, collection, colors, fabric, looks, reviews, end];
+export const editionSections: SectionDef[] = [cover, collection, colors, fabric, looks, reviews, end];
 
 export const editionDefaultLayout = (): SectionInstance[] =>
-    ['cover', 'nav', 'collection', 'colors', 'fabric', 'looks', 'reviews', 'end'].map((name) => ({ id: `edition-${name}`, type: `edition.${name}`, props: {} }));
+    ['cover', 'collection', 'colors', 'fabric', 'looks', 'reviews', 'end'].map((name) => ({ id: `edition-${name}`, type: `edition.${name}`, props: {} }));
 
 export function EditionShell({ children }: { children: ReactNode }) {
     return (

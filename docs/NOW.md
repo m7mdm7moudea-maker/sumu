@@ -24,9 +24,10 @@
 
 ## التشغيل
 - preview اسمه `sumu` في `.claude/launch.json` (Laravel على 8000 + Vite). شوف الأول لو شغال: `Get-NetTCPConnection -LocalPort 8000 -State Listen`.
-- داخل `web/`: `php artisan migrate:fresh --seed` · `php artisan test` (222 اختبار، لازم كلها خضرا) · `node tools/check-i18n.js` (0 missing) · `npm run build`.
+- داخل `web/`: `php artisan migrate:fresh --seed` · `php artisan test` (224 اختبار، لازم كلها خضرا) · `npm run build`. من جذر الريبو: `node tools/check-i18n.js` (0 missing).
+- `npx tsc --noEmit` فيه غلطة قديمة في `pages/auth/reset-password.tsx` من الـ starter kit — مش مننا، تجاهلها.
 - محليًا SQLite (الاستضافة MySQL). أدمن تجريبي: admin@sumu.test / password. حساب صاحب المشروع من `OWNER_*` في `.env` بس.
-- **worktree تاني:** `D:\Work\sumu-site` على برانش `site-review` (preview اسمه `sumu-site`، بورت 8100). فيه commit واحد لسه متدمجش في master: `6f0155b` (سهم الرجوع لفوق + شيل شريط فصول إصدار). اسأل صاحب المشروع: ندمجه ولا نسيبه؟
+- **worktree تاني:** `D:\Work\sumu-site` على برانش `site-review` (preview اسمه `sumu-site`، بورت 8100) — اتدمج كله في master (2026-11-28). شريط فصول إصدار اتشال بقرار صاحب المشروع، وبقى فيه سهم "ارجعي لفوق".
 
 ## فين تلاقي إيه (افتح السكشن بس)
 | محتاج | الملف |
