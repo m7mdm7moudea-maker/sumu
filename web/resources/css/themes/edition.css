@@ -314,3 +314,8 @@ html[data-store][data-theme='edition'] .ed-fan-card:focus-visible {
         box-shadow: 0 34px 60px -22px rgb(23 10 27 / 0.75);
     }
 }
+
+/* the home page ends on the dark "order" chapter: the footer follows it directly (no light strip between two dark blocks) */
+html[data-store][data-theme='edition'] main:has(#ch-order:last-child, :last-child > #ch-order) + footer {
+    margin-top: 0;
+}

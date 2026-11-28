@@ -1,5 +1,7 @@
 import { Lightbox, type LightboxImage } from '@/components/store/lightbox';
 import { ColorDots } from '@/components/store/product-card';
+import { manualShots, pickReviews, TextReviewCard, type ReviewSource } from '@/components/store/review-cards';
+import { reviewSourceField } from '@/content/reviews';
 import { imgAttrs, linkProps, useTr } from '@/content/helpers';
 import type { Bi, SectionDef, SectionInstance } from '@/content/types';
 import { bi } from '@/content/types';
@@ -563,6 +565,7 @@ interface ReviewsProps {
     kicker: Bi;
     title: Bi;
     alt: Bi;
+    source: ReviewSource;
     shots: { image: string }[];
 }
 
@@ -571,19 +574,21 @@ const TILT = ['-rotate-3', 'rotate-2', '-rotate-1', 'rotate-3', '-rotate-2', 'ro
 const reviews: SectionDef<ReviewsProps> = {
     type: 'edition.reviews',
     label: 'المحطة: آراء العميلات',
-    description: 'صور رسايل العميلات مائلة وتتكبّر بالضغط',
+    description: 'رسايل وآراء العميلات مائلة كالأوراق، والصور بتتكبّر بالضغط',
     icon: Star,
     fields: [
         numField,
         kickerField,
         { kind: 'text', key: 'title', label: 'العنوان' },
         { kind: 'text', key: 'alt', label: 'وصف الصور (لمحركات البحث)' },
+        reviewSourceField,
         {
             kind: 'list',
             key: 'shots',
             label: 'الصور',
             itemLabel: 'صورة',
             max: 12,
+            showIf: { key: 'source', value: 'manual' },
             fields: [{ kind: 'image', key: 'image', label: 'الصورة' }],
             newItem: () => ({ image: '' }),
         },
@@ -593,22 +598,30 @@ const reviews: SectionDef<ReviewsProps> = {
         kicker: bi('المحطة الخامسة'),
         title: bi('من رسايلكم'),
         alt: bi('رأي عميلة من سمو'),
+        source: 'dashboard',
         shots: [1, 2, 3, 4, 5, 6].map((i) => ({ image: `/media/review-${i}-800.webp` })),
     }),
-    Component: ({ props: p }) => {
+    Component: ({ props: p, data }) => {
         const { t } = useI18n();
         const tr = useTr();
         const [open, setOpen] = useState<number | null>(null);
-        const viewer: LightboxImage[] = p.shots.map((s) => ({ url: s.image, alt: tr(p.alt) }));
+        const items = pickReviews(p.source, manualShots(p.shots), data.reviews);
+        if (items.length === 0) return null;
+        const shots = items.filter((r) => r.kind === 'screenshot');
+        const viewer: LightboxImage[] = shots.map((s) => ({ url: s.image!, alt: tr(p.alt) }));
         return (
             <section id="ch-reviews" className="ed-paper scroll-mt-16 py-28">
                 <ChapterHead n={p.n} kicker={tr(p.kicker)} title={tr(p.title)} />
-                <div className="ed-scrollbar-none mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pt-4 pb-10 md:mx-auto md:grid md:max-w-5xl md:grid-cols-3 md:overflow-visible">
-                    {p.shots.map((s, i) => (
-                        <Reveal key={i} delay={(i % 3) * 0.1} className={cn('w-[68vw] shrink-0 snap-center md:w-auto', TILT[i % TILT.length])}>
-                            <button type="button" onClick={() => setOpen(i)} className="block w-full cursor-zoom-in transition hover:-translate-y-1" aria-label={t('تكبير الصورة')}>
-                                <img src={s.image} alt={tr(p.alt)} loading="lazy" decoding="async" className="w-full rounded-2xl bg-[var(--ed-card)] p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
-                            </button>
+                <div className="ed-scrollbar-none mt-12 flex snap-x snap-mandatory items-center gap-5 overflow-x-auto px-6 pt-4 pb-10 md:mx-auto md:grid md:max-w-5xl md:grid-cols-3 md:overflow-visible">
+                    {items.map((r, i) => (
+                        <Reveal key={r.id} delay={(i % 3) * 0.1} className={cn('w-[68vw] shrink-0 snap-center md:w-auto', TILT[i % TILT.length])}>
+                            {r.kind === 'screenshot' && r.image ? (
+                                <button type="button" onClick={() => setOpen(shots.indexOf(r))} className="block w-full cursor-zoom-in transition hover:-translate-y-1" aria-label={t('تكبير الصورة')}>
+                                    <img src={r.image} alt={tr(p.alt)} loading="lazy" decoding="async" className="w-full rounded-2xl bg-[var(--ed-card)] p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
+                                </button>
+                            ) : r.kind === 'text' ? (
+                                <TextReviewCard review={r} look="edition" />
+                            ) : null}
                         </Reveal>
                     ))}
                 </div>

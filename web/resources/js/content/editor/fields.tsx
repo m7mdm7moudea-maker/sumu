@@ -18,7 +18,7 @@ const areaCls = 'border-input bg-background focus-visible:ring-ring w-full round
 export function Fields({ fields, values, onChange, data }: { fields: Field[]; values: Values; onChange: (v: Values) => void; data: HomeProps }) {
     return (
         <div className="grid gap-4">
-            {fields.map((f) => (
+            {fields.filter((f) => !f.showIf || values[f.showIf.key] === f.showIf.value).map((f) => (
                 <FieldControl key={f.key} field={f} value={values[f.key]} onChange={(v) => onChange({ ...values, [f.key]: v })} data={data} />
             ))}
         </div>

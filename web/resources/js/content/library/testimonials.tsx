@@ -1,6 +1,8 @@
 import { useTr } from '@/content/helpers';
 import type { Bi, SectionDef } from '@/content/types';
 import { bi } from '@/content/types';
+import { reviewSourceField } from '../reviews';
+import { pickReviews, type ReviewSource } from '@/components/store/review-cards';
 import { MessageSquareQuote, Star } from 'lucide-react';
 import { Head2, headFields } from './shared';
 
@@ -14,6 +16,7 @@ interface Item {
 interface P {
     eyebrow: Bi;
     title: Bi;
+    source: ReviewSource;
     items: Item[];
 }
 
@@ -24,8 +27,10 @@ export const testimonials: SectionDef<P> = {
     icon: MessageSquareQuote,
     fields: [
         ...headFields,
+        { ...reviewSourceField, hint: '«من صفحة آراء العميلات» بتعرض الآراء المكتوبة المميّزة (⭐) من الداشبورد.' },
         {
             kind: 'list',
+            showIf: { key: 'source', value: 'manual' },
             key: 'items',
             label: 'الآراء',
             itemLabel: 'رأي',
@@ -42,15 +47,20 @@ export const testimonials: SectionDef<P> = {
     defaults: () => ({
         eyebrow: bi('من قلوبهم'),
         title: bi('عميلاتنا بيحكوا'),
+        // manual keeps working for sections saved before reviews had a dashboard page
+        source: 'manual',
         items: [
             { name: 'منى أحمد', city: bi('القاهرة'), quote: bi('الخامة ناعمة ومريحة جدًا، واللون زي الصورة بالظبط. أكيد هطلب تاني.'), rating: 5 },
             { name: 'سارة محمود', city: bi('الإسكندرية'), quote: bi('التغليف شيك والشحن جه بسرعة، والخمار ثابت مش بيتحرك طول اليوم.'), rating: 5 },
             { name: 'هدى علي', city: bi('المنصورة'), quote: bi('أحلى حاجة إنه كثيف مش شفاف، ومناسب للشغل والخروج.'), rating: 5 },
         ],
     }),
-    Component: ({ props: p }) => {
+    Component: ({ props: p, data }) => {
         const tr = useTr();
-        const items = p.items.filter((x) => tr(x.quote));
+        const fromDashboard: Item[] = pickReviews('dashboard', [], data.reviews)
+            .filter((r) => r.kind === 'text' && r.body)
+            .map((r) => ({ name: r.name ?? '', city: bi(r.city ?? ''), quote: bi(r.body ?? ''), rating: r.rating ?? 5 }));
+        const items = (p.source === 'dashboard' ? fromDashboard : p.items).filter((x) => tr(x.quote));
         if (items.length === 0) return null;
         return (
             <section className="mt-14">

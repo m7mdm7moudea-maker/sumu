@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Review;
 use App\Support\Localized;
 use App\Support\PageContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +96,8 @@ class StoreController extends Controller
                     'variant' => $v->id,
                 ]))
                 ->unique('color')->values()->take(14),
+            // featured + published customer reviews for the reviews section (dashboard: آراء العميلات)
+            'reviews' => Review::forHome(),
             'content' => $this->content('home'),
         ]);
     }
@@ -164,6 +167,7 @@ class StoreController extends Controller
                 'images' => $product->images->map(fn ($i) => ['url' => $i->url, 'thumb' => $i->thumb_url, 'variant_id' => $i->product_variant_id]),
                 'variants' => $product->variants->map(CatalogPresenter::variant(...)),
             ],
+            'reviews' => Review::forProduct($product),
             'related' => $this->catalog()->where('id', '!=', $product->id)->limit(4)->get()->map(CatalogPresenter::card(...)),
             'meta' => [
                 'title' => $card['name'].' | '.__('سُمو'),

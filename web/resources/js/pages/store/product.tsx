@@ -6,6 +6,7 @@ import { bag, track, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { ProductCardData, ProductDetail, StoreShared } from '@/types/store';
 import { Lightbox } from '@/components/store/lightbox';
+import { TextReviewCard, type ReviewData } from '@/components/store/review-cards';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Check, ChevronLeft, Minus, Plus, ShoppingBag, Truck, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -13,9 +14,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 interface Props {
     product: ProductDetail;
     related: ProductCardData[];
+    /** published reviews written about this product */
+    reviews: ReviewData[];
 }
 
-export default function Product({ product, related }: Props) {
+export default function Product({ product, related, reviews }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, isRtl, money } = useI18n();
     const firstAvailable =
@@ -27,6 +30,8 @@ export default function Product({ product, related }: Props) {
     const galleryRef = useRef<HTMLDivElement>(null);
     const [slide, setSlide] = useState(0);
     const [viewer, setViewer] = useState<number | null>(null);
+    const [shotViewer, setShotViewer] = useState<number | null>(null);
+    const shots = reviews.filter((r) => r.kind === 'screenshot' && r.image);
 
     const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
     const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
@@ -200,6 +205,25 @@ export default function Product({ product, related }: Props) {
                 </div>
             </div>
 
+            {reviews.length > 0 && (
+                <section className="mx-auto max-w-6xl pt-12" aria-labelledby="product-reviews">
+                    <h2 id="product-reviews" className="mb-4 px-4 text-2xl font-bold text-plum-900">
+                        {t('آراء عميلاتنا عن المنتج ده')}
+                    </h2>
+                    <div className="no-scrollbar flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-3">
+                        {reviews.map((r) =>
+                            r.kind === 'screenshot' && r.image ? (
+                                <button type="button" key={r.id} onClick={() => setShotViewer(shots.indexOf(r))} className="w-44 shrink-0 cursor-zoom-in snap-start sm:w-52" aria-label={t('تكبير الصورة')}>
+                                    <img src={r.image} alt={t('رأي عميلة من سمو')} loading="lazy" decoding="async" className="w-full rounded-[18px] shadow-[0_14px_30px_-20px_rgba(42,14,49,.5)] ring-1 ring-black/5" />
+                                </button>
+                            ) : r.kind === 'text' ? (
+                                <TextReviewCard key={r.id} review={{ ...r, product: null }} look="plain" className="w-[80%] shrink-0 snap-start sm:w-80" />
+                            ) : null,
+                        )}
+                    </div>
+                </section>
+            )}
+
             {related.length > 0 && (
                 <section className="mx-auto max-w-6xl px-4 pt-12">
                     <h2 className="mb-4 text-2xl font-bold text-plum-900">{t('ممكن يعجبك كمان')}</h2>
@@ -233,6 +257,7 @@ export default function Product({ product, related }: Props) {
                     </button>
                 )}
             </div>
+            <Lightbox images={shots.map((r) => ({ url: r.image!, alt: t('رأي عميلة من سمو') }))} index={shotViewer} onClose={() => setShotViewer(null)} />
             <Lightbox images={gallery.map((g) => ({ url: g.url, alt: `${product.name} ${variant?.color ?? ''}` }))} index={viewer} onClose={() => setViewer(null)} />
         </StoreLayout>
     );

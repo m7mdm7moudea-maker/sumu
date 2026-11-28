@@ -1,5 +1,7 @@
 import { Lightbox } from '@/components/store/lightbox';
+import { manualShots, pickReviews, TextReviewCard, type ReviewSource } from '@/components/store/review-cards';
 import { ProductCard } from '@/components/store/product-card';
+import { reviewSourceField } from '@/content/reviews';
 import { Highlight, imgAttrs, linkProps, useTr } from '@/content/helpers';
 import type { Bi, SectionDef, SectionInstance } from '@/content/types';
 import { bi } from '@/content/types';
@@ -465,44 +467,58 @@ const lookbook: SectionDef<LookbookProps> = {
     },
 };
 
-/* ───────────────────────── reviews (screenshots) ───────────────────────── */
+/* ───────────────────────── reviews (screenshots + written opinions) ───────────────────────── */
 
-const reviews: SectionDef<{ eyebrow: Bi; title: Bi; images: { image: string }[] }> = {
+interface ReviewsProps {
+    eyebrow: Bi;
+    title: Bi;
+    source: ReviewSource;
+    images: { image: string }[];
+}
+
+const reviews: SectionDef<ReviewsProps> = {
     type: 'noir.reviews',
-    label: 'رسايل العميلات',
-    description: 'صور رسايل العميلات بتتكبّر بالضغط',
+    label: 'آراء العميلات',
+    description: 'رسايل وآراء العميلات من صفحة آراء العميلات، الصور بتتكبّر بالضغط',
     icon: Star,
     fields: [
         ...headFields,
-        { kind: 'list', key: 'images', label: 'الصور', itemLabel: 'صورة', max: 16, fields: [{ kind: 'image', key: 'image', label: 'الصورة' }], newItem: () => ({ image: '' }) },
+        reviewSourceField,
+        { kind: 'list', key: 'images', label: 'الصور', itemLabel: 'صورة', max: 16, showIf: { key: 'source', value: 'manual' }, fields: [{ kind: 'image', key: 'image', label: 'الصورة' }], newItem: () => ({ image: '' }) },
     ],
     defaults: () => ({
         eyebrow: bi('من رسايلكم'),
         title: bi('عميلات سُمو بيقولوا'),
+        source: 'dashboard',
         images: [1, 2, 3, 4, 5, 6].map((n) => ({ image: `/media/review-${n}-800.webp` })),
     }),
-    Component: ({ props: p }) => {
+    Component: ({ props: p, data }) => {
         const tr = useTr();
         const { t } = useI18n();
         const [open, setOpen] = useState<number | null>(null);
-        const imgs = p.images.filter((x) => x.image);
-        if (imgs.length === 0) return null;
+        const items = pickReviews(p.source, manualShots(p.images), data.reviews);
+        if (items.length === 0) return null;
+        const shots = items.filter((r) => r.kind === 'screenshot');
         const alt = t('رأي عميلة من سمو');
         return (
             <section className="noir-grain mt-24 border-y border-[var(--nx-line)] bg-[var(--nx-band)] py-16">
                 <div className="mx-auto max-w-6xl px-5">
                     <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
                 </div>
-                <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
-                    {imgs.map((x, i) => (
-                        <div key={i} className="w-[72%] shrink-0 snap-center rounded-[4px] border border-[var(--nx-gold)]/50 p-1.5 sm:w-72">
-                            <button type="button" onClick={() => setOpen(i)} className="block w-full cursor-zoom-in" aria-label={t('تكبير الصورة')}>
-                                <img {...imgAttrs(x.image, '(min-width: 640px) 18rem, 72vw')} alt={alt} loading="lazy" decoding="async" className="w-full rounded-[2px]" />
-                            </button>
-                        </div>
-                    ))}
+                <div className="no-scrollbar flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-5 pb-2">
+                    {items.map((r) =>
+                        r.kind === 'screenshot' && r.image ? (
+                            <div key={r.id} className="w-[72%] shrink-0 snap-center rounded-[4px] border border-[var(--nx-gold)]/50 p-1.5 sm:w-72">
+                                <button type="button" onClick={() => setOpen(shots.indexOf(r))} className="block w-full cursor-zoom-in" aria-label={t('تكبير الصورة')}>
+                                    <img {...imgAttrs(r.image, '(min-width: 640px) 18rem, 72vw')} alt={alt} loading="lazy" decoding="async" className="w-full rounded-[2px]" />
+                                </button>
+                            </div>
+                        ) : r.kind === 'text' ? (
+                            <TextReviewCard key={r.id} review={r} look="noir" className="w-[78%] shrink-0 snap-center sm:w-80" />
+                        ) : null,
+                    )}
                 </div>
-                <Lightbox images={imgs.map((x) => ({ url: x.image, alt }))} index={open} onClose={() => setOpen(null)} />
+                <Lightbox images={shots.map((x) => ({ url: x.image!, alt }))} index={open} onClose={() => setOpen(null)} />
             </section>
         );
     },

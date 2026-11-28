@@ -1,3 +1,4 @@
+import type { ReviewData } from '@/components/store/review-cards';
 import type { ContentProp, SectionDef, SectionInstance } from '@/content/types';
 import type { ProductCardData, StoreShared } from '@/types/store';
 import type { ComponentType, ReactNode } from 'react';
@@ -10,6 +11,8 @@ export interface HomeProps {
     offers: ProductCardData[];
     products: ProductCardData[];
     palette: { color: string; hex: string | null; image: string; product: string; variant: number }[];
+    /** featured + published customer reviews (dashboard: آراء العميلات) */
+    reviews?: ReviewData[];
     /** editable sections (visual editor) */
     content?: ContentProp;
 }

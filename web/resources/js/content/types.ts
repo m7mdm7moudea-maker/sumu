@@ -31,6 +31,8 @@ interface FieldBase {
     key: string;
     label: string;
     hint?: string;
+    /** show this field only while a sibling select has this value (e.g. the reviews source) */
+    showIf?: { key: string; value: string };
 }
 
 export type Field =

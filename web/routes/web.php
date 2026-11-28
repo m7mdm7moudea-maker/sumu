@@ -38,6 +38,7 @@ Route::middleware(['auth'])->group(function () {
         require __DIR__.'/admin/settings.php';
         require __DIR__.'/admin/content.php';
         require __DIR__.'/admin/pages.php';
+        require __DIR__.'/admin/reviews.php';
     });
 });
 
