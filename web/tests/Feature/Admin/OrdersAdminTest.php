@@ -290,6 +290,21 @@ class OrdersAdminTest extends TestCase
         $this->get(route('admin.customers.index', ['q' => 'سلمى']))->assertOk()->assertInertia(fn (Assert $p) => $p->has('customers.data', 1));
     }
 
+    public function test_customer_paid_total_counts_collected_orders_and_live_deposits_only(): void
+    {
+        $collected = $this->makeOrder();
+        $collected->update(['status' => 'collected']);
+        $live = $this->makeOrder(['payment_method' => 'deposit', 'deposit' => 100]);
+        $returned = $this->makeOrder(['payment_method' => 'deposit', 'deposit' => 50]);
+        $returned->update(['status' => 'returned']);
+        $cancelled = $this->makeOrder(['payment_method' => 'deposit', 'deposit' => 70]);
+        $cancelled->update(['status' => 'cancelled']);
+
+        $this->assertSame($collected->customer_id, $live->customer_id);
+        $this->get(route('admin.customers.show', $collected->customer_id))->assertOk()
+            ->assertInertia(fn (Assert $p) => $p->where('stats.spent', $collected->total + 100));
+    }
+
     public function test_delete_restores_stock_for_tracked_variants(): void
     {
         $v = $this->variants;

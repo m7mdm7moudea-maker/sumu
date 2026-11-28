@@ -46,8 +46,10 @@ class CustomerController extends Controller
         $orders = $customer->orders()->latest('id')->get();
 
         $returns = $orders->whereIn('status', CustomerInsights::RETURN_STATUSES)->count();
-        // money that actually came in: collected orders only
-        $spent = $orders->where('status', 'collected')->sum('total');
+        // money that actually came in: collected orders in full + deposits already paid on orders still in progress
+        $closed = ['collected', 'cancelled', ...CustomerInsights::RETURN_STATUSES];
+        $spent = $orders->where('status', 'collected')->sum('total')
+            + $orders->whereNotIn('status', $closed)->sum('deposit');
 
         return Inertia::render('admin/customers/show', [
             'customer' => [
