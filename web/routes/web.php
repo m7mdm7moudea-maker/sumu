@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\StoreController;
+use App\Http\Controllers\Store\StorePageController;
 use App\Http\Controllers\Store\TrackingController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ Route::get('/', [StoreController::class, 'home'])->name('home');
 Route::get('/offers', [StoreController::class, 'offers'])->name('offers');
 Route::get('/c/{category:slug}', [StoreController::class, 'category'])->name('category');
 Route::get('/p/{product:slug}', [StoreController::class, 'product'])->name('product');
+Route::get('/page/{slug}', [StorePageController::class, 'show'])->name('store.page');
 
 // Checkout
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
@@ -35,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
         require __DIR__.'/admin/users.php';
         require __DIR__.'/admin/settings.php';
         require __DIR__.'/admin/content.php';
+        require __DIR__.'/admin/pages.php';
     });
 });
 
