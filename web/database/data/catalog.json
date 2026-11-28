@@ -294,6 +294,121 @@
                             "is_active": true
                         }
                     ]
+                },
+                {
+                    "slug": "harmala-syrian",
+                    "name": "الحرملة السوري 4 قطع",
+                    "name_en": "Syrian harmala 4-piece set",
+                    "code_prefix": "HRM",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "material": "شيفون فاخر",
+                    "material_en": "Premium chiffon",
+                    "description": "طقم متكامل 4 قطع: حرملة بتغطية راقية وانسيابية، اسكارف، لثمة، وشريطة للتثبيت. خامة شيفون خفيفة وناعمة جدًا في اللبس.",
+                    "variants": [
+                        {
+                            "sku": "HRM-001",
+                            "color": "أوف وايت",
+                            "color_en": "Off-white",
+                            "color_hex": "#F2EEE4",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-002",
+                            "color": "كحلي",
+                            "color_en": "Navy",
+                            "color_hex": "#1F2A44",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-003",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-004",
+                            "color": "بني",
+                            "color_en": "Brown",
+                            "color_hex": "#5C4033",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-005",
+                            "color": "برجاندي",
+                            "color_en": "Burgundy",
+                            "color_hex": "#6D1F2E",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-006",
+                            "color": "بيج",
+                            "color_en": "Beige",
+                            "color_hex": "#D8C3A5",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-007",
+                            "color": "جراي",
+                            "color_en": "Grey",
+                            "color_hex": "#9A9A9A",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "HRM-008",
+                            "color": "رمادي غامق",
+                            "color_en": "Charcoal",
+                            "color_hex": "#4A4A4F",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                },
+                {
+                    "slug": "french-set-2pc",
+                    "name": "الطقم الفرنسي القطعتين",
+                    "name_en": "French two-piece set",
+                    "code_prefix": "FRS",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "variants": [
+                        {
+                            "sku": "FRS-001",
+                            "color": "بيج",
+                            "color_en": "Beige",
+                            "color_hex": "#D8C3A5",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
                 }
             ]
         },
@@ -301,7 +416,108 @@
             "slug": "niqab",
             "name": "نقاب",
             "sort": 2,
-            "products": []
+            "products": [
+                {
+                    "slug": "niqab-set-5",
+                    "name": "طقم النقاب 5 قطع",
+                    "name_en": "5-piece niqab set",
+                    "code_prefix": "NQB5",
+                    "price": 330,
+                    "is_active": true,
+                    "sort": 10,
+                    "compare_at_price": 550,
+                    "is_offer": true,
+                    "material": "شيفون سعودي ليزر",
+                    "material_en": "Saudi laser chiffon",
+                    "description": "طرحة مترين في 90 سم، لثمة خفيفة ونَفَسها مريح، شريطة عادية، شريطة مقواة (تندا) لثبات طول اليوم، واسكارف. سوادها فاحم ومش بتشف.",
+                    "variants": [
+                        {
+                            "sku": "NQB5-001",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 330,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                },
+                {
+                    "slug": "niqab-taj",
+                    "name": "طقم التاج (طرحة ونقاب)",
+                    "name_en": "Taj set (tarha & niqab)",
+                    "code_prefix": "NQT",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "material": "شيفون سعودي ليزر",
+                    "material_en": "Saudi laser chiffon",
+                    "description": "طرحة مقاس مترين في 90 سم، ونقاب مقوى (تندا) بأستك مائل طبي مريح على العين، ونَفَس مرتاح طول اليوم.",
+                    "variants": [
+                        {
+                            "sku": "NQT-001",
+                            "color": "بيج",
+                            "color_en": "Beige",
+                            "color_hex": "#D8C3A5",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "NQT-002",
+                            "color": "بترولي",
+                            "color_en": "Petrol",
+                            "color_hex": "#1F5560",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "NQT-003",
+                            "color": "بني",
+                            "color_en": "Brown",
+                            "color_hex": "#5C4033",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "NQT-004",
+                            "color": "برجاندي",
+                            "color_en": "Burgundy",
+                            "color_hex": "#6D1F2E",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "NQT-005",
+                            "color": "بنفسجي",
+                            "color_en": "Purple",
+                            "color_hex": "#5B2A6E",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "NQT-006",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                }
+            ]
         },
         {
             "slug": "dresses",
@@ -371,6 +587,50 @@
                             "is_active": true
                         }
                     ]
+                },
+                {
+                    "slug": "winter-dress",
+                    "name": "الدريس الشتوي",
+                    "name_en": "Winter dress",
+                    "code_prefix": "DRW",
+                    "price": 550,
+                    "is_active": true,
+                    "sort": 10,
+                    "compare_at_price": 750,
+                    "is_offer": true,
+                    "description": "خامة تقيلة بتدفّي في الشتا مع شياكة وألوان حلوة. عرض: قطعتين بـ 1000 جنيه.",
+                    "variants": [
+                        {
+                            "sku": "DRW-001",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 550,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRW-002",
+                            "color": "رمادي غامق",
+                            "color_en": "Charcoal",
+                            "color_hex": "#4A4A4F",
+                            "cost": 0,
+                            "price": 550,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRW-003",
+                            "color": "كحلي",
+                            "color_en": "Navy",
+                            "color_hex": "#1F2A44",
+                            "cost": 0,
+                            "price": 550,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
                 }
             ]
         },
@@ -378,7 +638,157 @@
             "slug": "skirts",
             "name": "جيب",
             "sort": 4,
-            "products": []
+            "products": [
+                {
+                    "slug": "skirt-rosaline",
+                    "name": "جيبة روزالين دابل كلوش",
+                    "name_en": "Rosaline double-flare skirt",
+                    "code_prefix": "SKR",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "material": "روزالين",
+                    "material_en": "Rosaline",
+                    "description": "وسع مثالي يديكي حرية كاملة في الحركة، وخامة روزالين ناعمة وانسيابية بتظهر جمال القصة في كل خطوة.",
+                    "variants": [
+                        {
+                            "sku": "SKR-001",
+                            "color": "بترولي",
+                            "color_en": "Petrol",
+                            "color_hex": "#1F5560",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "SKR-002",
+                            "color": "بيج",
+                            "color_en": "Beige",
+                            "color_hex": "#D8C3A5",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "accessories",
+            "name": "إكسسوارات",
+            "name_en": "Accessories",
+            "sort": 5,
+            "image": "/media/cat-accessories-700.webp",
+            "products": [
+                {
+                    "slug": "wrist-cuff",
+                    "name": "معصم الصباع",
+                    "name_en": "Thumb wrist cuff",
+                    "code_prefix": "ACW",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "material": "ليكرا وقطن",
+                    "material_en": "Lycra & cotton",
+                    "description": "ثابت في الإيد ومش بيترفع، خامة ناعمة مش بتكتم، ومناسب للجامعة والشغل والسواقة.",
+                    "variants": [
+                        {
+                            "sku": "ACW-001",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-002",
+                            "color": "بيج",
+                            "color_en": "Beige",
+                            "color_hex": "#D8C3A5",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-003",
+                            "color": "كحلي",
+                            "color_en": "Navy",
+                            "color_hex": "#1F2A44",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-004",
+                            "color": "لافندر",
+                            "color_en": "Lavender",
+                            "color_hex": "#B9A3D0",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-005",
+                            "color": "أوف وايت",
+                            "color_en": "Off-white",
+                            "color_hex": "#F2EEE4",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-006",
+                            "color": "رمادي",
+                            "color_en": "Grey",
+                            "color_hex": "#9A9A9A",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "ACW-007",
+                            "color": "روز",
+                            "color_en": "Rose",
+                            "color_hex": "#D9A3A9",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                },
+                {
+                    "slug": "gloves",
+                    "name": "جوانتي",
+                    "name_en": "Gloves",
+                    "code_prefix": "ACG",
+                    "price": 0,
+                    "is_active": false,
+                    "sort": 10,
+                    "description": "خامة مريحة في اللبس ومش بتضايق في الحركة، وبتليق على كل طقم.",
+                    "variants": [
+                        {
+                            "sku": "ACG-001",
+                            "color": "أسود",
+                            "color_en": "Black",
+                            "color_hex": "#1C1A1D",
+                            "cost": 0,
+                            "price": 0,
+                            "min_qty": 1,
+                            "is_active": true
+                        }
+                    ]
+                }
+            ]
         }
     ]
 }

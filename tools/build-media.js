@@ -1,6 +1,6 @@
 // Turns selected brand photos into optimized WebP (2 widths) under web/public/media
 // and writes web/database/data/media.json used by MediaSeeder.
-const sharp = require('sharp');
+const sharp = require(process.env.SHARP_PATH || 'sharp'); // SHARP_PATH: sharp installed outside the repo
 const fs = require('fs');
 const path = require('path');
 
@@ -24,17 +24,32 @@ const products = {
         "بيبي روز": [76, 75, 19],
         "روز": [57, 46],
     },
-    "khimar-triangle": {
-        "أوف وايت": [5], "أسود": [7], "بني": [8], "برجاندي": [9], "بيج": [10], "جراي": [80, 82], null: [6],
+    // khimar-triangle: no photos of its own yet (the photos once mapped here were the Syrian harmala)
+    "harmala-syrian": {
+        "أوف وايت": [5, 81], "كحلي": [6], "أسود": [7], "بني": [8], "برجاندي": [9], "بيج": [10], "جراي": [80], "رمادي غامق": [82],
     },
+    "niqab-set-5": { "أسود": [41] },
+    "niqab-taj": { "بيج": [42], "بترولي": [43], "بني": [44, 45], "برجاندي": [64, 66], "بنفسجي": [65, 67], "أسود": [68] },
+    "winter-dress": { "أسود": [59, 60], "رمادي غامق": [61, 62], "كحلي": [63] },
+    "skirt-rosaline": { "بترولي": [1], "بيج": [2] },
+    "french-set-2pc": { "بيج": [84] },
+    "wrist-cuff": { "أسود": [52, 55, 53], null: [54] },
 };
 // marketing posters: product on the left, text on the right -> keep the left part only
+// framed renders / photos with a logo or a face at the top: crop by fractions of the image
+const CROP = {
+    1: { top: 0.17, bottom: 0.04, left: 0.03, right: 0.03 },
+    2: { top: 0.17, bottom: 0.04, left: 0.03, right: 0.03 },
+    84: { top: 0.17, bottom: 0.03, left: 0.16, right: 0.16 },
+    6: { top: 0.1, bottom: 0, left: 0.25, right: 0 }, 7: { top: 0.18, bottom: 0, left: 0.05, right: 0.05 },
+    8: { top: 0, bottom: 0, left: 0.3, right: 0 }, 9: { top: 0, bottom: 0, left: 0.22, right: 0 }, 10: { top: 0.1, bottom: 0, left: 0, right: 0 },
+};
 const POSTER = new Set([13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 34, 35, 38, 39]);
 
 // brand / editorial images used by the storefront layout
 const site = {
     'hero': 7, 'hero-alt': 6, 'collection': 25, 'colors': 36, 'fabric': 48, 'studio-navy': 6,
-    'cat-khimar': 48, 'cat-niqab': 64, 'cat-dresses': 45, 'cat-skirts': 1,
+    'cat-khimar': 48, 'cat-niqab': 64, 'cat-dresses': 59, 'cat-skirts': 1, 'cat-accessories': 52,
     'look-1': 69, 'look-2': 49, 'look-3': 56, 'look-4': 66, 'look-5': 50, 'look-6': 73,
     'review-1': 27, 'review-2': 28, 'review-3': 29, 'review-4': 30, 'review-5': 31, 'review-6': 33, 'review-7': 26,
     'logo-full': 85, 'cover': 4,
@@ -48,7 +63,8 @@ async function webp(n, name, widths = [1000, 500]) {
     for (const w of widths) {
         const dest = path.join(OUT, `${name}-${w}.webp`);
         let img = sharp(src).rotate();
-        if (POSTER.has(n)) { const m = await sharp(src).metadata(); img = img.extract({ left: 0, top: 0, width: Math.round(m.width * 0.58), height: m.height }); }
+        if (CROP[n]) { const m = await sharp(src).metadata(); const c = CROP[n]; img = img.extract({ left: Math.round(m.width * c.left), top: Math.round(m.height * c.top), width: Math.round(m.width * (1 - c.left - c.right)), height: Math.round(m.height * (1 - c.top - c.bottom)) }); }
+        else if (POSTER.has(n)) { const m = await sharp(src).metadata(); img = img.extract({ left: 0, top: 0, width: Math.round(m.width * 0.58), height: m.height }); }
         await img.resize({ width: w, withoutEnlargement: true }).webp({ quality: 78 }).toFile(dest);
         out[w] = `media/${name}-${w}.webp`;
     }

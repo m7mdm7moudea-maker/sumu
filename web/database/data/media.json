@@ -218,60 +218,221 @@
    "thumb": "media/khimar-round-46-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
    "color": "أوف وايت",
    "sort": 0,
-   "path": "media/khimar-triangle-5-1000.webp",
-   "thumb": "media/khimar-triangle-5-500.webp"
+   "path": "media/harmala-syrian-5-1000.webp",
+   "thumb": "media/harmala-syrian-5-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
+   "color": "أوف وايت",
+   "sort": 1,
+   "path": "media/harmala-syrian-81-1000.webp",
+   "thumb": "media/harmala-syrian-81-500.webp"
+  },
+  {
+   "product": "harmala-syrian",
+   "color": "كحلي",
+   "sort": 0,
+   "path": "media/harmala-syrian-6-1000.webp",
+   "thumb": "media/harmala-syrian-6-500.webp"
+  },
+  {
+   "product": "harmala-syrian",
    "color": "أسود",
    "sort": 0,
-   "path": "media/khimar-triangle-7-1000.webp",
-   "thumb": "media/khimar-triangle-7-500.webp"
+   "path": "media/harmala-syrian-7-1000.webp",
+   "thumb": "media/harmala-syrian-7-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
    "color": "بني",
    "sort": 0,
-   "path": "media/khimar-triangle-8-1000.webp",
-   "thumb": "media/khimar-triangle-8-500.webp"
+   "path": "media/harmala-syrian-8-1000.webp",
+   "thumb": "media/harmala-syrian-8-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
    "color": "برجاندي",
    "sort": 0,
-   "path": "media/khimar-triangle-9-1000.webp",
-   "thumb": "media/khimar-triangle-9-500.webp"
+   "path": "media/harmala-syrian-9-1000.webp",
+   "thumb": "media/harmala-syrian-9-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
    "color": "بيج",
    "sort": 0,
-   "path": "media/khimar-triangle-10-1000.webp",
-   "thumb": "media/khimar-triangle-10-500.webp"
+   "path": "media/harmala-syrian-10-1000.webp",
+   "thumb": "media/harmala-syrian-10-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "harmala-syrian",
    "color": "جراي",
    "sort": 0,
-   "path": "media/khimar-triangle-80-1000.webp",
-   "thumb": "media/khimar-triangle-80-500.webp"
+   "path": "media/harmala-syrian-80-1000.webp",
+   "thumb": "media/harmala-syrian-80-500.webp"
   },
   {
-   "product": "khimar-triangle",
-   "color": "جراي",
+   "product": "harmala-syrian",
+   "color": "رمادي غامق",
+   "sort": 0,
+   "path": "media/harmala-syrian-82-1000.webp",
+   "thumb": "media/harmala-syrian-82-500.webp"
+  },
+  {
+   "product": "niqab-set-5",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/niqab-set-5-41-1000.webp",
+   "thumb": "media/niqab-set-5-41-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بيج",
+   "sort": 0,
+   "path": "media/niqab-taj-42-1000.webp",
+   "thumb": "media/niqab-taj-42-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بترولي",
+   "sort": 0,
+   "path": "media/niqab-taj-43-1000.webp",
+   "thumb": "media/niqab-taj-43-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بني",
+   "sort": 0,
+   "path": "media/niqab-taj-44-1000.webp",
+   "thumb": "media/niqab-taj-44-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بني",
    "sort": 1,
-   "path": "media/khimar-triangle-82-1000.webp",
-   "thumb": "media/khimar-triangle-82-500.webp"
+   "path": "media/niqab-taj-45-1000.webp",
+   "thumb": "media/niqab-taj-45-500.webp"
   },
   {
-   "product": "khimar-triangle",
+   "product": "niqab-taj",
+   "color": "برجاندي",
+   "sort": 0,
+   "path": "media/niqab-taj-64-1000.webp",
+   "thumb": "media/niqab-taj-64-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "برجاندي",
+   "sort": 1,
+   "path": "media/niqab-taj-66-1000.webp",
+   "thumb": "media/niqab-taj-66-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بنفسجي",
+   "sort": 0,
+   "path": "media/niqab-taj-65-1000.webp",
+   "thumb": "media/niqab-taj-65-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "بنفسجي",
+   "sort": 1,
+   "path": "media/niqab-taj-67-1000.webp",
+   "thumb": "media/niqab-taj-67-500.webp"
+  },
+  {
+   "product": "niqab-taj",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/niqab-taj-68-1000.webp",
+   "thumb": "media/niqab-taj-68-500.webp"
+  },
+  {
+   "product": "winter-dress",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/winter-dress-59-1000.webp",
+   "thumb": "media/winter-dress-59-500.webp"
+  },
+  {
+   "product": "winter-dress",
+   "color": "أسود",
+   "sort": 1,
+   "path": "media/winter-dress-60-1000.webp",
+   "thumb": "media/winter-dress-60-500.webp"
+  },
+  {
+   "product": "winter-dress",
+   "color": "رمادي غامق",
+   "sort": 0,
+   "path": "media/winter-dress-61-1000.webp",
+   "thumb": "media/winter-dress-61-500.webp"
+  },
+  {
+   "product": "winter-dress",
+   "color": "رمادي غامق",
+   "sort": 1,
+   "path": "media/winter-dress-62-1000.webp",
+   "thumb": "media/winter-dress-62-500.webp"
+  },
+  {
+   "product": "winter-dress",
+   "color": "كحلي",
+   "sort": 0,
+   "path": "media/winter-dress-63-1000.webp",
+   "thumb": "media/winter-dress-63-500.webp"
+  },
+  {
+   "product": "skirt-rosaline",
+   "color": "بترولي",
+   "sort": 0,
+   "path": "media/skirt-rosaline-1-1000.webp",
+   "thumb": "media/skirt-rosaline-1-500.webp"
+  },
+  {
+   "product": "skirt-rosaline",
+   "color": "بيج",
+   "sort": 0,
+   "path": "media/skirt-rosaline-2-1000.webp",
+   "thumb": "media/skirt-rosaline-2-500.webp"
+  },
+  {
+   "product": "french-set-2pc",
+   "color": "بيج",
+   "sort": 0,
+   "path": "media/french-set-2pc-84-1000.webp",
+   "thumb": "media/french-set-2pc-84-500.webp"
+  },
+  {
+   "product": "wrist-cuff",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/wrist-cuff-52-1000.webp",
+   "thumb": "media/wrist-cuff-52-500.webp"
+  },
+  {
+   "product": "wrist-cuff",
+   "color": "أسود",
+   "sort": 1,
+   "path": "media/wrist-cuff-55-1000.webp",
+   "thumb": "media/wrist-cuff-55-500.webp"
+  },
+  {
+   "product": "wrist-cuff",
+   "color": "أسود",
+   "sort": 2,
+   "path": "media/wrist-cuff-53-1000.webp",
+   "thumb": "media/wrist-cuff-53-500.webp"
+  },
+  {
+   "product": "wrist-cuff",
    "color": null,
    "sort": 0,
-   "path": "media/khimar-triangle-6-1000.webp",
-   "thumb": "media/khimar-triangle-6-500.webp"
+   "path": "media/wrist-cuff-54-1000.webp",
+   "thumb": "media/wrist-cuff-54-500.webp"
   }
  ],
  "site": {
@@ -314,6 +475,10 @@
   "cat-skirts": {
    "700": "media/cat-skirts-700.webp",
    "1400": "media/cat-skirts-1400.webp"
+  },
+  "cat-accessories": {
+   "700": "media/cat-accessories-700.webp",
+   "1400": "media/cat-accessories-1400.webp"
   },
   "look-1": {
    "700": "media/look-1-700.webp",

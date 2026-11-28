@@ -7,7 +7,11 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
 
-/** Seeds the catalog from database/data/catalog.json (generated once from the brand Excel). */
+/**
+ * Seeds the catalog from database/data/catalog.json (the brand Excel + the Facebook page products).
+ * Safe to re-run on a live store: it only ADDS missing categories/products/colours and never overwrites
+ * what the owner changed from the dashboard (prices, names, visibility…).
+ */
 class CatalogSeeder extends Seeder
 {
     public function run(): void
@@ -15,13 +19,18 @@ class CatalogSeeder extends Seeder
         $data = json_decode(file_get_contents(database_path('data/catalog.json')), true);
 
         foreach ($data['categories'] as $c) {
-            $category = Category::updateOrCreate(['slug' => $c['slug']], ['name' => $c['name'], 'sort' => $c['sort']]);
+            $category = Category::firstOrCreate(['slug' => $c['slug']], [
+                'name' => $c['name'], 'name_en' => $c['name_en'] ?? null, 'sort' => $c['sort'], 'image' => $c['image'] ?? null,
+            ]);
+            // fill blanks only (an image/English name set later in the dashboard wins)
+            $category->fill(array_filter(['name_en' => $category->name_en ?: ($c['name_en'] ?? null), 'image' => $category->image ?: ($c['image'] ?? null)]))->save();
+
             foreach ($c['products'] as $p) {
                 $variants = $p['variants'];
                 unset($p['variants']);
-                $product = Product::updateOrCreate(['slug' => $p['slug']], $p + ['category_id' => $category->id]);
+                $product = Product::firstOrCreate(['slug' => $p['slug']], $p + ['category_id' => $category->id]);
                 foreach ($variants as $v) {
-                    ProductVariant::updateOrCreate(['sku' => $v['sku']], $v + ['product_id' => $product->id]);
+                    ProductVariant::firstOrCreate(['sku' => $v['sku']], $v + ['product_id' => $product->id]);
                 }
             }
         }
