@@ -54,7 +54,7 @@ function Thumb({ r, size }: { r: Review; size: string }) {
 
 function Badges({ r }: { r: Review }) {
     return (
-        <span className="flex flex-wrap gap-1.5">
+        <span className="flex flex-wrap gap-1.5 [&>*]:whitespace-nowrap">
             <Badge variant="outline">{r.kind === 'screenshot' ? 'صورة رسالة' : 'رأي مكتوب'}</Badge>
             {!r.is_published && <Badge variant="secondary">مخفي</Badge>}
             {r.is_featured && (
@@ -263,7 +263,7 @@ export default function ReviewsIndex({ reviews, filters, sort, products, home_li
                             </div>
                             <ChevronLeft className="text-muted-foreground mt-1 size-5 shrink-0" />
                         </Link>
-                        <div className="-me-2 flex flex-col">{actions(r)}</div>
+                        <div className="-me-2 flex flex-col [&>span]:flex-col">{actions(r)}</div>
                     </div>
                 )}
             />

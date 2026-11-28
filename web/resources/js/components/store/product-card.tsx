@@ -9,7 +9,7 @@ import { useTheme } from '@/themes';
 export function CardPrice({ product, className }: { product: ProductCardData; className?: string }) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { money } = useI18n();
-    if (product.price_on_request) return <span className={className}>{store.labels.price_on_request}</span>;
+    if (product.price_on_request) return <span className={cn(className, 'text-[13px] whitespace-nowrap')}>{store.labels.price_on_request}</span>;
     return (
         <span className={className}>
             {money(product.price)}

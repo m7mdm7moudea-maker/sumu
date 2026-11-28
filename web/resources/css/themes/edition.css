@@ -316,6 +316,6 @@ html[data-store][data-theme='edition'] .ed-fan-card:focus-visible {
 }
 
 /* the home page ends on the dark "order" chapter: the footer follows it directly (no light strip between two dark blocks) */
-html[data-store][data-theme='edition'] main:has(#ch-order:last-child, :last-child > #ch-order) + footer {
+html[data-store][data-theme='edition'] main:has(> section#ch-order:last-of-type) + footer {
     margin-top: 0;
 }
