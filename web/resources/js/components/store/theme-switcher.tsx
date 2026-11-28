@@ -10,7 +10,7 @@ import { Check, Palette } from 'lucide-react';
  * Hidden when STORE_THEME_SWITCHER=false. Uses a full page load because <html data-theme> is server-rendered.
  */
 export function ThemeSwitcher() {
-    const { themeSwitcher } = usePage<{ themeSwitcher: boolean }>().props;
+    const { themeSwitcher, selectableThemes } = usePage<{ themeSwitcher: boolean; selectableThemes: string[] }>().props;
     const { t } = useI18n();
     const current = useTheme();
     if (!themeSwitcher) return null;
@@ -35,7 +35,9 @@ export function ThemeSwitcher() {
                 <SheetTitle className="px-6 pt-6 text-lg">{t('اختاري تصميم الموقع')}</SheetTitle>
                 <p className="text-muted-foreground px-6 pt-1 text-sm">{t('نفس المنتجات والبيانات، بأكتر من شكل للمقارنة.')}</p>
                 <div className="grid gap-3 p-5 pb-8 sm:grid-cols-2">
-                    {Object.values(THEMES).map((theme) => (
+                    {Object.values(THEMES)
+                        .filter((theme) => selectableThemes.includes(theme.name))
+                        .map((theme) => (
                         <a
                             key={theme.name}
                             href={hrefFor(theme.name)}

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Support\Localized;
 use App\Support\Permissions;
+use App\Support\StoreSettings;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -45,18 +46,19 @@ class HandleInertiaRequests extends Middleware
             'store' => fn () => [
                 'name' => __(config('store.name_ar')),
                 'tagline' => __(config('store.tagline')),
-                'whatsapp' => config('store.whatsapp'),
-                'phone' => config('store.phone'),
-                'facebook' => config('store.facebook'),
-                'instagram' => config('store.instagram'),
-                'pixel' => (bool) config('store.pixel_id'),
+                'whatsapp' => StoreSettings::get('whatsapp'),
+                'phone' => StoreSettings::get('phone'),
+                'facebook' => StoreSettings::get('facebook'),
+                'instagram' => StoreSettings::get('instagram'),
+                'pixel' => (bool) StoreSettings::get('pixel_id'),
                 'max_qty' => config('store.max_qty'),
                 'categories' => Category::where('is_active', true)->orderBy('sort')->get()
                     ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name')]),
             ],
             'locale' => app()->getLocale(),
             'theme' => app()->bound('store.theme') ? app('store.theme') : 'royal',
-            'themeSwitcher' => config('store.theme_switcher'),
+            'themeSwitcher' => StoreSettings::themeSwitcher(),
+            'selectableThemes' => SetTheme::selectable(),
             // UI strings use the Arabic text as the key; only English needs a dictionary.
             'translations' => fn () => app()->getLocale() === 'en'
                 ? self::englishDictionary()

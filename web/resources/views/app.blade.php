@@ -5,7 +5,7 @@
     $title = $meta['title'] ?? __(config('store.name_ar')).' | '.__(config('store.tagline'));
     $description = $meta['description'] ?? __('خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.');
     $image = $meta['image'] ?? asset('media/og.jpg');
-    $pixel = config('store.pixel_id');
+    $pixel = \App\Support\StoreSettings::get('pixel_id');
     $current = url()->current();
 @endphp
 <!DOCTYPE html>

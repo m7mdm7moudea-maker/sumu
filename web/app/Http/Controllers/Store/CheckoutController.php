@@ -9,6 +9,7 @@ use App\Models\Governorate;
 use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Support\Localized;
+use App\Support\StoreSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,8 +25,8 @@ class CheckoutController extends Controller
             'governorates' => Governorate::where('is_active', true)->orderBy('sort')->get()
                 ->map(fn (Governorate $g) => ['id' => $g->id, 'name' => Localized::get($g, 'name'), 'shipping_fee' => $g->shipping_fee]),
             'payment' => [
-                'instapay' => config('store.instapay'),
-                'vodafone_cash' => config('store.vodafone_cash'),
+                'instapay' => StoreSettings::get('instapay'),
+                'vodafone_cash' => StoreSettings::get('vodafone_cash'),
             ],
             'meta' => ['title' => __('إتمام الطلب').' | '.__('سُمو')],
         ]);

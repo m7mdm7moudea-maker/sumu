@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\SettingsController;
 use Illuminate\Support\Facades\Route;
 
-// settings routes (admin.settings.*) — filled in phase 2.
+Route::middleware('can:settings.manage')->prefix('settings')->name('settings.')->group(function () {
+    Route::get('/', [SettingsController::class, 'edit'])->name('edit');
+    Route::put('theme', [SettingsController::class, 'updateTheme'])->name('theme');
+    Route::put('info', [SettingsController::class, 'updateInfo'])->name('info');
+    Route::put('shipping', [SettingsController::class, 'updateShipping'])->name('shipping');
+});
