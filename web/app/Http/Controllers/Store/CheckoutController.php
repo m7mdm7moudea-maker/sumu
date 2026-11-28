@@ -43,7 +43,7 @@ class CheckoutController extends Controller
 
         $variants = ProductVariant::with(['product.images'])->whereIn('id', $ids)->get()->map(fn (ProductVariant $v) => [
             ...CatalogPresenter::variant($v),
-            'available' => $v->isAvailable() && $v->product->is_active,
+            'available' => $v->isAvailable() && $v->product->is_active && ! $v->priceOnRequest(),
             'product_name' => Localized::get($v->product, 'name'),
             'product_slug' => $v->product->slug,
             'image' => $v->product->images->firstWhere('product_variant_id', $v->id)?->url

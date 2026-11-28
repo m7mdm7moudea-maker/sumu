@@ -100,7 +100,7 @@ export default function ProductCreate({ categories, can_see_cost, code_mode, cod
                             <Input value={form.data.material} onChange={(e) => form.setData('material', e.target.value)} className="h-11" />
                         </Field>
                         <div className="grid grid-cols-2 gap-3">
-                            <Field label="السعر (ج.م)" error={err.price}>
+                            <Field label="السعر (ج.م) — 0 = السعر عند الطلب" error={err.price}>
                                 <Input type="number" inputMode="numeric" min={0} value={form.data.price} onChange={(e) => form.setData('price', e.target.value)} className="h-11" />
                             </Field>
                             <Field label="السعر قبل الخصم" error={err.compare_at_price}>

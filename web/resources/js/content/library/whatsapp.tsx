@@ -11,6 +11,8 @@ interface P {
     body: Bi;
     cta: Bi;
     message: Bi;
+    /** empty = the store WhatsApp number (Settings) */
+    number: string;
 }
 
 /** Digits only, international format: Egyptian 01xxxxxxxxx → 201xxxxxxxxx. */
@@ -31,17 +33,20 @@ export const whatsapp: SectionDef<P> = {
         { kind: 'textarea', key: 'body', label: 'الكلام' },
         { kind: 'text', key: 'cta', label: 'نص الزرار' },
         { kind: 'text', key: 'message', label: 'الرسالة الجاهزة', hint: 'بتظهر مكتوبة جاهزة في واتساب' },
+        { kind: 'plain', key: 'number', label: 'رقم واتساب مختلف (اختياري)', hint: 'فاضي = رقم المتجر من الإعدادات. مثال: 01012345678' },
     ],
     defaults: () => ({
         title: bi('محتارة في الاختيار؟'),
         body: bi('كلمينا على واتساب ونساعدك تختاري اللون والمقاس المناسب ليكي.'),
         cta: bi('تواصلي معانا على واتساب'),
         message: bi('السلام عليكم، عايزة أستفسر عن منتجات سُمو'),
+        number: '',
     }),
     Component: ({ props: p }) => {
         const tr = useTr();
         const { store } = usePage<{ store: StoreShared }>().props;
-        const num = store?.whatsapp ? waNumber(store.whatsapp) : '';
+        const own = p.number ? waNumber(p.number) : '';
+        const num = own.length >= 8 ? own : store?.whatsapp ? waNumber(store.whatsapp) : '';
         if (!num) return null;
         const href = `https://wa.me/${num}?text=${encodeURIComponent(tr(p.message))}`;
         return (

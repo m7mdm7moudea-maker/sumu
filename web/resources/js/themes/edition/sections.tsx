@@ -2,7 +2,8 @@ import { Lightbox, type LightboxImage } from '@/components/store/lightbox';
 import { ColorDots } from '@/components/store/product-card';
 import { manualShots, pickReviews, TextReviewCard, type ReviewSource } from '@/components/store/review-cards';
 import { reviewSourceField } from '@/content/reviews';
-import { imgAttrs, linkProps, useTr } from '@/content/helpers';
+import { colorSourceFields, gridDefaults, productSourceFields, resolveColors, resolveProducts, useAllLink, type ColorSource, type GridSource } from '@/content/grid';
+import { imgAttrs, linkProps, SmartLink, useTr } from '@/content/helpers';
 import type { Bi, SectionDef, SectionInstance } from '@/content/types';
 import { bi } from '@/content/types';
 import StoreLayout, { WhatsAppIcon } from '@/layouts/store-layout';
@@ -63,8 +64,14 @@ const cover: SectionDef<CoverProps> = {
         { kind: 'textarea', key: 'subtitle', label: 'الوصف' },
         { kind: 'text', key: 'cta', label: 'نص الزرار' },
         { kind: 'link', key: 'ctaHref', label: 'رابط الزرار' },
+        { kind: 'toggle', key: 'showSignature', label: 'إظهار الشعار والاسم' },
+        { kind: 'image', key: 'logoImage', label: 'الشعار', aspect: '1/1', hint: 'فاضي = شعار المتجر من الإعدادات (هوية ونصوص المتجر)', showIf: { key: 'showSignature', value: true } },
+        { kind: 'plain', key: 'brand', label: 'الكلمة تحت الشعار', hint: 'مثال: SUMU', showIf: { key: 'showSignature', value: true } },
     ],
     defaults: () => ({
+        logoImage: '',
+        brand: 'SUMU',
+        showSignature: true,
         season: bi('إصدار شتاء 2026'),
         title: bi('إصدار الأناقة'),
         subtitle: bi('رحلة في 6 محطات: من الخيط… لحد ما الخمار يوصل لبابك.'),
@@ -80,25 +87,55 @@ const cover: SectionDef<CoverProps> = {
 
 /* ───────────────────────── chapter navigation ───────────────────────── */
 
-const CHAPTER_IDS = ['ch-collection', 'ch-colors', 'ch-fabric', 'ch-looks', 'ch-reviews', 'ch-order'] as const;
-const CHAPTER_KEYS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'] as const;
-const CHAPTER_LABELS = ['الكوليكشن', 'الألوان', 'الخامة', 'الإطلالات', 'آراء', 'اطلبي'];
+const CHAPTERS = [
+    { id: 'ch-collection', label: 'الكوليكشن', legacy: 'c1' },
+    { id: 'ch-colors', label: 'الألوان', legacy: 'c2' },
+    { id: 'ch-fabric', label: 'الخامة', legacy: 'c3' },
+    { id: 'ch-looks', label: 'الإطلالات', legacy: 'c4' },
+    { id: 'ch-reviews', label: 'آراء', legacy: 'c5' },
+    { id: 'ch-order', label: 'اطلبي', legacy: 'c6' },
+] as const;
 
-type NavProps = Record<(typeof CHAPTER_KEYS)[number] | 'ariaLabel', Bi>;
+interface NavProps {
+    showIndex: boolean;
+    items: { label: Bi; chapter: string }[];
+    ariaLabel: Bi;
+    /** labels saved before the list existed (c1…c6) keep applying until the owner edits the list */
+    c1?: Bi;
+    c2?: Bi;
+    c3?: Bi;
+    c4?: Bi;
+    c5?: Bi;
+    c6?: Bi;
+}
 
 function ChapterNav({ props }: { props: NavProps }) {
     const tr = useTr();
     const [active, setActive] = useState<string | null>(null);
+    // chapters that really exist on this page (a link to a missing chapter would do nothing)
+    const [present, setPresent] = useState<Set<string> | null>(null);
     const bar = useRef<HTMLDivElement>(null);
-    const chapters = CHAPTER_IDS.map((id, i) => ({ id, label: tr(props[CHAPTER_KEYS[i]]) }));
+
+    const chapters = props.items.flatMap((it) => {
+        const def = CHAPTERS.find((c) => c.id === it.chapter);
+        if (!def || (present && !present.has(def.id))) return [];
+        const own = tr(it.label);
+        const legacy = props[def.legacy];
+        // an untouched default label + a custom label saved the old way → keep the old one
+        const label = legacy && it.label.ar === def.label && !it.label.en ? tr(legacy) || own : own;
+        return [{ id: def.id as string, label: label || tr(bi(def.label)) }];
+    });
+    const key = chapters.map((c) => c.id).join();
+
+    useEffect(() => setPresent(new Set(CHAPTERS.map((c) => c.id as string).filter((id) => document.getElementById(id)))), []);
 
     useEffect(() => {
         const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)), { rootMargin: '-45% 0px -50% 0px' });
-        CHAPTER_IDS.forEach((id) => {
-            const el = document.getElementById(id);
+        key.split(',').forEach((id) => {
+            const el = id && document.getElementById(id);
             if (el) io.observe(el);
         });
-        // hide the nav while the cover is on screen
+        // hide the bar while the cover is on screen
         const cover = document.getElementById('ch-cover');
         const coverIo = new IntersectionObserver(([e]) => e.isIntersecting && setActive(null), { threshold: 0.4 });
         if (cover) coverIo.observe(cover);
@@ -106,9 +143,9 @@ function ChapterNav({ props }: { props: NavProps }) {
             io.disconnect();
             coverIo.disconnect();
         };
-    }, []);
+    }, [key]);
 
-    // keep the active pill centred in the pill bar on phones — scroll the bar only, never the page
+    // keep the active pill centred in the bar — scroll the bar only, never the page
     useEffect(() => {
         const el = bar.current?.querySelector<HTMLElement>(`[data-ch="${active}"]`);
         const b = bar.current;
@@ -118,52 +155,35 @@ function ChapterNav({ props }: { props: NavProps }) {
         b.scrollTo({ left, behavior: 'smooth' });
     }, [active]);
 
-    const index = chapters.findIndex((c) => c.id === active);
+    if (!props.showIndex || chapters.length === 0) return null;
     const visible = active !== null;
-    const label = tr(props.ariaLabel);
 
     return (
-        <>
-            {/* phones / tablets: pills under the header */}
-            <nav aria-label={label} className={cn('fixed inset-x-0 top-16 z-30 transition duration-500 lg:hidden', visible ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-3 opacity-0')}>
-                <div ref={bar} className="ed-scrollbar-none flex gap-2 overflow-x-auto bg-[var(--ed-paper)]/85 px-4 py-2 shadow-[0_8px_20px_-18px_rgba(0,0,0,.6)] backdrop-blur-md">
-                    {chapters.map((c, i) => (
-                        <a
-                            key={c.id}
-                            href={`#${c.id}`}
-                            data-ch={c.id}
-                            className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition', c.id === active ? 'bg-[var(--ed-chip)] text-[var(--ed-chip-ink)]' : 'text-[var(--ed-ink)]/60')}
-                        >
-                            <span className="ed-num">{pad(i + 1)}</span>
-                            {c.label}
-                        </a>
-                    ))}
-                </div>
-            </nav>
-
-            {/* desktop: vertical rail on the start side */}
-            <nav aria-label={label} className={cn('fixed top-1/2 start-4 z-30 hidden -translate-y-1/2 transition duration-500 lg:block', visible ? 'opacity-100' : 'pointer-events-none opacity-0')}>
-                <ol className="space-y-3 rounded-2xl bg-[var(--ed-paper)]/80 px-3 py-4 shadow-[0_10px_30px_-20px_rgba(0,0,0,.5)] backdrop-blur-md">
-                    {chapters.map((c, i) => (
-                        <li key={c.id}>
-                            <a
-                                href={`#${c.id}`}
-                                title={c.label}
-                                className={cn('flex items-center gap-2 text-[12px] font-semibold transition', c.id === active ? 'text-[var(--ed-ink)]' : 'text-[var(--ed-ink)]/40 hover:text-[var(--ed-ink)]/70')}
-                            >
-                                <span className="ed-num w-5 text-base">{pad(i + 1)}</span>
-                                <span className={cn('h-px transition-all', c.id === active ? 'w-5 bg-[var(--ed-camel)]' : 'w-2 bg-current')} />
-                                {/* only the current chapter shows its name, so the rail stays narrow */}
-                                <span className={cn('overflow-hidden whitespace-nowrap transition-all duration-500', c.id === active ? 'max-w-24 opacity-100' : 'max-w-0 opacity-0')}>{c.label}</span>
-                            </a>
-                        </li>
-                    ))}
-                </ol>
-                <p className="mt-3 text-center text-[11px] font-semibold text-[var(--ed-ink)]/50">
-                    {index + 1} / {chapters.length}
-                </p>
-            </nav>
-        </>
+        <nav aria-label={tr(props.ariaLabel)} className={cn('pointer-events-none fixed inset-x-0 top-16 z-30 transition duration-500', visible ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0')}>
+            <div
+                ref={bar}
+                className={cn(
+                    'ed-scrollbar-none mx-auto flex w-full gap-2 overflow-x-auto bg-[var(--ed-paper)]/85 px-4 py-2 shadow-[0_8px_20px_-18px_rgba(0,0,0,.6)] backdrop-blur-md',
+                    'lg:mt-3 lg:w-fit lg:max-w-3xl lg:gap-1 lg:rounded-full lg:px-2 lg:py-1.5 lg:shadow-[0_14px_34px_-18px_rgba(0,0,0,.55)] lg:ring-1 lg:ring-[var(--ed-camel)]/25',
+                    visible && 'pointer-events-auto',
+                )}
+            >
+                {chapters.map((c, i) => (
+                    <a
+                        key={c.id + i}
+                        href={`#${c.id}`}
+                        data-ch={c.id}
+                        className={cn(
+                            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition lg:px-3.5',
+                            c.id === active ? 'bg-[var(--ed-chip)] text-[var(--ed-chip-ink)]' : 'text-[var(--ed-ink)]/60 hover:text-[var(--ed-ink)]',
+                        )}
+                    >
+                        <span className="ed-num">{pad(i + 1)}</span>
+                        {c.label}
+                    </a>
+                ))}
+            </div>
+        </nav>
     );
 }
 
@@ -173,11 +193,26 @@ const nav: SectionDef<NavProps> = {
     description: 'شريط التنقل بين المحطات بيظهر مع النزول',
     icon: Navigation,
     fields: [
-        ...CHAPTER_KEYS.map((k, i) => ({ kind: 'text', key: k, label: `اسم المحطة ${i + 1}` }) as const),
+        { kind: 'toggle', key: 'showIndex', label: 'إظهار فهرس الفصول' },
+        {
+            kind: 'list',
+            key: 'items',
+            label: 'المحطات',
+            itemLabel: 'محطة',
+            max: 8,
+            hint: 'المحطة اللي مش موجودة في الصفحة بتتخطى لوحدها.',
+            showIf: { key: 'showIndex', value: true },
+            fields: [
+                { kind: 'text', key: 'label', label: 'الاسم' },
+                { kind: 'select', key: 'chapter', label: 'بتودّي لأنهي محطة؟', options: CHAPTERS.map((c, i) => ({ value: c.id, label: `المحطة ${i + 1} — ${c.label}` })) },
+            ],
+            newItem: () => ({ label: bi(''), chapter: CHAPTERS[0].id }),
+        },
         { kind: 'text', key: 'ariaLabel', label: 'وصف الشريط (لقارئ الشاشة)' },
     ],
     defaults: () => ({
-        ...(Object.fromEntries(CHAPTER_KEYS.map((k, i) => [k, bi(CHAPTER_LABELS[i])])) as Record<(typeof CHAPTER_KEYS)[number], Bi>),
+        showIndex: true,
+        items: CHAPTERS.map((c) => ({ label: bi(c.label), chapter: c.id })),
         ariaLabel: bi('فصول الإصدار'),
     }),
     Component: ({ props }) => <ChapterNav props={props} />,
@@ -199,6 +234,7 @@ function PhotoWord({ word, image }: { word: string; image: string }) {
 
 function FeatureProduct({ product, n, cta }: { product: ProductCardData; n: number; cta: string }) {
     const { t, money } = useI18n();
+    const { labels } = usePage<{ store: StoreShared }>().props.store;
     const img = useRef<HTMLAnchorElement>(null);
     useReveal(img);
     const flip = n % 2 === 0;
@@ -212,7 +248,7 @@ function FeatureProduct({ product, n, cta }: { product: ProductCardData; n: numb
                 <p className="text-[12px] font-semibold tracking-wide text-[var(--ed-gold)]">{product.category}</p>
                 <h3 className="font-display mt-2 text-4xl font-semibold text-[#f5efe6]">{product.name}</h3>
                 <div className="mt-4 flex items-center gap-4">
-                    <span className="text-xl font-semibold text-[var(--ed-gold)]">{money(product.price)}</span>
+                    <span className="text-xl font-semibold text-[var(--ed-gold)]">{product.price_on_request ? labels.price_on_request : money(product.price)}</span>
                     <span className="h-4 w-px bg-white/20" />
                     <span className="text-sm text-white/60">{t(':count لون', { count: product.colors.length })}</span>
                 </div>
@@ -225,14 +261,13 @@ function FeatureProduct({ product, n, cta }: { product: ProductCardData; n: numb
     );
 }
 
-interface CollectionProps {
+interface CollectionProps extends GridSource {
     n: number;
     kicker: Bi;
     title: Bi;
     word: Bi;
     wordImage: string;
     cta: Bi;
-    limit: number;
 }
 
 const collection: SectionDef<CollectionProps> = {
@@ -247,7 +282,7 @@ const collection: SectionDef<CollectionProps> = {
         { kind: 'text', key: 'word', label: 'الكلمة الكبيرة', hint: 'بتظهر والصورة جواها' },
         { kind: 'image', key: 'wordImage', label: 'صورة الكلمة' },
         { kind: 'text', key: 'cta', label: 'نص زرار المنتج' },
-        { kind: 'number', key: 'limit', label: 'عدد المنتجات', min: 0, max: 24, hint: '0 = كل المنتجات' },
+        ...productSourceFields(),
     ],
     defaults: () => ({
         n: 1,
@@ -256,11 +291,15 @@ const collection: SectionDef<CollectionProps> = {
         word: bi('الخمار', 'KHIMAR'),
         wordImage: media('cat-khimar', 700),
         cta: bi('اكتشفي الموديل'),
+        source: 'all',
+        category: '',
         limit: 0,
+        ...gridDefaults(),
     }),
     Component: ({ props: p, data }) => {
         const tr = useTr();
-        const products = p.limit > 0 ? data.products.slice(0, p.limit) : data.products;
+        const products = resolveProducts(p, data);
+        const all = useAllLink(p);
         return (
             <section id="ch-collection" className="ed-night scroll-mt-16 pt-24 pb-28">
                 <ChapterHead n={p.n} light kicker={tr(p.kicker)} title={tr(p.title)} />
@@ -272,6 +311,13 @@ const collection: SectionDef<CollectionProps> = {
                         <FeatureProduct key={x.id} product={x} n={i + 1} cta={tr(p.cta)} />
                     ))}
                 </div>
+                {all && (
+                    <div className="mt-16 text-center">
+                        <SmartLink href={all.href} className="inline-flex h-12 items-center gap-2 rounded-full border border-[var(--ed-gold)]/60 px-7 text-sm font-semibold text-[var(--ed-gold)] transition active:scale-95">
+                            {all.text} <ArrowLeft className="size-4 ltr:rotate-180" />
+                        </SmartLink>
+                    </div>
+                )}
             </section>
         );
     },
@@ -279,14 +325,13 @@ const collection: SectionDef<CollectionProps> = {
 
 /* ───────────────────────── 2 · colours (fanned deck) ───────────────────────── */
 
-interface ColorsProps {
+interface ColorsProps extends ColorSource {
     n: number;
     kicker: Bi;
     titleA: Bi;
     titleB: Bi;
     hint: Bi;
     cta: Bi;
-    limit: number;
 }
 
 function ColourDeck({ p, palette }: { p: ColorsProps; palette: HomeProps['palette'] }) {
@@ -323,7 +368,7 @@ function ColourDeck({ p, palette }: { p: ColorsProps; palette: HomeProps['palett
                         return (
                             <button
                                 type="button"
-                                key={c.color}
+                                key={c.variant}
                                 onClick={() => setOpen(i)}
                                 aria-label={t('افتحي لون :color', { color: c.color })}
                                 className="ed-fan-card absolute top-1/2 left-1/2 w-[min(54vw,240px)] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-[var(--ed-card)] p-1.5 text-start"
@@ -365,6 +410,7 @@ const colors: SectionDef<ColorsProps> = {
         { kind: 'text', key: 'titleB', label: 'العنوان (الجزء المزخرف)' },
         { kind: 'text', key: 'hint', label: 'التلميح تحت الكروت' },
         { kind: 'text', key: 'cta', label: 'نص الزرار في عرض اللون' },
+        ...colorSourceFields(9),
         { kind: 'number', key: 'limit', label: 'عدد الألوان', min: 1, max: 9 },
     ],
     defaults: () => ({
@@ -374,9 +420,14 @@ const colors: SectionDef<ColorsProps> = {
         titleB: bi('له حكاية'),
         hint: bi('مرّري لتحت علشان الألوان تتفرد… واضغطي على اللون اللي يعجبك'),
         cta: bi('شوفي المنتج باللون ده'),
+        source: 'auto',
+        picked: [],
         limit: 9,
     }),
-    Component: ({ props: p, data }) => (data.palette.length > 0 ? <ColourDeck p={p} palette={data.palette} /> : null),
+    Component: ({ props: p, data }) => {
+        const palette = resolveColors({ ...p, limit: 0 }, data);
+        return palette.length > 0 ? <ColourDeck p={p} palette={palette} /> : null;
+    },
 };
 
 /* ───────────────────────── 3 · fabric (lens) ───────────────────────── */
@@ -488,7 +539,7 @@ interface LooksProps {
     title: Bi;
     cta: Bi;
     alt: Bi;
-    looks: { image: string; product: string; color: string }[];
+    looks: { image: string; product: string; color: string; alt?: Bi }[];
 }
 
 const looks: SectionDef<LooksProps> = {
@@ -510,10 +561,11 @@ const looks: SectionDef<LooksProps> = {
             max: 12,
             fields: [
                 { kind: 'image', key: 'image', label: 'الصورة', aspect: '3/4' },
-                { kind: 'plain', key: 'product', label: 'كود المنتج', hint: 'مثال: khimar-round' },
-                { kind: 'plain', key: 'color', label: 'اسم اللون' },
+                { kind: 'product', key: 'product', label: 'المنتج اللي بتفتحه' },
+                { kind: 'productColor', key: 'color', label: 'اللون', productKey: 'product' },
+                { kind: 'text', key: 'alt', label: 'وصف الصورة دي', hint: 'اختياري — لو فاضي بيستخدم الوصف العام' },
             ],
-            newItem: () => ({ image: '', product: '', color: '' }),
+            newItem: () => ({ image: '', product: '', color: '', alt: bi('') }),
         },
     ],
     defaults: () => ({
@@ -522,7 +574,7 @@ const looks: SectionDef<LooksProps> = {
         title: bi('سُمو في كل مشوار'),
         cta: bi('شوفي المنتج'),
         alt: bi('إطلالة من سمو'),
-        looks: LOOKS.map((l) => ({ image: media(l.image), product: l.product, color: l.color })),
+        looks: LOOKS.map((l) => ({ image: media(l.image), product: l.product, color: l.color, alt: bi('') })),
     }),
     Component: ({ props: p, data }) => {
         const tr = useTr();
@@ -537,7 +589,7 @@ const looks: SectionDef<LooksProps> = {
                     <div className="mt-8 flex w-max gap-4 px-6 will-change-transform md:gap-6" style={{ '--dir': isRtl ? 1 : -1, transform: 'translateX(calc(var(--p, 0) * (100% - 100vw) * var(--dir)))' } as Css}>
                         {p.looks.map((l, i) => (
                             <Link key={i} href={route('product', { product: l.product, c: l.color })} className="group relative block w-[64vw] max-w-[340px] shrink-0 overflow-hidden rounded-2xl">
-                                <img {...imgAttrs(l.image, '340px')} alt={tr(p.alt)} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105" />
+                                <img {...imgAttrs(l.image, '340px')} alt={(l.alt && tr(l.alt)) || tr(p.alt)} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105" />
                                 <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A21]/70 via-transparent to-transparent" />
                                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white">
                                     <div>
@@ -634,6 +686,9 @@ const reviews: SectionDef<ReviewsProps> = {
 /* ───────────────────────── 6 · order (the end) ───────────────────────── */
 
 interface EndProps {
+    logoImage: string;
+    brand: string;
+    showSignature: boolean;
     n: number;
     kicker: Bi;
     title: Bi;
@@ -671,8 +726,14 @@ const end: SectionDef<EndProps> = {
         { kind: 'text', key: 'whatsapp', label: 'زرار واتساب', hint: 'بيظهر لما رقم واتساب يكون متسجل في الإعدادات' },
         { kind: 'text', key: 'whatsappMessage', label: 'رسالة واتساب الجاهزة' },
         { kind: 'text', key: 'note', label: 'الملحوظة تحت الزراير' },
+        { kind: 'toggle', key: 'showSignature', label: 'إظهار الشعار والاسم في آخر الصفحة' },
+        { kind: 'image', key: 'logoImage', label: 'الشعار', aspect: '1/1', hint: 'فاضي = شعار المتجر من الإعدادات (هوية ونصوص المتجر)', showIf: { key: 'showSignature', value: true } },
+        { kind: 'plain', key: 'brand', label: 'الكلمة تحت الشعار', hint: 'مثال: SUMU', showIf: { key: 'showSignature', value: true } },
     ],
     defaults: () => ({
+        logoImage: '',
+        brand: 'SUMU',
+        showSignature: true,
         n: 6,
         kicker: bi('المحطة الأخيرة'),
         title: bi('دورك تختاري'),
@@ -725,13 +786,17 @@ const end: SectionDef<EndProps> = {
                 {tr(p.note) && <p className="mt-8 text-center text-sm text-white/50">{tr(p.note)}</p>}
 
                 {/* closing signature: the brand mark under a hairline, echoing the cover arch */}
-                <div className="mt-20 flex flex-col items-center gap-4" aria-hidden>
-                    <span className="h-12 w-px bg-gradient-to-b from-transparent to-[var(--ed-gold)]/70" />
-                    <img src="/media/logo-gold.png" alt="" loading="lazy" className="h-14 w-auto opacity-90" />
-                    <span className="font-brand text-[11px] tracking-[0.55em] text-[var(--ed-gold)]/80" dir="ltr">
-                        SUMU
-                    </span>
-                </div>
+                {p.showSignature && (
+                    <div className="mt-20 flex flex-col items-center gap-4" aria-hidden>
+                        <span className="h-12 w-px bg-gradient-to-b from-transparent to-[var(--ed-gold)]/70" />
+                        <img src={p.logoImage || store.logos?.header || '/media/logo-gold.png'} alt="" loading="lazy" className="h-14 w-auto opacity-90" />
+                        {p.brand && (
+                            <span className="font-brand text-[11px] tracking-[0.55em] text-[var(--ed-gold)]/80" dir="ltr">
+                                {p.brand}
+                            </span>
+                        )}
+                    </div>
+                )}
             </section>
         );
     },

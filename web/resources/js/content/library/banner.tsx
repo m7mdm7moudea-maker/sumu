@@ -7,6 +7,7 @@ import { Eyebrow } from './shared';
 
 interface P {
     image: string;
+    imageAlt: Bi;
     eyebrow: Bi;
     title: Bi;
     subtitle: Bi;
@@ -23,6 +24,7 @@ export const banner: SectionDef<P> = {
     icon: PanelTop,
     fields: [
         { kind: 'image', key: 'image', label: 'الصورة', aspect: '16/9' },
+        { kind: 'text', key: 'imageAlt', label: 'وصف الصورة (لمحركات البحث)', hint: 'لو فاضي بيستخدم العنوان' },
         { kind: 'text', key: 'eyebrow', label: 'العنوان الصغير' },
         { kind: 'text', key: 'title', label: 'العنوان', hint: 'حطي الكلمة الدهبي بين [ ]' },
         { kind: 'textarea', key: 'subtitle', label: 'الوصف' },
@@ -48,6 +50,7 @@ export const banner: SectionDef<P> = {
         },
     ],
     defaults: () => ({
+        imageAlt: bi(''),
         image: media('collection', 1400),
         eyebrow: bi('جديدنا'),
         title: bi('أناقة [هادية] تناسب كل يوم'),
@@ -64,7 +67,7 @@ export const banner: SectionDef<P> = {
         if (!p.image && !tr(p.title)) return null;
         const inner = (
             <div className={`bg-plum-950 relative isolate min-h-[26rem] overflow-hidden md:min-h-[32rem] ${full ? '' : 'rounded-[28px]'}`}>
-                {p.image && <img {...imgAttrs(p.image, '100vw')} alt={plain(tr(p.title))} loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
+                {p.image && <img {...imgAttrs(p.image, '100vw')} alt={tr(p.imageAlt) || plain(tr(p.title))} loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
                 <div className={`relative z-10 flex min-h-[inherit] flex-col justify-end p-6 md:p-12 ${center ? 'items-center text-center' : 'items-start text-start'}`}>
                     {tr(p.eyebrow) && <Eyebrow light>{tr(p.eyebrow)}</Eyebrow>}

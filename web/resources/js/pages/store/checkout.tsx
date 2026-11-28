@@ -143,7 +143,9 @@ export default function Checkout({ governorates, payment, saved }: Props) {
                                             <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: v.hex ?? '#ccc' }} />
                                             {v.color}
                                         </p>
-                                        {!v.available && <p className="text-sm text-destructive">{t('نفد — هيتشال من الطلب')}</p>}
+                                        {!v.available && (
+                                            <p className="text-sm text-destructive">{v.price_on_request ? t('السعر عند الطلب — اسألي عنه على واتساب') : t('نفد — هيتشال من الطلب')}</p>
+                                        )}
                                         <div className="mt-auto flex items-center justify-between pt-2">
                                             <div className="flex items-center rounded-full ring-1 ring-black/10">
                                                 <button type="button" onClick={() => bag.set(variant_id, qty - 1)} className="grid size-9 place-items-center" aria-label={t('تقليل')}>

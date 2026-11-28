@@ -180,7 +180,7 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                             </span>
                         ),
                     },
-                    { key: 'price', header: 'السعر', sort: 'price', cell: (p) => money(p.price) },
+                    { key: 'price', header: 'السعر', sort: 'price', cell: (p) => (p.price > 0 ? money(p.price) : <Badge variant="outline">السعر عند الطلب</Badge>) },
                     { key: 'colors', header: 'الألوان', cell: (p) => <Dots p={p} /> },
                     { key: 'stock', header: 'المخزون', sort: 'stock', cell: (p) => (p.variants.every((v) => v.stock === null) ? '∞' : n(p.stock_total ?? 0)) },
                     {
@@ -204,7 +204,7 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                                 {p.is_offer && <Badge>عرض</Badge>}
                             </div>
                             <p className="text-muted-foreground text-xs">
-                                {p.category} · {money(p.price)}
+                                {p.category} · {p.price > 0 ? money(p.price) : 'السعر عند الطلب'}
                                 {p.code && (
                                     <>
                                         {' · '}

@@ -73,6 +73,11 @@ class StoreSettings
         'deposit_option' => 120,
         'deposit_note' => 200,
         'thanks_message' => 250,
+        'badge_offer' => 24,
+        'badge_sold_out' => 24,
+        'price_on_request' => 40,
+        'ask_price_cta' => 50,
+        'ask_price_message' => 300,
         'seo_description' => 300,
     ];
 
@@ -91,6 +96,12 @@ class StoreSettings
             'deposit_option' => 'إنستاباي أو فودافون كاش، والباقي عند الاستلام',
             'deposit_note' => 'حوّلي العربون على أي رقم من دول وارفعي صورة الإيصال:',
             'thanks_message' => 'هنكلمك قريب على الموبايل نأكد الطلب ونحدد ميعاد الشحن.',
+            'badge_offer' => 'عرض خاص',
+            'badge_sold_out' => 'نفدت الكمية',
+            'price_on_request' => 'السعر عند الطلب',
+            'ask_price_cta' => 'اسألي عن السعر على واتساب',
+            'ask_price_message' => 'السلام عليكم، عايزة أعرف سعر :product لون :color
+:link',
             'seo_description' => 'خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.',
         ];
     }
@@ -248,6 +259,13 @@ class StoreSettings
                 'amount' => self::depositAmount(),
             ],
             'thanks' => self::text('thanks_message'),
+            'labels' => [
+                'offer' => self::text('badge_offer'),
+                'sold_out' => self::text('badge_sold_out'),
+                'price_on_request' => self::text('price_on_request'),
+                'ask_price' => self::text('ask_price_cta'),
+                'ask_price_message' => self::text('ask_price_message'),
+            ],
             'logos' => [
                 'header' => self::brandUrl('logo'),
                 'header_white' => self::brandUrl('logo_white'),

@@ -8,36 +8,25 @@ import { ChevronDown, ChevronUp, ImagePlus, Languages, Loader2, Plus, Trash2, X 
 import { useId, useRef, useState } from 'react';
 import type { Bi, Field } from '../types';
 import { uploadImage } from './image-upload';
+import { asIds, ColorsPicker, ProductColorSelect, ProductSelect, ProductsPicker } from './pickers';
+import { selectCls, Wrap } from './shared';
 
 type Values = Record<string, unknown>;
 
-const selectCls = 'border-input bg-background focus-visible:ring-ring h-11 w-full rounded-md border px-3 text-sm focus-visible:ring-2 focus-visible:outline-hidden';
 const areaCls = 'border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-sm leading-relaxed focus-visible:ring-2 focus-visible:outline-hidden';
 
 /** Renders the editor form for a section (or a list item): one control per field. */
 export function Fields({ fields, values, onChange, data }: { fields: Field[]; values: Values; onChange: (v: Values) => void; data: HomeProps }) {
     return (
         <div className="grid gap-4">
-            {fields.filter((f) => !f.showIf || values[f.showIf.key] === f.showIf.value).map((f) => (
-                <FieldControl key={f.key} field={f} value={values[f.key]} onChange={(v) => onChange({ ...values, [f.key]: v })} data={data} />
+            {fields.filter((f) => !f.showIf || (typeof f.showIf.value === 'boolean' ? !!values[f.showIf.key] === f.showIf.value : values[f.showIf.key] === f.showIf.value)).map((f) => (
+                <FieldControl key={f.key} field={f} value={values[f.key]} siblings={values} onChange={(v) => onChange({ ...values, [f.key]: v })} data={data} />
             ))}
         </div>
     );
 }
 
-function Wrap({ id, label, hint, children }: { id?: string; label: string; hint?: string; children: React.ReactNode }) {
-    return (
-        <div className="grid gap-1.5">
-            <Label htmlFor={id} className="text-[13px]">
-                {label}
-            </Label>
-            {children}
-            {hint && <p className="text-muted-foreground text-xs leading-relaxed">{hint}</p>}
-        </div>
-    );
-}
-
-function FieldControl({ field: f, value, onChange, data }: { field: Field; value: unknown; onChange: (v: unknown) => void; data: HomeProps }) {
+function FieldControl({ field: f, value, siblings, onChange, data }: { field: Field; value: unknown; siblings: Values; onChange: (v: unknown) => void; data: HomeProps }) {
     const id = useId();
     switch (f.kind) {
         case 'text':
@@ -93,6 +82,14 @@ function FieldControl({ field: f, value, onChange, data }: { field: Field; value
                     </select>
                 </Wrap>
             );
+        case 'product':
+            return <ProductSelect id={id} field={f} value={(value as string) ?? ''} onChange={onChange} data={data} />;
+        case 'products':
+            return <ProductsPicker field={f} value={asIds(value)} onChange={onChange} data={data} />;
+        case 'productColor':
+            return <ProductColorSelect id={id} field={f} value={(value as string) ?? ''} product={(siblings[f.productKey] as string) ?? ''} onChange={onChange} data={data} />;
+        case 'colors':
+            return <ColorsPicker field={f} value={asIds(value)} onChange={onChange} data={data} />;
         case 'link':
             return <LinkInput id={id} field={f} value={(value as string) ?? ''} onChange={onChange} data={data} />;
         case 'image':
@@ -209,7 +206,7 @@ function ListInput({ field, value, onChange, data }: { field: Field & { kind: 'l
         setOpen(open === i ? i + d : open);
     };
     const summary = (item: Values, i: number) => {
-        const first = field.fields.find((f) => f.kind === 'text' || f.kind === 'plain' || f.kind === 'textarea');
+        const first = field.fields.find((f) => f.kind === 'text' || f.kind === 'plain' || f.kind === 'textarea') ?? field.fields.find((f) => f.kind === 'category' || f.kind === 'product');
         const v = first ? item[first.key] : undefined;
         const s = typeof v === 'string' ? v : (v as Bi | undefined)?.ar;
         return s?.trim() || `${field.itemLabel} ${i + 1}`;

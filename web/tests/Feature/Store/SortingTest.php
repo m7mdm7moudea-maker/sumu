@@ -53,8 +53,10 @@ class SortingTest extends TestCase
 
     public function test_price_sorting(): void
     {
-        $asc = array_column($this->cards('/c/khimar?sort=price_asc')['products'], 'price');
-        $desc = array_column($this->cards('/c/khimar?sort=price_desc')['products'], 'price');
+        // price-on-request items are pushed to the end, so only the priced ones are compared
+        $priced = fn (string $url) => array_column(array_filter($this->cards($url)['products'], fn ($c) => ! $c['price_on_request']), 'price');
+        $asc = $priced('/c/khimar?sort=price_asc');
+        $desc = $priced('/c/khimar?sort=price_desc');
 
         $sorted = $asc;
         sort($sorted);

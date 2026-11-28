@@ -28,6 +28,12 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort');
     }
 
+    /** Price 0 = "price on request" (see ProductVariant::priceOnRequest()). */
+    public function priceOnRequest(): bool
+    {
+        return (int) $this->price <= 0;
+    }
+
     public function scopeActive(Builder $q): Builder
     {
         return $q->where('is_active', true);

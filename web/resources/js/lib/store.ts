@@ -9,6 +9,10 @@ export const money = (n: number) => `${nf.format(n)} ج.م`;
 export const waLink = (phone: string | null | undefined, text: string) =>
     `https://wa.me/${phone ?? ''}?text=${encodeURIComponent(text)}`;
 
+/** Ready WhatsApp message asking a product's price (template from the dashboard: :product, :color, :link). */
+export const askPriceMessage = (template: string, product: string, color: string, link: string) =>
+    template.replace(':product', product).replace(':color', color).replace(':link', link).trim();
+
 /* ---------- Facebook Pixel ---------- */
 
 declare global {

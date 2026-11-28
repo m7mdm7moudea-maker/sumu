@@ -1,4 +1,6 @@
 import { useI18n } from '@/lib/i18n';
+import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import type { Bi } from './types';
 
 /** Bilingual text → current language. English falls back to the en.json translation of the Arabic. */
@@ -40,3 +42,19 @@ export function imgAttrs(src: string | undefined, sizes = '100vw'): { src: strin
 /** A link prop: in-page anchors and site paths stay in the tab, others open safely in a new one. */
 export const linkProps = (href: string) =>
     /^https?:\/\//i.test(href) && (typeof window === 'undefined' || !href.startsWith(window.location.origin)) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { href };
+
+/** Site paths use Inertia navigation; anchors and external links a plain <a>. */
+export function SmartLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+    if (href.startsWith('/') && !href.startsWith('//')) {
+        return (
+            <Link href={href} className={className}>
+                {children}
+            </Link>
+        );
+    }
+    return (
+        <a {...linkProps(href)} className={className}>
+            {children}
+        </a>
+    );
+}

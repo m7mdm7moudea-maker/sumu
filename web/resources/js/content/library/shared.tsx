@@ -1,5 +1,5 @@
 import { useI18n } from '@/lib/i18n';
-import { Link } from '@inertiajs/react';
+import { SmartLink } from '@/content/helpers';
 import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 
@@ -22,12 +22,12 @@ export function Head2({ eyebrow, title, href, linkText, center }: { eyebrow?: st
                 {title && <h2 className="font-display mt-2 text-[28px] leading-tight font-bold text-plum-900">{title}</h2>}
             </div>
             {href && (
-                <Link
+                <SmartLink
                     href={href}
                     className="focus-visible:outline-gold-500 inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-plum-700 focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                     {linkText ?? t('عرض الكل')} <ArrowLeft className="size-4 ltr:rotate-180" />
-                </Link>
+                </SmartLink>
             )}
         </div>
     );

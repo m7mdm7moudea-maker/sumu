@@ -10,6 +10,8 @@ export interface ProductCardData {
     category: string | null;
     category_slug: string | null;
     price: number;
+    /** price 0: shown as "price on request", asked about on WhatsApp, never orderable */
+    price_on_request: boolean;
     compare_at_price: number | null;
     is_offer: boolean;
     image: string | null;
@@ -24,6 +26,7 @@ export interface Variant {
     color: string;
     hex: string | null;
     price: number;
+    price_on_request: boolean;
     stock: number | null;
     available: boolean;
 }
@@ -65,6 +68,8 @@ export interface StoreShared {
     badges: [string, string];
     deposit: { option: string; note: string; amount: number };
     thanks: string;
+    /** Editable storefront labels (dashboard: store texts). */
+    labels: { offer: string; sold_out: string; price_on_request: string; ask_price: string; ask_price_message: string };
     logos: { header: string; header_white: string; lockup: string; lockup_white: string };
     categories: { slug: string; name: string }[];
     /** published policy pages for the footer */

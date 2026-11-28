@@ -2,13 +2,13 @@ import { ProductCard } from '@/components/store/product-card';
 import { ProductVisual } from '@/components/store/product-visual';
 import StoreLayout, { WhatsAppIcon } from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
-import { bag, track, waLink } from '@/lib/store';
+import { askPriceMessage, bag, track, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { ProductCardData, ProductDetail, StoreShared } from '@/types/store';
 import { Lightbox } from '@/components/store/lightbox';
 import { TextReviewCard, type ReviewData } from '@/components/store/review-cards';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Check, ChevronLeft, Minus, Plus, ShoppingBag, Truck, Wallet } from 'lucide-react';
+import { Check, ChevronLeft, Minus, Phone, Plus, ShoppingBag, Truck, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
 export default function Product({ product, related, reviews }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, isRtl, money } = useI18n();
+    const labels = store.labels;
     const firstAvailable =
         product.variants.find((v) => v.id === product.selected_variant) ?? product.variants.find((v) => v.available) ?? product.variants[0];
     const [variantId, setVariantId] = useState(firstAvailable?.id);
@@ -35,6 +36,7 @@ export default function Product({ product, related, reviews }: Props) {
 
     const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
     const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
+    const onRequest = variant ? variant.price_on_request : product.price_on_request;
     const maxQty = Math.min(store.max_qty, variant?.stock ?? store.max_qty);
 
     const gallery = useMemo(() => {
@@ -43,7 +45,7 @@ export default function Product({ product, related, reviews }: Props) {
     }, [product.images, variant?.id]);
 
     useEffect(() => {
-        track('ViewContent', { content_ids: [product.id], content_name: product.name, value: product.price, currency: 'EGP', content_type: 'product' });
+        track('ViewContent', { content_ids: [product.id], content_name: product.name, ...(product.price_on_request ? {} : { value: product.price, currency: 'EGP' }), content_type: 'product' });
     }, [product.id]);
 
     useEffect(() => {
@@ -53,13 +55,22 @@ export default function Product({ product, related, reviews }: Props) {
     }, [variantId]);
 
     const add = () => {
-        if (!variant?.available) return;
+        if (!variant?.available || variant.price_on_request) return;
         bag.add(variant.id, qty, maxQty);
         track('AddToCart', { content_ids: [variant.sku], value: variant.price * qty, currency: 'EGP' });
         setAdded(true);
         window.clearTimeout(addedTimer.current);
         addedTimer.current = window.setTimeout(() => setAdded(false), 6000);
     };
+
+    // "price on request": WhatsApp with a ready message (phone call when there is no WhatsApp number)
+    const askHref = store.whatsapp
+        ? waLink(store.whatsapp, askPriceMessage(labels.ask_price_message, product.name, variant?.color ?? '', variant ? `${route('product', product.slug)}?color=${variant.id}` : route('product', product.slug)))
+        : store.phone
+          ? `tel:${store.phone}`
+          : null;
+    const AskIcon = store.whatsapp ? WhatsAppIcon : Phone;
+    const askLabel = store.whatsapp ? labels.ask_price : t('اتصلي بينا لمعرفة السعر');
 
     return (
         <StoreLayout className="pb-28" hideWhatsApp>
@@ -103,7 +114,7 @@ export default function Product({ product, related, reviews }: Props) {
                             ))}
                         </div>
                     )}
-                    {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">{t('عرض خاص')}</span>}
+                    {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">{labels.offer}</span>}
                 </div>
 
                 {/* Details */}
@@ -116,8 +127,14 @@ export default function Product({ product, related, reviews }: Props) {
 
                     <h1 className="font-display mt-2 text-[30px] leading-tight font-bold text-plum-900">{product.name}</h1>
                     <div className="mt-2 flex items-baseline gap-3">
-                        <span className="text-2xl font-bold text-plum-700">{money(variant?.price ?? product.price)}</span>
-                        {product.compare_at_price && <span className="text-muted-foreground line-through">{money(product.compare_at_price)}</span>}
+                        {onRequest ? (
+                            <span className="text-xl font-bold text-plum-700">{labels.price_on_request}</span>
+                        ) : (
+                            <>
+                                <span className="text-2xl font-bold text-plum-700">{money(variant?.price ?? product.price)}</span>
+                                {product.compare_at_price && <span className="text-muted-foreground line-through">{money(product.compare_at_price)}</span>}
+                            </>
+                        )}
                     </div>
                     {product.material && (
                         <p className="text-muted-foreground mt-1 text-sm">
@@ -157,29 +174,39 @@ export default function Product({ product, related, reviews }: Props) {
                     </div>
 
                     {/* Quantity */}
-                    <div className="mt-6 flex items-center gap-4">
-                        <p className="text-sm font-semibold text-plum-900">{t('الكمية')}</p>
-                        <div className="bg-card flex items-center rounded-full ring-1 ring-black/10">
-                            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty <= 1} aria-label={t('تقليل')}>
-                                <Minus className="size-4" />
-                            </button>
-                            <span className="w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">
-                                {qty}
-                            </span>
-                            <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty >= maxQty} aria-label={t('زيادة')}>
-                                <Plus className="size-4" />
-                            </button>
+                    {!onRequest && (
+                        <div className="mt-6 flex items-center gap-4">
+                            <p className="text-sm font-semibold text-plum-900">{t('الكمية')}</p>
+                            <div className="bg-card flex items-center rounded-full ring-1 ring-black/10">
+                                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty <= 1} aria-label={t('تقليل')}>
+                                    <Minus className="size-4" />
+                                </button>
+                                <span className="w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">
+                                    {qty}
+                                </span>
+                                <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty >= maxQty} aria-label={t('زيادة')}>
+                                    <Plus className="size-4" />
+                                </button>
+                            </div>
                         </div>
-                    </div>
+                    )}
 
                     {/* Desktop add button */}
-                    <button
-                        onClick={add}
-                        disabled={!variant?.available}
-                        className="bg-plum-700 mt-6 hidden h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold text-white disabled:opacity-40 md:flex"
-                    >
-                        <ShoppingBag className="size-5" /> {t('أضيفي للشنطة · :price', { price: money((variant?.price ?? 0) * qty) })}
-                    </button>
+                    {onRequest ? (
+                        askHref && (
+                            <a href={askHref} target="_blank" rel="noopener" className="mt-6 hidden h-14 w-full items-center justify-center gap-2 rounded-full bg-[#128C7E] text-[17px] font-semibold text-white md:flex">
+                                <AskIcon className="size-5" /> {askLabel}
+                            </a>
+                        )
+                    ) : (
+                        <button
+                            onClick={add}
+                            disabled={!variant?.available}
+                            className="bg-plum-700 mt-6 hidden h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold text-white disabled:opacity-40 md:flex"
+                        >
+                            <ShoppingBag className="size-5" /> {t('أضيفي للشنطة · :price', { price: money((variant?.price ?? 0) * qty) })}
+                        </button>
+                    )}
 
                     <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
                         <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
@@ -192,7 +219,7 @@ export default function Product({ product, related, reviews }: Props) {
 
                     {product.description && <p className="mt-6 leading-loose whitespace-pre-line text-plum-900/80">{product.description}</p>}
 
-                    {store.whatsapp && (
+                    {store.whatsapp && !onRequest && (
                         <a
                             href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار عن :product لون :color', { product: product.name, color: variant?.color ?? '' }))}
                             target="_blank"
@@ -237,7 +264,13 @@ export default function Product({ product, related, reviews }: Props) {
 
             {/* Sticky mobile bar */}
             <div className="bg-background/95 pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-black/5 px-4 pt-3 backdrop-blur-md md:hidden">
-                {added ? (
+                {onRequest ? (
+                    askHref && (
+                        <a href={askHref} target="_blank" rel="noopener" className="flex w-full items-center justify-center gap-2 rounded-full bg-[#128C7E] py-3.5 text-[17px] font-semibold text-white shadow-lg shadow-plum-900/20 transition active:scale-[0.98]">
+                            <AskIcon className="size-5" /> {askLabel}
+                        </a>
+                    )
+                ) : added ? (
                     <div className="flex gap-2">
                         <Link href={route('checkout')} className="bg-plum-700 flex h-13 flex-1 items-center justify-center gap-2 rounded-full py-3.5 font-semibold text-white">
                             <Check className="size-5" /> {t('اتضافت · كمّلي الطلب')}

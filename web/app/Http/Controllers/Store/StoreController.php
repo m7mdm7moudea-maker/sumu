@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
+use App\Support\CatalogPickers;
 use App\Support\Localized;
 use App\Support\PageContent;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,12 +54,20 @@ class StoreController extends Controller
 
         $rows = match ($sort) {
             'popular' => $rows->sortByDesc('sold'),
-            'price_asc' => $rows->sortBy(fn ($r) => $r['card']['price']),
-            'price_desc' => $rows->sortByDesc(fn ($r) => $r['card']['price']),
+            // price-on-request items always go last, in both directions
+            'price_asc', 'price_desc' => $this->byPrice($rows, $sort === 'price_desc'),
             default => $rows,
         };
 
         return $rows->map(fn ($r) => $r['card'])->values();
+    }
+
+    private function byPrice(Collection $rows, bool $desc): Collection
+    {
+        [$asked, $priced] = $rows->partition(fn ($r) => $r['card']['price_on_request']);
+        $priced = $desc ? $priced->sortByDesc(fn ($r) => $r['card']['price']) : $priced->sortBy(fn ($r) => $r['card']['price']);
+
+        return $priced->concat($asked);
     }
 
     /** product_id => total qty sold, excluding cancelled / returned orders. */
@@ -96,6 +105,10 @@ class StoreController extends Controller
                     'variant' => $v->id,
                 ]))
                 ->unique('color')->values()->take(14),
+            // every colour with its own photo (one per variant): sections that pick specific colours resolve against it
+            'paletteAll' => CatalogPickers::palette($products),
+            // product picker data for the visual editor — staff only
+            'picker' => request()->user('web')?->can('content.manage') ? ['products' => CatalogPickers::products($products)] : null,
             // featured + published customer reviews for the reviews section (dashboard: آراء العميلات)
             'reviews' => Review::forHome(),
             'content' => $this->content('home'),
@@ -171,13 +184,15 @@ class StoreController extends Controller
             'related' => $this->catalog()->where('id', '!=', $product->id)->limit(4)->get()->map(CatalogPresenter::card(...)),
             'meta' => [
                 'title' => $card['name'].' | '.__('سُمو'),
-                'description' => __(':count لون متاح. السعر :price جنيه، والدفع عند الاستلام.', [
-                    'count' => $product->variants->count(),
-                    'price' => $card['price'],
-                ]),
+                'description' => $card['price_on_request']
+                    ? __(':count لون متاح. السعر عند الطلب — اسألي علينا على واتساب.', ['count' => $product->variants->count()])
+                    : __(':count لون متاح. السعر :price جنيه، والدفع عند الاستلام.', [
+                        'count' => $product->variants->count(),
+                        'price' => $card['price'],
+                    ]),
                 'image' => $card['image'],
                 'type' => 'product',
-                'price' => $card['price'],
+                ...($card['price_on_request'] ? [] : ['price' => $card['price']]),
             ],
         ]);
     }

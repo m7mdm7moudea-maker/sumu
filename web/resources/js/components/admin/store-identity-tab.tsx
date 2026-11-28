@@ -219,6 +219,11 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
                         <Input type="number" inputMode="numeric" min={1} max={50} value={form.data.max_qty} onChange={(e) => form.setData('max_qty', e.target.value)} className="h-11 sm:max-w-48" />
                     </Field>
                     {text('thanks_message', 'رسالة صفحة الشكر بعد الطلب', { multiline: true })}
+                    {text('price_on_request', 'بدل السعر لما السعر عند الطلب (سعر 0)')}
+                    {text('ask_price_cta', 'زرار السؤال عن السعر (واتساب)')}
+                    {text('ask_price_message', 'رسالة واتساب للسؤال عن السعر (:product الاسم، :color اللون، :link رابط المنتج)', { multiline: true })}
+                    {text('badge_offer', 'شارة العرض على صورة المنتج')}
+                    {text('badge_sold_out', 'شارة نفاد الكمية على صورة المنتج')}
                 </Card>
 
                 <Card title="جوجل" hint="الوصف اللي بيظهر في نتايج البحث ولما حد يشارك رابط المتجر.">

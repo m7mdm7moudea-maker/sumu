@@ -2,7 +2,8 @@ import { Lightbox } from '@/components/store/lightbox';
 import { manualShots, pickReviews, TextReviewCard, type ReviewSource } from '@/components/store/review-cards';
 import { ProductCard } from '@/components/store/product-card';
 import { reviewSourceField } from '@/content/reviews';
-import { Highlight, imgAttrs, linkProps, useTr } from '@/content/helpers';
+import { colorSourceFields, gridDefaults, offerSourceFields, productSourceFields, resolveColors, resolveProducts, useAllLink, type ColorSource, type GridSource } from '@/content/grid';
+import { Highlight, imgAttrs, linkProps, SmartLink, useTr } from '@/content/helpers';
 import type { Bi, SectionDef, SectionInstance } from '@/content/types';
 import { bi } from '@/content/types';
 import StoreLayout from '@/layouts/store-layout';
@@ -21,22 +22,6 @@ function photo(src: string | undefined, sizes: string) {
     return imgAttrs(src, sizes);
 }
 
-/** Site paths use Inertia navigation, anchors and external links a plain <a>. */
-function SmartLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
-    if (href.startsWith('/') && !href.startsWith('//')) {
-        return (
-            <Link href={href} className={className}>
-                {children}
-            </Link>
-        );
-    }
-    return (
-        <a {...linkProps(href)} className={className}>
-            {children}
-        </a>
-    );
-}
-
 function Eyebrow({ children }: { children: ReactNode }) {
     return (
         <span className="noir-caps inline-flex items-center gap-3 text-[12px] font-semibold text-[var(--nx-gold-text)]">
@@ -50,7 +35,7 @@ function Gold({ text }: { text: string }) {
     return <Highlight text={text} className="text-gold-gradient px-1" />;
 }
 
-function SectionHead({ eyebrow, title, href, center }: { eyebrow: string; title: string; href?: string; center?: boolean }) {
+function SectionHead({ eyebrow, title, href, linkText, center }: { eyebrow: string; title: string; href?: string; linkText?: string; center?: boolean }) {
     const { t } = useI18n();
     return (
         <div className={`mb-8 flex items-end justify-between gap-4 ${center ? 'flex-col items-center text-center' : ''}`}>
@@ -59,9 +44,9 @@ function SectionHead({ eyebrow, title, href, center }: { eyebrow: string; title:
                 <h2 className="font-display mt-3 text-[34px] leading-[1.1] font-bold text-[var(--nx-ink)] md:text-[52px]">{title}</h2>
             </div>
             {href && (
-                <Link href={href} className="noir-link inline-flex shrink-0 items-center gap-1.5 pb-1 text-sm font-semibold text-[var(--nx-gold-soft)]">
-                    {t('عرض الكل')} <ArrowLeft className="size-4 ltr:rotate-180" />
-                </Link>
+                <SmartLink href={href} className="noir-link inline-flex shrink-0 items-center gap-1.5 pb-1 text-sm font-semibold text-[var(--nx-gold-soft)]">
+                    {linkText ?? t('عرض الكل')} <ArrowLeft className="size-4 ltr:rotate-180" />
+                </SmartLink>
             )}
         </div>
     );
@@ -203,13 +188,13 @@ const marquee: SectionDef<{ items: { text: Bi }[] }> = {
 
 /* ───────────────────────── collection (products) ───────────────────────── */
 
-interface ProductsProps {
+interface ProductsProps extends GridSource {
     eyebrow: Bi;
     title: Bi;
-    source: 'all' | 'offers' | 'category';
-    category: string;
-    limit: number;
     showLinks: boolean;
+    /** category links above the grid; empty = every category (today's default) */
+    links: { category: string; label: Bi }[];
+    offersLabel: Bi;
     anchor: string;
 }
 
@@ -220,40 +205,52 @@ const products: SectionDef<ProductsProps> = {
     icon: ShoppingBag,
     fields: [
         ...headFields,
-        {
-            kind: 'select',
-            key: 'source',
-            label: 'المنتجات',
-            options: [
-                { value: 'all', label: 'كل المنتجات' },
-                { value: 'offers', label: 'العروض بس' },
-                { value: 'category', label: 'قسم معيّن' },
-            ],
-        },
-        { kind: 'category', key: 'category', label: 'القسم', hint: 'لو اخترتي "قسم معيّن"' },
-        { kind: 'number', key: 'limit', label: 'أقصى عدد (0 = الكل)', min: 0, max: 48 },
+        ...productSourceFields(),
         { kind: 'toggle', key: 'showLinks', label: 'إظهار روابط الأقسام فوق المنتجات' },
+        {
+            kind: 'list',
+            key: 'links',
+            label: 'روابط الأقسام',
+            itemLabel: 'رابط',
+            max: 12,
+            hint: 'فاضية = كل الأقسام. ضيفي أقسام علشان تظهر دي بس وبالترتيب ده.',
+            showIf: { key: 'showLinks', value: true },
+            fields: [
+                { kind: 'category', key: 'category', label: 'القسم' },
+                { kind: 'text', key: 'label', label: 'الاسم', hint: 'لو فاضي بيظهر اسم القسم' },
+            ],
+            newItem: () => ({ category: '', label: bi('') }),
+        },
+        { kind: 'text', key: 'offersLabel', label: 'اسم رابط العروض', hint: 'سيبيه فاضي لو مش عايزة الرابط', showIf: { key: 'showLinks', value: true } },
+        { kind: 'plain', key: 'anchor', label: 'اسم الرابط الداخلي', hint: 'علشان زرار يودّي للقسم ده (مثلًا shop يتفتح بـ #shop). سيبيه زي ما هو لو مش متأكدة.' },
     ],
-    defaults: () => ({ eyebrow: bi('الأكثر طلبًا'), title: bi('الكوليكشن'), source: 'all', category: '', limit: 0, showLinks: true, anchor: 'shop' }),
+    defaults: () => ({ eyebrow: bi('الأكثر طلبًا'), title: bi('الكوليكشن'), source: 'all', category: '', limit: 0, showLinks: true, links: [], offersLabel: bi('العروض'), anchor: 'shop', ...gridDefaults() }),
     Component: ({ props: p, data }) => {
         const tr = useTr();
-        const { t } = useI18n();
-        let list = p.source === 'offers' ? data.offers : p.source === 'category' && p.category ? data.products.filter((x) => x.category_slug === p.category) : data.products;
-        if (p.limit > 0) list = list.slice(0, p.limit);
+        const list = resolveProducts(p, data);
+        const all = useAllLink(p);
         if (list.length === 0) return null;
+        const links = p.links.length
+            ? p.links.flatMap((l) => {
+                  const c = data.categories.find((x) => x.slug === l.category);
+                  return c ? [{ slug: c.slug, name: tr(l.label) || c.name }] : [];
+              })
+            : data.categories.map((c) => ({ slug: c.slug, name: c.name }));
         return (
             <section id={p.anchor || undefined} className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20">
-                <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
+                <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} href={all?.href} linkText={all?.text} />
                 {p.showLinks && (
                     <div className="mb-8 -mt-3 flex flex-wrap gap-x-6 gap-y-2">
-                        {data.categories.map((c) => (
+                        {links.map((c) => (
                             <Link key={c.slug} href={route('category', c.slug)} className="noir-link text-[14px] font-semibold text-[var(--nx-gold-soft)]">
                                 {c.name}
                             </Link>
                         ))}
-                        <Link href={route('offers')} className="noir-link text-[14px] font-semibold text-[var(--nx-gold-soft)]">
-                            {t('العروض')}
-                        </Link>
+                        {tr(p.offersLabel) && (
+                            <Link href={route('offers')} className="noir-link text-[14px] font-semibold text-[var(--nx-gold-soft)]">
+                                {tr(p.offersLabel)}
+                            </Link>
+                        )}
                     </div>
                 )}
                 <div className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-4 md:gap-x-6">
@@ -268,25 +265,26 @@ const products: SectionDef<ProductsProps> = {
 
 /* ───────────────────────── palette ───────────────────────── */
 
-const colors: SectionDef<{ eyebrow: Bi; title: Bi }> = {
+const colors: SectionDef<ColorSource & { eyebrow: Bi; title: Bi }> = {
     type: 'noir.colors',
     label: 'شريط الألوان',
     description: 'صورة لكل لون متاح، بتفتح المنتج باللون ده',
     icon: Palette,
-    fields: [...headFields],
-    defaults: () => ({ eyebrow: bi('لونك على ذوقك'), title: bi('كل لون له حكاية') }),
+    fields: [...headFields, ...colorSourceFields(), { kind: 'number', key: 'limit', label: 'أقصى عدد (0 = الكل)', min: 0, max: 40 }],
+    defaults: () => ({ eyebrow: bi('لونك على ذوقك'), title: bi('كل لون له حكاية'), source: 'auto', picked: [], limit: 0 }),
     Component: ({ props: p, data }) => {
         const tr = useTr();
-        if (data.palette.length === 0) return null;
+        const palette = resolveColors(p, data);
+        if (palette.length === 0) return null;
         return (
             <section id="colors" className="scroll-mt-20 pt-24">
                 <div className="mx-auto max-w-6xl px-5">
                     <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
                 </div>
                 <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 md:gap-4">
-                    {data.palette.map((c) => (
+                    {palette.map((c) => (
                         <Link
-                            key={c.color}
+                            key={c.variant}
                             href={route('product', { product: c.product, color: c.variant })}
                             className="group relative aspect-[3/4.4] w-[72%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[var(--nx-line)] transition hover:ring-[var(--nx-gold)] focus-visible:ring-2 focus-visible:ring-[var(--nx-gold)] sm:w-72"
                         >
@@ -365,21 +363,23 @@ const fabric: SectionDef<FabricProps> = {
 
 /* ───────────────────────── offers ───────────────────────── */
 
-const offers: SectionDef<{ eyebrow: Bi; title: Bi; limit: number }> = {
+const offers: SectionDef<GridSource & { eyebrow: Bi; title: Bi }> = {
     type: 'noir.offers',
     label: 'العروض',
     description: 'أول منتجات العروض مع رابط لكل العروض',
     icon: Tag,
-    fields: [...headFields, { kind: 'number', key: 'limit', label: 'عدد المنتجات', min: 1, max: 12 }],
-    defaults: () => ({ eyebrow: bi('كميات محدودة'), title: bi('عروض وقطع خاصة'), limit: 4 }),
+    fields: [...headFields, ...offerSourceFields()],
+    defaults: () => ({ eyebrow: bi('كميات محدودة'), title: bi('عروض وقطع خاصة'), source: 'offers', category: '', limit: 4, ...gridDefaults() }),
     Component: ({ props: p, data }) => {
         const tr = useTr();
-        if (data.offers.length === 0) return null;
+        const list = resolveProducts(p, data);
+        const all = useAllLink(p);
+        if (list.length === 0) return null;
         return (
             <section className="mx-auto max-w-6xl px-5 pt-24">
-                <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} href={route('offers')} />
+                <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} href={all?.href} linkText={all?.text} />
                 <div className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-4 md:gap-x-6">
-                    {data.offers.slice(0, p.limit || 4).map((x) => (
+                    {list.map((x) => (
                         <ProductCard key={x.id} product={x} />
                     ))}
                 </div>
@@ -395,7 +395,7 @@ interface LookbookProps {
     title: Bi;
     badge: Bi;
     alt: Bi;
-    items: { image: string; href: string }[];
+    items: { image: string; href: string; alt: Bi }[];
 }
 
 const lookbook: SectionDef<LookbookProps> = {
@@ -416,8 +416,9 @@ const lookbook: SectionDef<LookbookProps> = {
             fields: [
                 { kind: 'image', key: 'image', label: 'الصورة', aspect: '2/3' },
                 { kind: 'link', key: 'href', label: 'بتفتح إيه؟' },
+                { kind: 'text', key: 'alt', label: 'وصف الصورة دي', hint: 'اختياري — لو فاضي بيستخدم الوصف العام' },
             ],
-            newItem: () => ({ image: '', href: '' }),
+            newItem: () => ({ image: '', href: '', alt: bi('') }),
         },
     ],
     defaults: () => ({
@@ -425,7 +426,7 @@ const lookbook: SectionDef<LookbookProps> = {
         title: bi('سُمو في كل مشوار'),
         badge: bi('شوفي المنتج'),
         alt: bi('إطلالة من سمو'),
-        items: LOOKS.map((l) => ({ image: media(l.image), href: route('product', { product: l.product, c: l.color }, false) })),
+        items: LOOKS.map((l) => ({ image: media(l.image), href: route('product', { product: l.product, c: l.color }, false), alt: bi('') })),
     }),
     Component: ({ props: p }) => {
         const tr = useTr();
@@ -443,7 +444,7 @@ const lookbook: SectionDef<LookbookProps> = {
                             <>
                                 <img
                                     {...photo(l.image, '(min-width: 1024px) 30vw, (min-width: 640px) 44vw, 80vw')}
-                                    alt={tr(p.alt)}
+                                    alt={tr(l.alt) || tr(p.alt)}
                                     loading="lazy"
                                     className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
                                 />
@@ -473,6 +474,7 @@ interface ReviewsProps {
     eyebrow: Bi;
     title: Bi;
     source: ReviewSource;
+    alt: Bi;
     images: { image: string }[];
 }
 
@@ -483,12 +485,14 @@ const reviews: SectionDef<ReviewsProps> = {
     icon: Star,
     fields: [
         ...headFields,
+        { kind: 'text', key: 'alt', label: 'وصف الصور (لمحركات البحث)' },
         reviewSourceField,
         { kind: 'list', key: 'images', label: 'الصور', itemLabel: 'صورة', max: 16, showIf: { key: 'source', value: 'manual' }, fields: [{ kind: 'image', key: 'image', label: 'الصورة' }], newItem: () => ({ image: '' }) },
     ],
     defaults: () => ({
         eyebrow: bi('من رسايلكم'),
         title: bi('عميلات سُمو بيقولوا'),
+        alt: bi('رأي عميلة من سمو'),
         source: 'dashboard',
         images: [1, 2, 3, 4, 5, 6].map((n) => ({ image: `/media/review-${n}-800.webp` })),
     }),
@@ -499,7 +503,7 @@ const reviews: SectionDef<ReviewsProps> = {
         const items = pickReviews(p.source, manualShots(p.images), data.reviews);
         if (items.length === 0) return null;
         const shots = items.filter((r) => r.kind === 'screenshot');
-        const alt = t('رأي عميلة من سمو');
+        const alt = tr(p.alt) || t('رأي عميلة من سمو');
         return (
             <section className="noir-grain mt-24 border-y border-[var(--nx-line)] bg-[var(--nx-band)] py-16">
                 <div className="mx-auto max-w-6xl px-5">

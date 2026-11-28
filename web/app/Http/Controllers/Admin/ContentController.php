@@ -9,6 +9,7 @@ use App\Models\PageLayout;
 use App\Models\PageLayoutRevision;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\CatalogPickers;
 use App\Support\Localized;
 use App\Support\PageContent;
 use App\Support\StoreSettings;
@@ -58,14 +59,19 @@ class ContentController extends Controller
             ];
         })->values();
 
+        // same catalog the storefront shows: active products in active categories
+        $catalog = Product::active()->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->with(['variants', 'images'])->orderBy('sort')->get();
+
         return Inertia::render('admin/content/index', [
             'themes' => $themes,
             // what the field controls need (link / category pickers)
             'lookups' => [
                 'categories' => Category::where('is_active', true)->orderBy('sort')->get()
                     ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => null, 'count' => 0]),
-                'products' => Product::active()->orderBy('sort')->get()
-                    ->map(fn (Product $p) => ['slug' => $p->slug, 'name' => Localized::get($p, 'name')]),
+                'products' => $catalog->map(fn (Product $p) => ['slug' => $p->slug, 'name' => Localized::get($p, 'name')])->values(),
+                'paletteAll' => CatalogPickers::palette($catalog),
+                'picker' => ['products' => CatalogPickers::products($catalog)],
             ],
         ]);
     }

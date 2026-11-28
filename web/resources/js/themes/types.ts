@@ -5,12 +5,34 @@ import type { ComponentType, ReactNode } from 'react';
 
 export type ThemeName = 'royal' | 'edition' | 'noir';
 
+export interface PaletteColor {
+    color: string;
+    hex: string | null;
+    image: string;
+    product: string;
+    product_name?: string;
+    variant: number;
+}
+
+export interface PickerProduct {
+    id: number;
+    slug: string;
+    name: string;
+    code: string | null;
+    image: string | null;
+    colors: { id: number; name: string; hex: string | null }[];
+}
+
 /** Props the home page receives from StoreController@home (same data for every theme). */
 export interface HomeProps {
     categories: { slug: string; name: string; image: string | null; count: number }[];
     offers: ProductCardData[];
     products: ProductCardData[];
-    palette: { color: string; hex: string | null; image: string; product: string; variant: number }[];
+    palette: PaletteColor[];
+    /** every colour with its own photo, one per variant (pickers + "colours I choose" sections) */
+    paletteAll?: PaletteColor[];
+    /** product picker data for the visual editor (staff only; null for visitors) */
+    picker?: { products: PickerProduct[] } | null;
     /** featured + published customer reviews (dashboard: آراء العميلات) */
     reviews?: ReviewData[];
     /** editable sections (visual editor) */

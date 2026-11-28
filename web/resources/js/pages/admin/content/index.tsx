@@ -29,7 +29,7 @@ interface ThemeState {
 
 interface Props {
     themes: ThemeState[];
-    lookups: { categories: HomeProps['categories']; products: { slug: string; name: string }[] };
+    lookups: { categories: HomeProps['categories']; products: { slug: string; name: string }[]; paletteAll: NonNullable<HomeProps['paletteAll']>; picker: NonNullable<HomeProps['picker']> };
 }
 
 const PAGE = 'home';
@@ -48,7 +48,7 @@ const fmt = (iso: string | null) =>
 export default function ContentIndex({ themes, lookups }: Props) {
     // the field controls (link / category pickers) read these from the same shape the store home gets
     const data = useMemo(
-        () => ({ categories: lookups.categories, products: lookups.products, offers: [], palette: [] }) as unknown as HomeProps,
+        () => ({ categories: lookups.categories, products: lookups.products, offers: [], palette: [], paletteAll: lookups.paletteAll, picker: lookups.picker }) as unknown as HomeProps,
         [lookups],
     );
 

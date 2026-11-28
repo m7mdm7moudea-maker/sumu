@@ -283,5 +283,12 @@
     "عربون :amount": "Deposit :amount",
     "تقييم :n من 5": ":n out of 5 stars",
     "عن :product": "About :product",
-    "آراء عميلاتنا عن المنتج ده": "What customers say about this product"
+    "آراء عميلاتنا عن المنتج ده": "What customers say about this product",
+    "السعر عند الطلب": "Price on request",
+    "اسألي عن السعر على واتساب": "Ask for the price on WhatsApp",
+    "السلام عليكم، عايزة أعرف سعر :product لون :color\n:link": "Hello, I would like to know the price of :product in :color\n:link",
+    "المنتج ده سعره عند الطلب — اسألي عنه على واتساب": "This item is price on request — ask us about it on WhatsApp",
+    ":count لون متاح. السعر عند الطلب — اسألي علينا على واتساب.": ":count colours available. Price on request — ask us on WhatsApp.",
+    "السعر عند الطلب — اسألي عنه على واتساب": "Price on request — ask us on WhatsApp",
+    "اتصلي بينا لمعرفة السعر": "Call us to ask the price"
 }
