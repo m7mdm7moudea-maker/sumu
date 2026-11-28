@@ -3,13 +3,13 @@
 > أي حد بيكمّل: اقرأ `CLAUDE.md` وبعدين ابدأ من **الخطوة الجاية**.
 
 ## الخطوة الجاية
-0. **اختيار التصميم النهائي مع العميل** من 7 تصميمات: `atelier` (أتيليه — Max Mara: حكاية القماش من الخيط للخمار بصور حقيقية)، `renaissance` (نهضة — اتلغى واتعمل placeholder بطلب صاحب المشروع)، `royal` (ملكي، الافتراضي)، `edition` (إصدار: رحلة تفاعلية بفصول، مستوحى من Shopify Editions + Max Mara)، `editorial` (تحريري، مستوحى من thebemagugu.com)، `minimal` (هادي)، `noir` (ليلي). التبديل: `?theme=<name>` أو زرار "التصميم" العائم. بعد الاختيار: STORE_THEME=<name> و STORE_THEME_SWITCHER=false، وممكن نحذف التصميمات التانية.
-1. تأكيد من صاحب البراند: ربط الصور بالمنتجات (الخمار الطبقات = مدور؟ صور الستوديو = مثلث؟) + صور الفستان القطعتين + أسعار الشحن + أرقام الدفع + Pixel ID + الدومين.
-
-## الصور
-- الصور الأصلية من فيسبوك في `photos/fb` (خارج git، 86 صورة) + `urls.json`.
-- `tools/build-media.js` بيحوّل الصور المختارة لـ WebP (1000/500) في `web/public/media` ويكتب `web/database/data/media.json` (ربط صورة ← منتج/لون). `tools/logo.js` بيطلّع اللوجو الشفاف والأيقونات. التشغيل محتاج `npm i sharp` في فولدر منفصل.
-- `MediaSeeder` بيربط الصور بالـ variants.
+**المرحلة 2 — الداشبورد (شغالة):**
+- [x] أساس الصلاحيات: spatie/laravel-permission، `app/Support/Permissions.php` (13 صلاحية + 4 أدوار: owner/manager/data_entry/order_followup)، الـ owner عنده كل حاجة عبر Gate::before، routes الأدمن مقسومة في `routes/admin/*.php` كل واحدة محمية بـ `can:`، القائمة الجانبية بتظهر حسب الصلاحية (`resources/js/lib/permissions.ts`).
+- [~] 3 مساعدين بالتوازي (لو اتقطعوا: افحص `git status` وكمّل الناقص):
+  - المستخدمين والأدوار: `routes/admin/users.php`، Admin/UserController + RoleController، `pages/admin/users|roles`، تست UsersAndRolesTest.
+  - الإعدادات: جدول settings + `App\Support\StoreSettings`، اختيار التصميم المفعّل من الداشبورد (+ معاينة، وزرار التبديل للزوار on/off)، بيانات الدفع والتواصل والـ Pixel، أسعار الشحن. تست SettingsTest.
+  - دورة الطلب: إدخال طلب يدوي، تعديل، مراحل الحالة + تعديل جماعي + حالة لكل منتج، فلاتر + CSV، فاتورة للطباعة (فردي/جماعي)، حذف، ملف العميل + تحذير الطلبات المكررة. تست OrdersAdminTest.
+- بعدها: المصروفات والإيرادات وصافي الربح، الداشبورد بالأرقام والتقارير، استيراد أوردرات الإكسيل القديمة بعد تصحيح حساباتها، ترجمة الأدمن للإنجليزي.
 
 ## تشغيل محلي
 - من جذر المشروع: preview باسم `sumu` في `.claude/launch.json` (Laravel على 8000 + Vite).
