@@ -1,6 +1,6 @@
 # Sumu hijab platform
 
-Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). Reply to the user in Egyptian Arabic.
+Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). **Always reply to the user in Egyptian Arabic — every message, no exceptions** (code/commands stay English).
 
 ## Where things are
 - `web/` — Laravel 12 + Inertia + React (TypeScript) + Tailwind + shadcn/ui. MySQL (XAMPP locally).
@@ -20,3 +20,5 @@ Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). Reply to the u
 - Money in EGP as integers. Order totals = sum(price × qty) − discount + shipping. Snapshot price & cost on order_items.
 - All UI text Arabic, `dir="rtl"`, mobile-first.
 - Model per task: Haiku = mechanical, Sonnet = pages/CRUD, Opus = schema/review.
+- Quality bar: senior-expert code and design. Audience is ~all mobile: design and verify at 375px first.
+- Ask the user before spending effort on heavy media (images/video/animation).

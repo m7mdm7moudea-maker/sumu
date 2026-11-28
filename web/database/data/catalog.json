@@ -1,0 +1,384 @@
+{
+    "categories": [
+        {
+            "slug": "khimar",
+            "name": "خمارات",
+            "sort": 1,
+            "products": [
+                {
+                    "slug": "khimar-round",
+                    "name": "خمار مدور",
+                    "code_prefix": "KHM-R",
+                    "material": null,
+                    "price": 360,
+                    "sort": 1,
+                    "variants": [
+                        {
+                            "sku": "KHM-R-001",
+                            "color": "بترولي",
+                            "color_hex": "#1F5560",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-002",
+                            "color": "زيتي",
+                            "color_hex": "#5B5E2E",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-003",
+                            "color": "كافيه",
+                            "color_hex": "#8B6B4E",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-004",
+                            "color": "بيج",
+                            "color_hex": "#D8C3A5",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-005",
+                            "color": "كاشمير",
+                            "color_hex": "#C9A98B",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-006",
+                            "color": "رصاصي",
+                            "color_hex": "#8E8E93",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-007",
+                            "color": "أسود",
+                            "color_hex": "#111111",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-008",
+                            "color": "أوف وايت",
+                            "color_hex": "#F4EFE6",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-009",
+                            "color": "برجاندي",
+                            "color_hex": "#6D1A2A",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-010",
+                            "color": "بني",
+                            "color_hex": "#5C3D2E",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-011",
+                            "color": "كحلي",
+                            "color_hex": "#1B2340",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-012",
+                            "color": "روز",
+                            "color_hex": "#D9A0A5",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-013",
+                            "color": "مينت",
+                            "color_hex": "#A8D5BA",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-014",
+                            "color": "لافندر",
+                            "color_hex": "#B9A7D6",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-015",
+                            "color": "بيبي بلو",
+                            "color_hex": "#BFD7ED",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-016",
+                            "color": "جراي",
+                            "color_hex": "#9A9A9F",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-017",
+                            "color": "بيبي روز",
+                            "color_hex": "#F2C6CF",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-018",
+                            "color": "زهري",
+                            "color_hex": "#E58FA8",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-R-019",
+                            "color": "جنزاري",
+                            "color_hex": "#3E6B5C",
+                            "cost": 240,
+                            "price": 360,
+                            "min_qty": 2,
+                            "is_active": true
+                        }
+                    ]
+                },
+                {
+                    "slug": "khimar-triangle",
+                    "name": "خمار مثلث",
+                    "code_prefix": "KHM-T",
+                    "material": null,
+                    "price": 300,
+                    "sort": 2,
+                    "variants": [
+                        {
+                            "sku": "KHM-T-001",
+                            "color": "بيج",
+                            "color_hex": "#D8C3A5",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-002",
+                            "color": "أسود",
+                            "color_hex": "#111111",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-003",
+                            "color": "أوف وايت",
+                            "color_hex": "#F4EFE6",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-004",
+                            "color": "برجاندي",
+                            "color_hex": "#6D1A2A",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-005",
+                            "color": "بني",
+                            "color_hex": "#5C3D2E",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-006",
+                            "color": "روز",
+                            "color_hex": "#D9A0A5",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-007",
+                            "color": "مينت",
+                            "color_hex": "#A8D5BA",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-008",
+                            "color": "لافندر",
+                            "color_hex": "#B9A7D6",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-009",
+                            "color": "بيبي بلو",
+                            "color_hex": "#BFD7ED",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-010",
+                            "color": "جراي",
+                            "color_hex": "#9A9A9F",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "KHM-T-011",
+                            "color": "بيبي روز",
+                            "color_hex": "#F2C6CF",
+                            "cost": 190,
+                            "price": 300,
+                            "min_qty": 2,
+                            "is_active": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "niqab",
+            "name": "نقاب",
+            "sort": 2,
+            "products": []
+        },
+        {
+            "slug": "dresses",
+            "name": "فساتين",
+            "sort": 3,
+            "products": [
+                {
+                    "slug": "dress-two-piece",
+                    "name": "فستان قطعتين",
+                    "code_prefix": "DRS-2S",
+                    "material": "كريب رويال",
+                    "price": 750,
+                    "sort": 3,
+                    "variants": [
+                        {
+                            "sku": "DRS-2S-001",
+                            "color": "بترولي",
+                            "color_hex": "#1F5560",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRS-2S-002",
+                            "color": "زيتي",
+                            "color_hex": "#5B5E2E",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRS-2S-003",
+                            "color": "كافيه",
+                            "color_hex": "#8B6B4E",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRS-2S-004",
+                            "color": "بيج",
+                            "color_hex": "#D8C3A5",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRS-2S-005",
+                            "color": "كاشمير",
+                            "color_hex": "#C9A98B",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        },
+                        {
+                            "sku": "DRS-2S-006",
+                            "color": "رصاصي",
+                            "color_hex": "#8E8E93",
+                            "cost": 450,
+                            "price": 750,
+                            "min_qty": 2,
+                            "is_active": true
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "slug": "skirts",
+            "name": "جيب",
+            "sort": 4,
+            "products": []
+        }
+    ]
+}
