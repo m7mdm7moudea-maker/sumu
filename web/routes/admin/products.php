@@ -10,6 +10,7 @@ Route::get('products/create', [ProductController::class, 'create'])->middleware(
 Route::get('products/{product}/edit', [ProductController::class, 'edit'])->middleware('can:products.view')->name('products.edit');
 Route::middleware('can:products.manage')->group(function () {
     Route::post('products', [ProductController::class, 'store'])->name('products.store');
+    Route::patch('products/code-mode', [ProductController::class, 'updateCodeMode'])->name('products.code-mode');
     Route::patch('products/bulk-visibility', [ProductController::class, 'bulkVisibility'])->name('products.bulk-visibility');
     Route::put('products/{product}', [ProductController::class, 'update'])->name('products.update');
     Route::post('products/{product}/variants', [ProductController::class, 'storeVariant'])->name('products.variants.store');

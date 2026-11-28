@@ -14,6 +14,7 @@ interface Category {
     name: string;
     name_en: string | null;
     slug: string;
+    code_prefix: string | null;
     image_url: string | null;
     sort: number;
     is_active: boolean;
@@ -22,7 +23,42 @@ interface Category {
 
 const n = (v: number) => v.toLocaleString('ar-EG-u-nu-latn');
 
-export default function CategoriesIndex({ categories }: { categories: Category[] }) {
+const CODE_MODES = [
+    { value: 'auto', label: 'تلقائي', hint: 'الكود بيتولّد من بادئة القسم + رقم متسلسل (مثال KHM-012).' },
+    { value: 'manual', label: 'يدوي', hint: 'بتكتبي كود كل منتج بنفسك، ولازم يكون مش متكرر.' },
+] as const;
+
+function CodeModeCard({ mode, canManage }: { mode: 'auto' | 'manual'; canManage: boolean }) {
+    const set = (value: string) => {
+        if (value !== mode) router.patch(route('admin.products.code-mode'), { mode: value }, { preserveScroll: true });
+    };
+
+    return (
+        <section className="bg-card grid gap-2 rounded-xl border p-3 shadow-xs">
+            <h2 className="text-sm font-semibold">طريقة التكويد</h2>
+            <div role="radiogroup" aria-label="طريقة التكويد" className="grid grid-cols-2 gap-2">
+                {CODE_MODES.map((m) => (
+                    <button
+                        key={m.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === m.value}
+                        disabled={!canManage}
+                        onClick={() => set(m.value)}
+                        className={`min-h-11 rounded-lg border px-3 text-sm font-medium transition-colors ${
+                            mode === m.value ? 'bg-plum-700 border-plum-700 text-white' : 'bg-background hover:bg-muted'
+                        } disabled:opacity-60`}
+                    >
+                        {m.label}
+                    </button>
+                ))}
+            </div>
+            <p className="text-muted-foreground text-xs">{CODE_MODES.find((m) => m.value === mode)?.hint}</p>
+        </section>
+    );
+}
+
+export default function CategoriesIndex({ categories, code_mode }: { categories: Category[]; code_mode: 'auto' | 'manual' }) {
     const { can } = useCan();
     const canManage = can('products.manage');
     const { errors } = usePage().props as { errors: Record<string, string> };
@@ -49,6 +85,8 @@ export default function CategoriesIndex({ categories }: { categories: Category[]
                 </p>
             )}
 
+            <CodeModeCard mode={code_mode} canManage={canManage} />
+
             <ul className="grid gap-3">
                 {categories.map((c) => (
                     <li key={c.id} className="bg-card flex items-center gap-3 rounded-xl border p-3 shadow-xs">
@@ -66,6 +104,7 @@ export default function CategoriesIndex({ categories }: { categories: Category[]
                             </div>
                             <p className="text-muted-foreground text-xs" dir="ltr">
                                 {c.slug}
+                                {c.code_prefix && ` · ${c.code_prefix}`}
                             </p>
                             <p className="text-muted-foreground text-xs">
                                 {n(c.products_count)} منتج · الترتيب {n(c.sort)}
@@ -108,6 +147,7 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
         name: category?.name ?? '',
         name_en: category?.name_en ?? '',
         slug: category?.slug ?? '',
+        code_prefix: category?.code_prefix ?? '',
         sort: category ? String(category.sort) : '',
         is_active: category?.is_active ?? true,
         image: null as File | null,
@@ -138,6 +178,16 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
             </Field>
             <Field label="الرابط (سيبيه فاضي للتوليد التلقائي)" error={err.slug}>
                 <Input dir="ltr" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} placeholder="hijab-cotton" className="h-11" />
+            </Field>
+            <Field label="بادئة الكود (حتى 6 حروف/أرقام إنجليزي، مثال KHM)" error={err.code_prefix}>
+                <Input
+                    dir="ltr"
+                    value={form.data.code_prefix}
+                    onChange={(e) => form.setData('code_prefix', e.target.value.toUpperCase())}
+                    maxLength={6}
+                    placeholder="KHM"
+                    className="h-11 font-mono"
+                />
             </Field>
             <Field label="الترتيب" error={err.sort}>
                 <Input type="number" inputMode="numeric" min={0} value={form.data.sort} onChange={(e) => form.setData('sort', e.target.value)} className="h-11" />

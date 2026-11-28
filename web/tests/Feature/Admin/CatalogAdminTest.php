@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -44,7 +45,7 @@ class CatalogAdminTest extends TestCase
             'category_id' => Category::first()->id,
             'name' => 'حجاب جديد',
             'name_en' => 'Brand New Scarf',
-            'code_prefix' => 'NEW-S',
+            'code' => 'NEW-S',
             'price' => 250,
             'compare_at_price' => 300,
             'is_active' => false,
@@ -58,6 +59,7 @@ class CatalogAdminTest extends TestCase
     public function test_create_product_with_colours_generates_unique_slug_and_skus(): void
     {
         $this->as('owner');
+        Setting::put('product_code_mode', 'manual');
 
         $res = $this->post(route('admin.products.store'), $this->payload());
         $product = Product::where('name', 'حجاب جديد')->firstOrFail();
@@ -71,7 +73,7 @@ class CatalogAdminTest extends TestCase
         $this->assertNull($product->variants()->where('color', 'بيج')->first()->stock);
 
         // same English name + same prefix again: slug and SKUs stay unique
-        $this->post(route('admin.products.store'), $this->payload(['name' => 'حجاب تاني']))->assertSessionHasNoErrors();
+        $this->post(route('admin.products.store'), $this->payload(['name' => 'حجاب تاني', 'code' => 'NEW-S2']))->assertSessionHasNoErrors();
         $second = Product::where('name', 'حجاب تاني')->firstOrFail();
         $this->assertSame('brand-new-scarf-2', $second->slug);
         $this->assertEmpty(array_intersect($product->variants->pluck('sku')->all(), $second->variants->pluck('sku')->all()));
@@ -82,11 +84,11 @@ class CatalogAdminTest extends TestCase
     {
         $this->as('manager');
 
-        $this->post(route('admin.products.store'), $this->payload(['name_en' => null, 'code_prefix' => null]))->assertSessionHasNoErrors();
+        $this->post(route('admin.products.store'), $this->payload(['name_en' => null]))->assertSessionHasNoErrors();
         $product = Product::where('name', 'حجاب جديد')->firstOrFail();
 
         $this->assertSame('p-'.$product->id, $product->slug);
-        $this->assertSame('P'.$product->id.'-001', $product->variants()->orderBy('id')->first()->sku);
+        $this->assertSame($product->code.'-001', $product->variants()->orderBy('id')->first()->sku);
     }
 
     public function test_create_requires_a_colour_and_valid_category(): void
@@ -159,6 +161,7 @@ class CatalogAdminTest extends TestCase
 
         $this->put(route('admin.products.update', $product), [
             'category_id' => $other->id,
+            'code' => $product->code,
             'name' => $product->name,
             'name_en' => 'Changed',
             'price' => $product->price,

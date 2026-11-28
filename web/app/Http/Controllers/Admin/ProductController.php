@@ -13,11 +13,14 @@ use App\Http\Requests\Admin\UpdateProductImageRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Setting;
+use App\Support\ProductCodes;
 use App\Support\TableSort;
 use App\Models\ProductImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,7 +41,7 @@ class ProductController extends Controller
             ->withSum('variants as stock_total', 'stock') // SUM ignores NULL = untracked
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
-                $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('name_en', 'like', $like)
+                $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('name_en', 'like', $like)->orWhere('code', 'like', $like)
                     ->orWhereHas('variants', fn ($v) => $v->where('sku', 'like', $like)->orWhere('color', 'like', $like)));
             })
             ->when($categoryId, fn ($query) => $query->where('category_id', $categoryId))
@@ -56,6 +59,7 @@ class ProductController extends Controller
         $products = $query->paginate(24)->withQueryString()->through(fn (Product $p) => [
             'id' => $p->id,
             'name' => $p->name,
+            'code' => $p->code,
             'category' => $p->category?->name,
             'price' => $p->price,
             'is_active' => $p->is_active,
@@ -80,6 +84,14 @@ class ProductController extends Controller
         ]);
     }
 
+    public function updateCodeMode(Request $request)
+    {
+        $data = $request->validate(['mode' => ['required', Rule::in(ProductCodes::MODES)]]);
+        Setting::put('product_code_mode', $data['mode']);
+
+        return back()->with('success', $data['mode'] === 'auto' ? 'التكويد بقى تلقائي.' : 'التكويد بقى يدوي.');
+    }
+
     public function bulkVisibility(Request $request)
     {
         $data = $request->validate([
@@ -98,8 +110,12 @@ class ProductController extends Controller
 
     public function create(Request $request): Response
     {
+        $categories = Category::orderBy('sort')->orderBy('id')->get(['id', 'name', 'slug', 'code_prefix']);
+
         return Inertia::render('admin/products/create', [
-            'categories' => Category::orderBy('sort')->orderBy('id')->get(['id', 'name']),
+            'categories' => $categories->map->only(['id', 'name'])->values(),
+            'code_mode' => ProductCodes::mode(),
+            'code_suggestions' => ProductCodes::suggestions($categories),
             'can_see_cost' => $request->user()->can('finance.costs'),
         ]);
     }
@@ -111,8 +127,10 @@ class ProductController extends Controller
 
         $product = DB::transaction(function () use ($data, $isOwner) {
             $slug = $this->uniqueSlug(Str::slug((string) ($data['name_en'] ?? '')));
+            $code = ProductCodes::mode() === 'manual' ? $data['code'] : ProductCodes::next(Category::find($data['category_id']));
 
-            $product = Product::create(collect($data)->except('variants')->all() + [
+            $product = Product::create(collect($data)->except(['variants', 'code'])->all() + [
+                'code' => $code,
                 'slug' => $slug ?? 'p-'.Str::random(12), // placeholder when there is no English name; replaced with p-<id> below
                 'sort' => (int) Product::where('category_id', $data['category_id'])->max('sort') + 1,
                 'is_offer' => (bool) ($data['is_offer'] ?? false),
@@ -172,11 +190,7 @@ class ProductController extends Controller
 
     private function createVariant(Product $product, array $v, bool $isOwner): ProductVariant
     {
-        $prefix = $product->code_prefix ?: 'P'.$product->id;
-        $n = $product->variants()->count();
-        do {
-            $sku = sprintf('%s-%03d', $prefix, ++$n);
-        } while (ProductVariant::where('sku', $sku)->exists());
+        $sku = ProductCodes::nextSku($product);
 
         return $product->variants()->create([
             'sku' => $sku,
@@ -199,6 +213,8 @@ class ProductController extends Controller
             'categories' => Category::orderBy('sort')->orderBy('id')->get(['id', 'name']),
             'product' => [
                 'id' => $product->id,
+                'code' => $product->code,
+                'sku_rename_allowed' => ! $this->hasOrderedVariants($product),
                 'category_id' => $product->category_id,
                 'name' => $product->name,
                 'name_en' => $product->name_en,
@@ -236,7 +252,12 @@ class ProductController extends Controller
         $isOwner = $request->user()->can('finance.costs');
 
         DB::transaction(function () use ($data, $product, $isOwner) {
-            $product->update(collect($data)->except('variants')->all());
+            $codeChanged = $data['code'] !== $product->code;
+            $product->update(collect($data)->except(['variants', 'rename_skus'])->all());
+
+            if ($codeChanged && ($data['rename_skus'] ?? false) && ! $this->hasOrderedVariants($product)) {
+                $this->renameSkus($product);
+            }
 
             foreach ($data['variants'] ?? [] as $v) {
                 $fields = [
@@ -255,6 +276,27 @@ class ProductController extends Controller
         });
 
         return back()->with('success', 'تم حفظ المنتج.');
+    }
+
+    private function hasOrderedVariants(Product $product): bool
+    {
+        return OrderItem::whereIn('product_variant_id', $product->variants()->select('id'))->exists();
+    }
+
+    /** CODE-001.. in id order. Goes through temporary SKUs first so the unique index is never hit mid-rename. */
+    private function renameSkus(Product $product): void
+    {
+        $variants = $product->variants()->orderBy('id')->get();
+        foreach ($variants as $v) {
+            $v->update(['sku' => 'tmp-'.$v->id.'-'.Str::random(6)]);
+        }
+        $n = 0;
+        foreach ($variants as $v) {
+            do {
+                $sku = sprintf('%s-%03d', $product->code, ++$n);
+            } while (ProductVariant::where('sku', $sku)->exists());
+            $v->update(['sku' => $sku]);
+        }
     }
 
     public function storeImages(StoreProductImagesRequest $request, Product $product)

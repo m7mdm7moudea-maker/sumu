@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\ProductCodes;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
@@ -17,7 +19,10 @@ class StoreProductRequest extends FormRequest
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
-            'code_prefix' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/'],
+            // auto mode: ignored (the server generates it); manual mode: required + unique
+            'code' => ProductCodes::mode() === 'manual'
+                ? ['required', 'string', 'max:20', 'regex:'.ProductCodes::CODE_REGEX, Rule::unique('products', 'code')]
+                : ['nullable'],
             'description' => ['nullable', 'string', 'max:5000'],
             'material' => ['nullable', 'string', 'max:255'],
             'price' => ['required', 'integer', 'min:0', 'max:1000000'],
@@ -35,6 +40,11 @@ class StoreProductRequest extends FormRequest
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['code' => ProductCodes::normalize($this->input('code'))]);
+    }
+
     public function messages(): array
     {
         return [
@@ -47,6 +57,8 @@ class StoreProductRequest extends FormRequest
             'string' => 'القيمة غير صحيحة.',
             'exists' => 'القيمة المختارة غير صحيحة.',
             'regex' => 'الصيغة غير صحيحة.',
+            'code.regex' => 'الكود حروف إنجليزية كبيرة وأرقام وشرطة (-) فقط.',
+            'code.unique' => 'الكود ده مستخدم في منتج تاني.',
         ];
     }
 }

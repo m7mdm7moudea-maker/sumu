@@ -20,6 +20,7 @@ interface Variant {
 interface Product {
     id: number;
     name: string;
+    code: string | null;
     category: string | null;
     price: number;
     is_active: boolean;
@@ -167,7 +168,15 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                         cell: (p) => (
                             <span className="grid">
                                 {p.name}
-                                <span className="text-muted-foreground text-xs font-normal">{p.category}</span>
+                                <span className="text-muted-foreground text-xs font-normal">
+                                    {p.category}
+                                    {p.code && (
+                                        <>
+                                            {' · '}
+                                            <bdi dir="ltr">{p.code}</bdi>
+                                        </>
+                                    )}
+                                </span>
                             </span>
                         ),
                     },
@@ -196,6 +205,12 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                             </div>
                             <p className="text-muted-foreground text-xs">
                                 {p.category} · {money(p.price)}
+                                {p.code && (
+                                    <>
+                                        {' · '}
+                                        <bdi dir="ltr">{p.code}</bdi>
+                                    </>
+                                )}
                             </p>
                             <div className="mt-1.5">
                                 <Dots p={p} />

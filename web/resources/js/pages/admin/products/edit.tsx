@@ -29,6 +29,8 @@ interface Image {
 interface Props {
     product: {
         id: number;
+        code: string;
+        sku_rename_allowed: boolean;
         category_id: number;
         name: string;
         name_en: string | null;
@@ -48,6 +50,8 @@ interface Props {
 export default function ProductEdit({ product, can_see_cost, categories }: Props) {
     const form = useForm({
         category_id: String(product.category_id),
+        code: product.code,
+        rename_skus: false as boolean,
         name: product.name,
         name_en: product.name_en ?? '',
         description: product.description ?? '',
@@ -119,6 +123,21 @@ export default function ProductEdit({ product, can_see_cost, categories }: Props
                                 ))}
                             </select>
                         </Field>
+                        <Field label="كود المنتج" error={err.code}>
+                            <Input
+                                dir="ltr"
+                                value={form.data.code}
+                                onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
+                                maxLength={20}
+                                className="h-11 font-mono"
+                            />
+                        </Field>
+                        {form.data.code.trim() !== product.code &&
+                            (product.sku_rename_allowed ? (
+                                <Check label="غيّري أكواد الألوان كمان" checked={form.data.rename_skus} onChange={(v) => form.setData('rename_skus', v)} />
+                            ) : (
+                                <p className="text-muted-foreground text-xs">أكواد الألوان هتفضل زي ما هي لأن فيه طلبات سابقة عليها.</p>
+                            ))}
                         <Field label="الاسم" error={err.name}>
                             <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className="h-11" />
                         </Field>

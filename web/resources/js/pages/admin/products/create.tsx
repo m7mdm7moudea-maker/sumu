@@ -10,14 +10,16 @@ import { Card, Check, emptyVariant, textareaClass, VariantFields, type VariantDr
 interface Props {
     categories: { id: number; name: string }[];
     can_see_cost: boolean;
+    code_mode: 'auto' | 'manual';
+    code_suggestions: Record<string, string>;
 }
 
-export default function ProductCreate({ categories, can_see_cost }: Props) {
+export default function ProductCreate({ categories, can_see_cost, code_mode, code_suggestions }: Props) {
     const form = useForm({
         category_id: categories[0] ? String(categories[0].id) : '',
         name: '',
         name_en: '',
-        code_prefix: '',
+        code: '',
         description: '',
         material: '',
         price: '',
@@ -74,9 +76,23 @@ export default function ProductCreate({ categories, can_see_cost }: Props) {
                         <Field label="الاسم بالإنجليزي (بيتحول لرابط المنتج)" error={err.name_en}>
                             <Input dir="ltr" value={form.data.name_en} onChange={(e) => form.setData('name_en', e.target.value)} className="h-11" />
                         </Field>
-                        <Field label="بادئة الكود (اختياري، مثال KHM-R)" error={err.code_prefix}>
-                            <Input dir="ltr" value={form.data.code_prefix} onChange={(e) => form.setData('code_prefix', e.target.value)} className="h-11" />
-                        </Field>
+                        {code_mode === 'auto' ? (
+                            <Field label="كود المنتج" error={err.code}>
+                                <Input dir="ltr" value={code_suggestions[form.data.category_id] ?? ''} readOnly className="bg-muted h-11 font-mono" />
+                                <p className="text-muted-foreground text-xs">بيتولّد تلقائي من بادئة القسم (ممكن تغيّري الطريقة من صفحة الأقسام).</p>
+                            </Field>
+                        ) : (
+                            <Field label="كود المنتج (مطلوب، مثال KHM-R)" error={err.code}>
+                                <Input
+                                    dir="ltr"
+                                    value={form.data.code}
+                                    onChange={(e) => form.setData('code', e.target.value.toUpperCase())}
+                                    maxLength={20}
+                                    className="h-11 font-mono"
+                                />
+                                <p className="text-muted-foreground text-xs">حروف إنجليزية كبيرة وأرقام وشرطة (-)، ولازم يكون مش مستخدم قبل كده.</p>
+                            </Field>
+                        )}
                         <Field label="الوصف" error={err.description}>
                             <textarea value={form.data.description} onChange={(e) => form.setData('description', e.target.value)} rows={4} className={textareaClass} />
                         </Field>

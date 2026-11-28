@@ -45,10 +45,10 @@ class SearchController extends Controller
 
         if ($user->can('products.view')) {
             $groups['products'] = Product::query()
-                ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('name_en', 'like', $like)
+                ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('name_en', 'like', $like)->orWhere('code', 'like', $like)
                     ->orWhereHas('variants', fn ($v) => $v->where('sku', 'like', $like)->orWhere('color', 'like', $like)))
-                ->orderBy('sort')->limit(self::LIMIT)->get(['id', 'name', 'price'])
-                ->map(fn (Product $p) => ['id' => $p->id, 'title' => $p->name, 'total' => $p->price, 'url' => route('admin.products.edit', $p->id, false)]);
+                ->orderBy('sort')->limit(self::LIMIT)->get(['id', 'name', 'code', 'price'])
+                ->map(fn (Product $p) => ['id' => $p->id, 'title' => $p->name, 'subtitle' => $p->code, 'total' => $p->price, 'url' => route('admin.products.edit', $p->id, false)]);
         }
 
         return response()->json($groups);

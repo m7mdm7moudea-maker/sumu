@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\ProductCodes;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,6 +19,8 @@ class UpdateProductRequest extends FormRequest
 
         return [
             'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'code' => ['required', 'string', 'max:20', 'regex:'.ProductCodes::CODE_REGEX, Rule::unique('products', 'code')->ignore($product->id)],
+            'rename_skus' => ['boolean'],
             'name' => ['required', 'string', 'max:255'],
             'name_en' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -38,6 +41,11 @@ class UpdateProductRequest extends FormRequest
         ];
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['code' => ProductCodes::normalize($this->input('code'))]);
+    }
+
     public function messages(): array
     {
         return [
@@ -47,6 +55,8 @@ class UpdateProductRequest extends FormRequest
             'max' => 'القيمة أكبر من المسموح.',
             'string' => 'القيمة غير صحيحة.',
             'exists' => 'القيمة المختارة غير صحيحة.',
+            'code.regex' => 'الكود حروف إنجليزية كبيرة وأرقام وشرطة (-) فقط.',
+            'code.unique' => 'الكود ده مستخدم في منتج تاني.',
             'regex' => 'كود اللون يجب أن يكون بصيغة #RRGGBB.',
         ];
     }

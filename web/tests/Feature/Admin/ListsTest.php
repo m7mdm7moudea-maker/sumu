@@ -104,7 +104,7 @@ class ListsTest extends TestCase
 
     public function test_bulk_visibility_requires_products_manage(): void
     {
-        $id = Product::value('id');
+        $id = Product::where('is_active', true)->orderBy('id')->value('id');
         $this->as('data_entry');
 
         $this->patch(route('admin.products.bulk-visibility'), ['ids' => [$id], 'is_active' => false])->assertForbidden();

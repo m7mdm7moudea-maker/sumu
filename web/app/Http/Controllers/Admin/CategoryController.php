@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
+use App\Support\ProductCodes;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -15,11 +16,13 @@ class CategoryController extends Controller
     public function index(): Response
     {
         return Inertia::render('admin/categories/index', [
+            'code_mode' => ProductCodes::mode(),
             'categories' => Category::withCount('products')->orderBy('sort')->orderBy('id')->get()->map(fn (Category $c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'name_en' => $c->name_en,
                 'slug' => $c->slug,
+                'code_prefix' => $c->code_prefix,
                 'image_url' => $c->image_url,
                 'sort' => $c->sort,
                 'is_active' => $c->is_active,
@@ -37,6 +40,7 @@ class CategoryController extends Controller
             'name' => $data['name'],
             'name_en' => $data['name_en'] ?? null,
             'slug' => $this->slugFor($data),
+            'code_prefix' => $data['code_prefix'] ?? null,
             'image' => $path,
             'sort' => $data['sort'] ?? ((int) Category::max('sort') + 1),
             'is_active' => (bool) ($data['is_active'] ?? true),
@@ -52,6 +56,7 @@ class CategoryController extends Controller
             'name' => $data['name'],
             'name_en' => $data['name_en'] ?? null,
             'slug' => $this->slugFor($data, $category),
+            'code_prefix' => $data['code_prefix'] ?? null,
             'sort' => $data['sort'] ?? $category->sort,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ];

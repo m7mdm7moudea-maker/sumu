@@ -31,6 +31,19 @@ class ProductCodes
         return strtoupper(trim((string) $code));
     }
 
+    public const PREFIX_REGEX = '/^[A-Z0-9]{1,6}$/';
+
+    /** Suggested automatic code per category id, for the add-product form. */
+    public static function suggestions(iterable $categories): array
+    {
+        $out = [];
+        foreach ($categories as $category) {
+            $out[$category->id] = self::next($category);
+        }
+
+        return $out;
+    }
+
     /** Category prefix, or one derived from its English slug (first 3 letters), or "P". */
     public static function prefixFor(?Category $category): string
     {
