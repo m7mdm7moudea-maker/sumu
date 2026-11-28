@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\StoreController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 // Storefront
 Route::get('/', [StoreController::class, 'home'])->name('home');
@@ -19,9 +20,23 @@ Route::get('/order/{order}/thanks', [CheckoutController::class, 'thanks'])->midd
 
 // Admin (temporary until the phase-2 dashboard)
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+    Route::redirect('dashboard', '/admin/orders')->name('dashboard');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::redirect('/', '/admin/orders');
+
+        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
+        Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
+
+        Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
+        Route::get('products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+        Route::put('products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+        Route::post('products/{product}/images', [AdminProductController::class, 'storeImages'])->name('products.images.store');
+        Route::patch('product-images/{image}', [AdminProductController::class, 'updateImage'])->name('products.images.update');
+        Route::delete('product-images/{image}', [AdminProductController::class, 'destroyImage'])->name('products.images.destroy');
+    });
 });
 
 require __DIR__.'/settings.php';

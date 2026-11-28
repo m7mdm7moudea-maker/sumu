@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Category;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -53,6 +54,8 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'adminNewOrders' => fn () => $request->user() ? Order::where('status', 'new')->count() : 0,
+            'flash' => ['success' => fn () => $request->session()->get('success')],
         ]);
     }
 }
