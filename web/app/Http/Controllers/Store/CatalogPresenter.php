@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Store;
+
+use App\Models\Product;
+use App\Models\ProductVariant;
+
+/** Shapes catalog models into the exact props the storefront needs (never exposes cost). */
+class CatalogPresenter
+{
+    public static function card(Product $p): array
+    {
+        $variants = $p->variants->where('is_active', true)->values();
+
+        return [
+            'id' => $p->id,
+            'slug' => $p->slug,
+            'name' => $p->name,
+            'category' => $p->category?->name,
+            'price' => (int) ($variants->min('price') ?? $p->price),
+            'compare_at_price' => $p->compare_at_price,
+            'is_offer' => $p->is_offer,
+            'image' => $p->images->first()?->url,
+            'colors' => $variants->map(fn (ProductVariant $v) => ['name' => $v->color, 'hex' => $v->color_hex])->all(),
+            'available' => $variants->contains(fn (ProductVariant $v) => $v->isAvailable()),
+        ];
+    }
+
+    public static function variant(ProductVariant $v): array
+    {
+        return [
+            'id' => $v->id,
+            'sku' => $v->sku,
+            'color' => $v->color,
+            'hex' => $v->color_hex,
+            'price' => $v->price,
+            'stock' => $v->stock,
+            'available' => $v->isAvailable(),
+        ];
+    }
+}

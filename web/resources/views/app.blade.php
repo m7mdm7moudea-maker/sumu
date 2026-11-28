@@ -1,13 +1,51 @@
+@php
+    $meta = $page['props']['meta'] ?? [];
+    $title = $meta['title'] ?? config('store.name_ar').' | '.config('store.tagline');
+    $description = $meta['description'] ?? 'خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.';
+    $image = $meta['image'] ?? asset('images/og-default.jpg');
+    $pixel = config('store.pixel_id');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="ar" dir="rtl">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="theme-color" content="#4A1F52">
 
-        <title inertia>{{ config('app.name', 'Laravel') }}</title>
+        <title inertia>{{ $title }}</title>
+        <meta name="description" content="{{ $description }}">
+        <link rel="canonical" href="{{ url()->current() }}">
 
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+        {{-- Open Graph: rendered server-side so Facebook/WhatsApp link previews work --}}
+        <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">
+        <meta property="og:site_name" content="{{ config('store.name_ar') }}">
+        <meta property="og:locale" content="ar_EG">
+        <meta property="og:title" content="{{ $title }}">
+        <meta property="og:description" content="{{ $description }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image" content="{{ $image }}">
+        @isset($meta['price'])
+            <meta property="product:price:amount" content="{{ $meta['price'] }}">
+            <meta property="product:price:currency" content="EGP">
+        @endisset
+
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+        @if ($pixel)
+            <script>
+                !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+                n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+                t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+                document,'script','https://connect.facebook.net/en_US/fbevents.js');
+                fbq('init', @json($pixel));
+            </script>
+        @endif
 
         @routes
         @viteReactRefresh

@@ -36,12 +36,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
-
         return array_merge(parent::share($request), [
             ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'store' => fn () => [
+                'name' => config('store.name_ar'),
+                'tagline' => config('store.tagline'),
+                'whatsapp' => config('store.whatsapp'),
+                'phone' => config('store.phone'),
+                'facebook' => config('store.facebook'),
+                'instagram' => config('store.instagram'),
+                'pixel' => (bool) config('store.pixel_id'),
+                'max_qty' => config('store.max_qty'),
+                'categories' => Category::where('is_active', true)->orderBy('sort')->get(['slug', 'name']),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],
