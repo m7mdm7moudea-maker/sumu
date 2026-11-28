@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+@import './themes/editorial.css';
+@import './themes/minimal.css';
+@import './themes/noir.css';
 
 @plugin 'tailwindcss-animate';
 

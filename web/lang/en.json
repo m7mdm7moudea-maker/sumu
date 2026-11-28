@@ -3,7 +3,6 @@
     "هُويةٌ تسمو بكِ": "Elegance that elevates you",
     "هُويةٌ [تسمو] بكِ": "Elegance that [elevates] you",
     "سُمو - الرئيسية": "Sumu - Home",
-
     "الرئيسية": "Home",
     "القائمة": "Menu",
     "العروض": "Offers",
@@ -21,7 +20,6 @@
     "شحن لكل محافظات مصر": "Delivery across all of Egypt",
     "خامات مختارة بعناية": "Carefully chosen fabrics",
     "تأكيد الطلب على واتساب": "Order confirmation on WhatsApp",
-
     "خمار سمو باللون الأسود": "Sumu khimar in black",
     "كوليكشن سُمو الجديد": "The new Sumu collection",
     "خمارات ونقابات وفساتين بخامات مريحة وقصّات راقية — تتطلب من الموبايل وتوصلك لحد البيت.": "Khimars, niqabs and dresses in soft, comfortable fabrics and elegant cuts. Order from your phone, we bring it to your door.",
@@ -60,19 +58,16 @@
     "نأكد معاكي ونشحن": "We confirm and ship",
     "ونتابع معاكي على واتساب لحد ما يوصل.": "And stay in touch on WhatsApp until it arrives.",
     "الدفع عند الاستلام لكل محافظات مصر": "Cash on delivery across all of Egypt",
-
     ":count موديل": ":count styles",
     "فلتر اللون": "Filter by colour",
     "كل الألوان": "All colours",
     "قريبًا إن شاء الله": "Coming soon",
     "بنجهّز موديلات جديدة للقسم ده.": "New styles are on their way to this section.",
     "تصفّحي باقي المنتجات": "Browse the rest of the collection",
-
     "متاح بـ :count لون": "Available in :count colours",
     ":count لون": ":count colours",
     "عرض خاص": "Special offer",
     "نفدت الكمية": "Sold out",
-
     "صورة :n": "Photo :n",
     "الخامة:": "Fabric:",
     "اللون:": "Colour:",
@@ -92,7 +87,6 @@
     "اتضافت · كمّلي الطلب": "Added · Checkout",
     "لون تاني": "Another colour",
     "نفد اللون ده": "This colour is sold out",
-
     "الشنطة فاضية": "Your bag is empty",
     "اختاري الموديل واللون اللي يعجبك وضيفيه هنا.": "Pick the style and colour you love and add it here.",
     "تسوّقي الآن": "Shop now",
@@ -127,7 +121,6 @@
     "الشحن (:gov)": "Delivery (:gov)",
     "الإجمالي": "Total",
     "تأكيد الطلب · :total": "Place order · :total",
-
     "تم استلام طلبك": "Order received",
     "شكرًا يا :name 💜": "Thank you, :name 💜",
     "طلبك وصلنا برقم": "We've received your order",
@@ -138,10 +131,8 @@
     "هنراجع إيصال العربون والباقي عند الاستلام.": "We'll review your deposit receipt, and the rest is paid on delivery.",
     "الدفع عند الاستلام.": "Cash on delivery.",
     "الرجوع للمتجر": "Back to the store",
-
     ":count لون متاح. السعر :price جنيه، والدفع عند الاستلام.": "Available in :count colours. EGP :price, cash on delivery.",
     "خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.": "Khimars, niqabs and dresses in comfortable fabrics and refined designs. Order online with cash on delivery across Egypt.",
-
     "من فضلك اكتبي الاسم.": "Please enter your name.",
     "الاسم قصير، اكتبي الاسم بالكامل.": "That name looks short. Please enter your full name.",
     "رقم الموبايل مطلوب.": "Mobile number is required.",
@@ -157,5 +148,22 @@
     "الشنطة فاضية.": "Your bag is empty.",
     "في منتج في الشنطة مبقاش متاح، شيليه وكمّلي.": "An item in your bag is no longer available. Remove it to continue.",
     "أقصى كمية للون الواحد :max قطع.": "The maximum is :max pieces per colour.",
-    "متبقي :stock بس من :product (:color).": "Only :stock left of :product (:color)."
+    "متبقي :stock بس من :product (:color).": "Only :stock left of :product (:color).",
+    "شوفي المنتج": "View product",
+    "التصميم": "Design",
+    "اختاري تصميم الموقع": "Choose the site design",
+    "نفس المنتجات والبيانات، بأكتر من شكل للمقارنة.": "Same products, different looks — compare side by side.",
+    "عرض الصور": "Photo viewer",
+    "إغلاق": "Close",
+    "السابق": "Previous",
+    "التالي": "Next",
+    "تكبير الصورة": "Enlarge photo",
+    "ملكي": "Royal",
+    "بنفسجي ملكي وذهبي بروح هوية البراند": "Royal plum and gold, true to the brand identity",
+    "تحريري": "Editorial",
+    "أبيض نقي وصور بملء الشاشة بروح مجلات الموضة": "Pure white with full-screen imagery, fashion-magazine style",
+    "هادي": "Serene",
+    "ألوان رملية فاتحة ومساحات واسعة": "Soft sand tones and generous white space",
+    "ليلي": "Noir",
+    "أسود عميق وذهبي فخم": "Deep black with luxurious gold"
 }

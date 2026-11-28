@@ -5,6 +5,7 @@ import { useI18n } from '@/lib/i18n';
 import { bag, track, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { ProductCardData, ProductDetail, StoreShared } from '@/types/store';
+import { Lightbox } from '@/components/store/lightbox';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { Check, ChevronLeft, Minus, Plus, ShoppingBag, Truck, Wallet } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -25,6 +26,7 @@ export default function Product({ product, related }: Props) {
     const addedTimer = useRef<number>(undefined);
     const galleryRef = useRef<HTMLDivElement>(null);
     const [slide, setSlide] = useState(0);
+    const [viewer, setViewer] = useState<number | null>(null);
 
     const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
     const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
@@ -68,9 +70,15 @@ export default function Product({ product, related }: Props) {
                     >
                         {gallery.length ? (
                             gallery.map((img, i) => (
-                                <div key={img.url} className="w-full shrink-0 snap-center">
+                                <button
+                                    type="button"
+                                    key={img.url}
+                                    onClick={() => setViewer(i)}
+                                    className="w-full shrink-0 cursor-zoom-in snap-center"
+                                    aria-label={t('تكبير الصورة')}
+                                >
                                     <ProductVisual image={img.url} alt={`${product.name} ${variant?.color ?? ''}`} eager={i === 0} />
-                                </div>
+                                </button>
                             ))
                         ) : (
                             <div className="w-full shrink-0">
@@ -225,6 +233,7 @@ export default function Product({ product, related }: Props) {
                     </button>
                 )}
             </div>
+            <Lightbox images={gallery.map((g) => ({ url: g.url, alt: `${product.name} ${variant?.color ?? ''}` }))} index={viewer} onClose={() => setViewer(null)} />
         </StoreLayout>
     );
 }

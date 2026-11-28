@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import type { ProductCardData } from '@/types/store';
 import { Link } from '@inertiajs/react';
 import { ProductVisual } from './product-visual';
+import { useTheme } from '@/themes';
 
 export function ColorDots({ colors, max = 5, className }: { colors: ProductCardData['colors']; max?: number; className?: string }) {
     const { t } = useI18n();
@@ -19,7 +20,7 @@ export function ColorDots({ colors, max = 5, className }: { colors: ProductCardD
     );
 }
 
-export function ProductCard({ product, eager, className }: { product: ProductCardData; eager?: boolean; className?: string }) {
+export function RoyalProductCard({ product, eager, className }: { product: ProductCardData; eager?: boolean; className?: string }) {
     const { t, money } = useI18n();
     const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
 
@@ -65,4 +66,11 @@ export function ProductCard({ product, eager, className }: { product: ProductCar
             </div>
         </Link>
     );
+}
+
+/** Product card of the active theme (falls back to the royal card). */
+export function ProductCard(props: { product: ProductCardData; eager?: boolean; className?: string }) {
+    const theme = useTheme();
+    const Card = theme.ProductCard ?? RoyalProductCard;
+    return <Card {...props} />;
 }

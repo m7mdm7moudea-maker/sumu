@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import type { StoreShared } from '@/types/store';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft, Facebook, Globe, Instagram, Menu, Phone, ShoppingBag } from 'lucide-react';
+import { ThemeSwitcher } from '@/components/store/theme-switcher';
+import { useTheme } from '@/themes';
 import { type ReactNode, useEffect, useState } from 'react';
 
 /**
@@ -34,7 +36,7 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 
 const MARQUEE = ['الدفع عند الاستلام', 'شحن لكل محافظات مصر', 'خامات مختارة بعناية', 'تأكيد الطلب على واتساب'];
 
-function Announcement() {
+export function Announcement() {
     const { t } = useI18n();
     const items = MARQUEE.map((m) => t(m));
     return (
@@ -52,7 +54,7 @@ function Announcement() {
 }
 
 /** Full-page link (not an Inertia visit) because <html lang/dir> are rendered by the server. */
-function LanguageSwitch({ light, className }: { light?: boolean; className?: string }) {
+export function LanguageSwitch({ light, className }: { light?: boolean; className?: string }) {
     const { locale, switchUrl } = useI18n();
     return (
         <a
@@ -84,6 +86,7 @@ export default function StoreLayout({
 }) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, isRtl } = useI18n();
+    const theme = useTheme();
     const count = bagCount(useBag());
     const [scrolled, setScrolled] = useState(!overlayHeader);
 
@@ -109,146 +112,161 @@ export default function StoreLayout({
 
     return (
         <div className="bg-background flex min-h-dvh flex-col">
-            <Announcement />
-
-            <header
-                className={cn(
-                    'top-0 z-40 transition-colors duration-300',
-                    overlayHeader ? 'fixed inset-x-0 mt-[33px]' : 'sticky',
-                    scrolled && 'bg-ivory/90 mt-0 border-b border-black/5 shadow-[0_1px_20px_-12px_rgba(42,14,49,.35)] backdrop-blur-xl',
-                )}
-            >
-                <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-3">
-                    <div className="flex items-center gap-1 justify-self-start">
-                        <Sheet>
-                            <SheetTrigger className={iconBtn} aria-label={t('القائمة')}>
-                                <Menu className="size-6" strokeWidth={1.6} />
-                            </SheetTrigger>
-                            <SheetContent side={isRtl ? 'right' : 'left'} className="bg-ivory flex w-[86%] max-w-sm flex-col gap-0 border-0 p-0">
-                                <SheetTitle className="sr-only">{t('القائمة')}</SheetTitle>
-                                <div className="bg-plum-950 relative flex flex-col items-center overflow-hidden px-6 pt-10 pb-7">
-                                    <img src="/media/hero-alt-700.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-top opacity-25" />
-                                    <Logo variant="stacked" light className="relative h-24" />
-                                    <p className="font-ruqaa text-gold-300 relative mt-3 text-xl">{store.tagline}</p>
-                                </div>
-                                <nav className="flex flex-col px-3 py-4">
-                                    {[{ href: route('home'), name: t('الرئيسية') }, ...shop].map((l) => (
-                                        <Link key={l.href} href={l.href} className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[17px] font-medium text-plum-900 active:bg-plum-100">
-                                            {l.name}
-                                            <ChevronLeft className="text-gold-500 size-4 ltr:rotate-180" />
-                                        </Link>
-                                    ))}
-                                </nav>
-                                <div className="mt-auto flex items-center justify-between gap-3 border-t border-black/5 p-5">
-                                    <LanguageSwitch className="h-11 px-4" />
-                                    <div className="flex gap-2">
-                                        {store.whatsapp && (
-                                            <a href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))} className="grid size-11 place-items-center rounded-full bg-[#25D366] text-white" aria-label="WhatsApp">
-                                                <WhatsAppIcon className="size-5" />
-                                            </a>
-                                        )}
-                                        {store.facebook && (
-                                            <a href={store.facebook} className="bg-plum-100 grid size-11 place-items-center rounded-full text-plum-700" aria-label="Facebook">
-                                                <Facebook className="size-5" />
-                                            </a>
-                                        )}
-                                        {store.instagram && (
-                                            <a href={store.instagram} className="bg-plum-100 grid size-11 place-items-center rounded-full text-plum-700" aria-label="Instagram">
-                                                <Instagram className="size-5" />
-                                            </a>
-                                        )}
+            {theme.Header ? (
+                <theme.Header store={store} overlay={!!overlayHeader} scrolled={scrolled} bagCount={count} />
+            ) : (
+                <>
+                <Announcement />
+    
+                <header
+                    className={cn(
+                        'top-0 z-40 transition-colors duration-300',
+                        overlayHeader ? 'fixed inset-x-0 mt-[33px]' : 'sticky',
+                        scrolled && 'bg-ivory/90 mt-0 border-b border-black/5 shadow-[0_1px_20px_-12px_rgba(42,14,49,.35)] backdrop-blur-xl',
+                    )}
+                >
+                    <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-3">
+                        <div className="flex items-center gap-1 justify-self-start">
+                            <Sheet>
+                                <SheetTrigger className={iconBtn} aria-label={t('القائمة')}>
+                                    <Menu className="size-6" strokeWidth={1.6} />
+                                </SheetTrigger>
+                                <SheetContent side={isRtl ? 'right' : 'left'} className="bg-ivory flex w-[86%] max-w-sm flex-col gap-0 border-0 p-0">
+                                    <SheetTitle className="sr-only">{t('القائمة')}</SheetTitle>
+                                    <div className="bg-plum-950 relative flex flex-col items-center overflow-hidden px-6 pt-10 pb-7">
+                                        <img src="/media/hero-alt-700.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-top opacity-25" />
+                                        <Logo variant="stacked" light className="relative h-24" />
+                                        <p className="font-ruqaa text-gold-300 relative mt-3 text-xl">{store.tagline}</p>
                                     </div>
-                                </div>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-
-                    <Link href={route('home')} aria-label={t('سُمو - الرئيسية')}>
-                        <Logo light={light} />
-                    </Link>
-
-                    <div className="flex items-center gap-1 justify-self-end">
-                        <LanguageSwitch light={light} />
-                        <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count })}>
-                            <ShoppingBag className="size-6" strokeWidth={1.6} />
-                            {count > 0 && (
-                                <span className="bg-gold-500 ring-ivory absolute top-1 end-0.5 grid min-w-5 place-items-center rounded-full px-1 text-[11px] leading-5 font-bold text-white ring-2">
-                                    {count}
-                                </span>
-                            )}
-                        </Link>
-                    </div>
-                </div>
-            </header>
-
-            <main className={cn('flex-1', className)}>{children}</main>
-
-            {/* ───────── Footer: brand block → link columns → contact → legal ───────── */}
-            <footer className="bg-plum-950 relative mt-20 overflow-hidden text-white/75">
-                <div className="via-gold-500/60 h-px bg-gradient-to-r from-transparent to-transparent" />
-                <div className="relative mx-auto max-w-6xl px-6 pt-14 pb-8">
-                    <div className="md:grid md:grid-cols-[1.3fr_1fr_1fr] md:gap-12">
-                        <div className="flex flex-col items-center text-center md:items-start md:text-start">
-                            <Logo variant="stacked" light={false} className="h-24" />
-                            <p className="font-ruqaa text-gold-gradient mt-5 text-[28px] leading-none">{store.tagline}</p>
-                            <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{t('خمارات ونقابات وكل ما يخص الزي الشرعي، بخامات مريحة وتصميمات راقية.')}</p>
-                        </div>
-
-                        <div className="mt-12 grid grid-cols-2 gap-8 md:col-span-2 md:mt-0">
-                            <div>
-                                <h3 className="text-gold-300 font-sans text-[13px] font-semibold tracking-wide">{t('تسوّقي')}</h3>
-                                <ul className="mt-4 space-y-3 text-sm">
-                                    {shop.map((l) => (
-                                        <li key={l.href}>
-                                            <Link href={l.href} className="transition hover:text-white">
+                                    <nav className="flex flex-col px-3 py-4">
+                                        {[{ href: route('home'), name: t('الرئيسية') }, ...shop].map((l) => (
+                                            <Link key={l.href} href={l.href} className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[17px] font-medium text-plum-900 active:bg-plum-100">
                                                 {l.name}
+                                                <ChevronLeft className="text-gold-500 size-4 ltr:rotate-180" />
                                             </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                            <div>
-                                <h3 className="text-gold-300 font-sans text-[13px] font-semibold tracking-wide">{t('مساعدة')}</h3>
-                                <ul className="mt-4 space-y-3 text-sm">
-                                    {help.map((l) => (
-                                        <li key={l.href}>
-                                            <a href={l.href} className="transition hover:text-white">
-                                                {l.name}
-                                            </a>
-                                        </li>
-                                    ))}
-                                    {store.phone && (
-                                        <li>
-                                            <a href={`tel:${store.phone}`} className="inline-flex items-center gap-2 transition hover:text-white" dir="ltr">
-                                                <Phone className="text-gold-400 size-3.5" /> {store.phone}
-                                            </a>
-                                        </li>
-                                    )}
-                                </ul>
-                            </div>
+                                        ))}
+                                    </nav>
+                                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-black/5 p-5">
+                                        <LanguageSwitch className="h-11 px-4" />
+                                        <div className="flex gap-2">
+                                            {store.whatsapp && (
+                                                <a href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))} className="grid size-11 place-items-center rounded-full bg-[#25D366] text-white" aria-label="WhatsApp">
+                                                    <WhatsAppIcon className="size-5" />
+                                                </a>
+                                            )}
+                                            {store.facebook && (
+                                                <a href={store.facebook} className="bg-plum-100 grid size-11 place-items-center rounded-full text-plum-700" aria-label="Facebook">
+                                                    <Facebook className="size-5" />
+                                                </a>
+                                            )}
+                                            {store.instagram && (
+                                                <a href={store.instagram} className="bg-plum-100 grid size-11 place-items-center rounded-full text-plum-700" aria-label="Instagram">
+                                                    <Instagram className="size-5" />
+                                                </a>
+                                            )}
+                                        </div>
+                                    </div>
+                                </SheetContent>
+                            </Sheet>
+                        </div>
+    
+                        <Link href={route('home')} aria-label={t('سُمو - الرئيسية')}>
+                            <Logo light={light} />
+                        </Link>
+    
+                        <div className="flex items-center gap-1 justify-self-end">
+                            <LanguageSwitch light={light} />
+                            <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count })}>
+                                <ShoppingBag className="size-6" strokeWidth={1.6} />
+                                {count > 0 && (
+                                    <span className="bg-gold-500 ring-ivory absolute top-1 end-0.5 grid min-w-5 place-items-center rounded-full px-1 text-[11px] leading-5 font-bold text-white ring-2">
+                                        {count}
+                                    </span>
+                                )}
+                            </Link>
                         </div>
                     </div>
+                </header>
+                </>
+            )}
 
-                    <div className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-white/10 pt-6 sm:flex-row sm:justify-between">
-                        <p className="text-[11px] text-white/35">© {new Date().getFullYear()} SUMU · {t('كل الحقوق محفوظة')}</p>
-                        <div className="flex items-center gap-2">
-                            <a href={typeof window === 'undefined' ? '#' : new URL(window.location.href).pathname + '?lang=' + (isRtl ? 'en' : 'ar')} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/5 px-4 text-[13px] text-gold-300">
-                                <Globe className="size-4" /> {isRtl ? 'English' : 'العربية'}
-                            </a>
-                            {store.facebook && (
-                                <a href={store.facebook} className="text-gold-300 grid size-10 place-items-center rounded-full bg-white/5" aria-label="Facebook">
-                                    <Facebook className="size-4" />
+            <main className={cn('flex-1', theme.mainClassName, className)}>{children}</main>
+
+            {theme.Footer ? (
+                <theme.Footer store={store} overlay={!!overlayHeader} scrolled={scrolled} bagCount={count} />
+            ) : (
+                <>
+                {/* ───────── Footer: brand block → link columns → contact → legal ───────── */}
+                <footer className="bg-plum-950 relative mt-20 overflow-hidden text-white/75">
+                    <div className="via-gold-500/60 h-px bg-gradient-to-r from-transparent to-transparent" />
+                    <div className="relative mx-auto max-w-6xl px-6 pt-14 pb-8">
+                        <div className="md:grid md:grid-cols-[1.3fr_1fr_1fr] md:gap-12">
+                            <div className="flex flex-col items-center text-center md:items-start md:text-start">
+                                <Logo variant="stacked" light={false} className="h-24" />
+                                <p className="font-ruqaa text-gold-gradient mt-5 text-[28px] leading-none">{store.tagline}</p>
+                                <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{t('خمارات ونقابات وكل ما يخص الزي الشرعي، بخامات مريحة وتصميمات راقية.')}</p>
+                            </div>
+    
+                            <div className="mt-12 grid grid-cols-2 gap-8 md:col-span-2 md:mt-0">
+                                <div>
+                                    <h3 className="text-gold-300 font-sans text-[13px] font-semibold tracking-wide">{t('تسوّقي')}</h3>
+                                    <ul className="mt-4 space-y-3 text-sm">
+                                        {shop.map((l) => (
+                                            <li key={l.href}>
+                                                <Link href={l.href} className="transition hover:text-white">
+                                                    {l.name}
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h3 className="text-gold-300 font-sans text-[13px] font-semibold tracking-wide">{t('مساعدة')}</h3>
+                                    <ul className="mt-4 space-y-3 text-sm">
+                                        {help.map((l) => (
+                                            <li key={l.href}>
+                                                <a href={l.href} className="transition hover:text-white">
+                                                    {l.name}
+                                                </a>
+                                            </li>
+                                        ))}
+                                        {store.phone && (
+                                            <li>
+                                                <a href={`tel:${store.phone}`} className="inline-flex items-center gap-2 transition hover:text-white" dir="ltr">
+                                                    <Phone className="text-gold-400 size-3.5" /> {store.phone}
+                                                </a>
+                                            </li>
+                                        )}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+    
+                        <div className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-white/10 pt-6 sm:flex-row sm:justify-between">
+                            <p className="text-[11px] text-white/35">© {new Date().getFullYear()} SUMU · {t('كل الحقوق محفوظة')}</p>
+                            <div className="flex items-center gap-2">
+                                <a href={typeof window === 'undefined' ? '#' : new URL(window.location.href).pathname + '?lang=' + (isRtl ? 'en' : 'ar')} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/5 px-4 text-[13px] text-gold-300">
+                                    <Globe className="size-4" /> {isRtl ? 'English' : 'العربية'}
                                 </a>
-                            )}
-                            {store.instagram && (
-                                <a href={store.instagram} className="text-gold-300 grid size-10 place-items-center rounded-full bg-white/5" aria-label="Instagram">
-                                    <Instagram className="size-4" />
-                                </a>
-                            )}
+                                {store.facebook && (
+                                    <a href={store.facebook} className="text-gold-300 grid size-10 place-items-center rounded-full bg-white/5" aria-label="Facebook">
+                                        <Facebook className="size-4" />
+                                    </a>
+                                )}
+                                {store.instagram && (
+                                    <a href={store.instagram} className="text-gold-300 grid size-10 place-items-center rounded-full bg-white/5" aria-label="Instagram">
+                                        <Instagram className="size-4" />
+                                    </a>
+                                )}
+                            </div>
                         </div>
                     </div>
-                </div>
-            </footer>
+                </footer>
+                </>
+            )}
+
+            <ThemeSwitcher />
+            {theme.extras?.()}
 
             {!hideWhatsApp && store.whatsapp && (
                 <a

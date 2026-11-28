@@ -26,7 +26,7 @@ class LocaleTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('<html lang="ar" dir="rtl">', false)
+            ->assertSee('<html lang="ar" dir="rtl"', false)
             ->assertSee('hreflang="en"', false)
             ->assertInertia(fn (Assert $page) => $page->where('locale', 'ar')->where('translations', []));
     }
@@ -35,7 +35,7 @@ class LocaleTest extends TestCase
     {
         $this->get('/?lang=en')
             ->assertOk()
-            ->assertSee('<html lang="en" dir="ltr">', false)
+            ->assertSee('<html lang="en" dir="ltr"', false)
             ->assertSee('<meta property="og:locale" content="en_US">', false)
             ->assertCookie('locale', 'en')
             ->assertInertia(fn (Assert $page) => $page
@@ -46,13 +46,13 @@ class LocaleTest extends TestCase
 
         // the cookie alone keeps English on the next visit
         $this->withCookie('locale', 'en')->get('/c/khimar')
-            ->assertSee('<html lang="en" dir="ltr">', false)
+            ->assertSee('<html lang="en" dir="ltr"', false)
             ->assertInertia(fn (Assert $page) => $page->where('category.name', 'Khimars'));
     }
 
     public function test_unsupported_language_falls_back_to_arabic(): void
     {
-        $this->get('/?lang=fr')->assertSee('<html lang="ar" dir="rtl">', false)->assertCookieMissing('locale');
+        $this->get('/?lang=fr')->assertSee('<html lang="ar" dir="rtl"', false)->assertCookieMissing('locale');
     }
 
     public function test_english_translation_file_covers_every_key_and_keeps_placeholders(): void

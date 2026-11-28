@@ -79,7 +79,8 @@ class StoreController extends Controller
                 'material' => Localized::get($product, 'material'),
                 'description' => Localized::get($product, 'description'),
                 'category_slug' => $product->category->slug,
-                'selected_variant' => (int) request('color') ?: null,
+                // ?color=<variant id> or ?c=<Arabic colour name> (lookbook photos link by colour)
+                'selected_variant' => (int) request('color') ?: $product->variants->firstWhere('color', request('c'))?->id,
                 'images' => $product->images->map(fn ($i) => ['url' => $i->url, 'thumb' => $i->thumb_url, 'variant_id' => $i->product_variant_id]),
                 'variants' => $product->variants->map(CatalogPresenter::variant(...)),
             ],

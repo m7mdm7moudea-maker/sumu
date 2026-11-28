@@ -54,9 +54,11 @@ class HandleInertiaRequests extends Middleware
                     ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name')]),
             ],
             'locale' => app()->getLocale(),
+            'theme' => app()->bound('store.theme') ? app('store.theme') : 'royal',
+            'themeSwitcher' => config('store.theme_switcher'),
             // UI strings use the Arabic text as the key; only English needs a dictionary.
             'translations' => fn () => app()->getLocale() === 'en'
-                ? json_decode(file_get_contents(lang_path('en.json')), true)
+                ? self::englishDictionary()
                 : (object) [],
             'auth' => [
                 'user' => $request->user(),
@@ -64,5 +66,16 @@ class HandleInertiaRequests extends Middleware
             'adminNewOrders' => fn () => $request->user() ? Order::where('status', 'new')->count() : 0,
             'flash' => ['success' => fn () => $request->session()->get('success')],
         ]);
+    }
+
+    /** lang/en.json plus per-theme dictionaries in lang/themes/*.en.json. */
+    private static function englishDictionary(): array
+    {
+        $dict = json_decode(file_get_contents(lang_path('en.json')), true) ?: [];
+        foreach (glob(lang_path('themes/*.en.json')) ?: [] as $file) {
+            $dict += json_decode(file_get_contents($file), true) ?: [];
+        }
+
+        return $dict;
     }
 }
