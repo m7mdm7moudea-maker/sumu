@@ -15,12 +15,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetTheme
 {
-    public const THEMES = ['royal', 'editorial', 'minimal', 'noir', 'edition', 'atelier', 'renaissance'];
+    public const THEMES = ['royal', 'editorial', 'minimal', 'noir', 'edition', 'atelier'];
 
-    /** Themes the owner may pick (renaissance is a cancelled placeholder). */
+    /** Themes the owner may pick. */
     public static function selectable(): array
     {
-        return array_values(array_diff(self::THEMES, ['renaissance']));
+        return self::THEMES;
     }
 
     public function handle(Request $request, Closure $next): Response

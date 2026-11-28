@@ -1,15 +1,14 @@
-import StoreLayout from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { Head, usePage } from '@inertiajs/react';
+import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
-import type { HomeProps } from '../types';
-import { StoryBox } from './cover';
-import { Colour, Cut, Khimar, TheEnd, Thread, Weave, YourDoor } from './stations';
-import { ArchDefs, STATIONS, StoryProvider, stationId, useStory } from './story';
+import { STATIONS, stationId, useStory } from './story';
 
-/** Tracks which station is on screen (0 = the box, 1…6, 7 = the end) with one IntersectionObserver. */
-function useStationSpy() {
+/**
+ * Tracks which station is on screen (0 = the box, 1…6, 7 = the end) with one IntersectionObserver.
+ * Sections can be added/moved/hidden in the editor, so new [data-station] nodes are picked up as they appear.
+ */
+export function useStationSpy() {
     const { setActive } = useStory();
     useEffect(() => {
         if (!('IntersectionObserver' in window)) return;
@@ -22,8 +21,26 @@ function useStationSpy() {
                 }),
             { rootMargin: '-45% 0px -50% 0px' },
         );
-        document.querySelectorAll<HTMLElement>('[data-station]').forEach((el) => io.observe(el));
-        return () => io.disconnect();
+        const seen = new Set<Element>();
+        const scan = () => {
+            document.querySelectorAll<HTMLElement>('[data-station]').forEach((el) => {
+                if (seen.has(el)) return;
+                seen.add(el);
+                io.observe(el);
+            });
+        };
+        scan();
+        let frame = 0;
+        const mo = new MutationObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(scan);
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+        return () => {
+            cancelAnimationFrame(frame);
+            mo.disconnect();
+            io.disconnect();
+        };
     }, [setActive]);
 }
 
@@ -31,9 +48,10 @@ function useStationSpy() {
  * Chapter navigation: a slim plum capsule pinned to the bottom (start side on phones, away from
  * the WhatsApp button) with the six chapter numbers and the name of the one you're reading.
  */
-function ChapterNav() {
+export function ChapterNav() {
     const { t } = useI18n();
     const { active } = useStory();
+    useStationSpy();
     // the design switcher (demo only) sits bottom-centre: float above it when it's on
     const switcher = !!usePage<{ themeSwitcher?: boolean }>().props.themeSwitcher;
     const visible = active !== null && active >= 1 && active <= 6;
@@ -70,34 +88,5 @@ function ChapterNav() {
                 )}
             </div>
         </nav>
-    );
-}
-
-function Story({ products, categories, palette }: HomeProps) {
-    useStationSpy();
-    return (
-        <>
-            <StoryBox />
-            <Thread />
-            <Weave />
-            <Colour palette={palette} />
-            <Cut />
-            <Khimar products={products} categories={categories} />
-            <YourDoor />
-            <TheEnd />
-            <ChapterNav />
-        </>
-    );
-}
-
-export default function AtelierHome(props: HomeProps) {
-    return (
-        <StoreLayout overlayHeader>
-            <Head title="" />
-            <ArchDefs />
-            <StoryProvider>
-                <Story {...props} />
-            </StoryProvider>
-        </StoreLayout>
     );
 }

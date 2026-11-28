@@ -1,21 +1,21 @@
+import { useTr } from '@/content/helpers';
+import type { Bi } from '@/content/types';
 import { Lightbox, type LightboxImage } from '@/components/store/lightbox';
 import { ColorDots } from '@/components/store/product-card';
-import { REVIEW_NUMBERS, ReviewShot } from '@/components/store/review-shot';
-import { WhatsAppIcon } from '@/layouts/store-layout';
+import { ReviewShot } from '@/components/store/review-shot';
 import { useI18n } from '@/lib/i18n';
-import { waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
-import type { ProductCardData, StoreShared } from '@/types/store';
-import { Link, usePage } from '@inertiajs/react';
+import type { ProductCardData } from '@/types/store';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft, Expand } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
 import { useScrollVar } from '../edition/use-scroll-var';
-import { type HomeProps, LOOKS, media } from '../types';
-import { ArchDoor, ArchLine, ATELIER, Benefit, type Css, Khatam, large, pad, Photo, Reveal, StationHead, stationId, useStory } from './story';
+import { type HomeProps, media } from '../types';
+import { ArchDoor, ArchLine, Benefit, type Css, Khatam, large, pad, Photo, Reveal, StationHead, stationId, useStory } from './story';
 
 /* ───────── layout shared by all six chapters ───────── */
 
-function Station({
+export function Station({
     n,
     tone = 'paper',
     door,
@@ -49,7 +49,7 @@ function Station({
 }
 
 /** The chapter photo inside the arch door; it settles (zooms out) slowly as you scroll. */
-function DoorPhoto({ children }: { children: ReactNode }) {
+export function DoorPhoto({ children }: { children: ReactNode }) {
     const ref = useRef<HTMLDivElement>(null);
     useScrollVar(ref, 'through', 0.6);
     return (
@@ -63,95 +63,98 @@ const big = (src: string) => src.replace(/-700\.webp$/, '-1400.webp');
 const pics = (...items: [string, string][]): LightboxImage[] => items.map(([url, alt]) => ({ url: big(url), alt }));
 const next = (n: number) => (n < 6 ? `#${stationId(n + 1)}` : '#at-end');
 
-/* ───────── 1 · the thread ───────── */
+/* ───────── the common chapter: arch door + heading + benefit block ───────── */
 
-export function Thread() {
-    const { t } = useI18n();
-    return (
-        <Station
-            n={1}
-            door={
-                <ArchDoor label={t('الخيط')}>
-                    <DoorPhoto>
-                        <Photo src={ATELIER.thread} alt={t('بكر خيوط')} />
-                    </DoorPhoto>
-                </ArchDoor>
-            }
-            head={
-                <StationHead
-                    n={1}
-                    kicker={t('كل حكاية بتبدأ بخيط')}
-                    title={
-                        <>
-                            {t('خيط')} <span className="font-ruqaa text-[var(--at-camel)]">{t('مختار بعناية')}</span>
-                        </>
-                    }
-                />
-            }
-            benefit={
-                <Benefit
-                    headline={t('ما بتوبّرش')}
-                    text="شكلها يفضل جديد غسلة ورا غسلة."
-                    photo={ATELIER.rolls}
-                    photoAlt={t('توبات قماش')}
-                    gallery={pics([ATELIER.rolls, t('توبات قماش')], [ATELIER.thread, t('بكر خيوط')])}
-                    next={next(1)}
-                />
-            }
-        />
-    );
+/** What every chapter lets the owner edit (the six station sections share these). */
+export interface ChapterProps {
+    doorImage: string;
+    doorAlt: Bi;
+    doorLabel: Bi;
+    kicker: Bi;
+    titleStart: Bi;
+    titleEm: Bi;
+    headline: Bi;
+    text: Bi;
+    detailImage: string;
+    detailAlt: Bi;
 }
 
-/* ───────── 2 · the weave ───────── */
-
-export function Weave() {
-    const { t } = useI18n();
-    const dense = media('studio-navy', 700);
+export function Chapter({
+    n,
+    p,
+    tone,
+    light,
+    door,
+    children,
+}: {
+    n: number;
+    p: ChapterProps;
+    tone?: 'paper' | 'linen' | 'night';
+    light?: boolean;
+    /** replaces the plain door photo (the colour chapter swaps it for the chosen colour) */
+    door?: ReactNode;
+    children?: ReactNode;
+}) {
+    const tr = useTr();
     return (
         <Station
-            n={2}
-            tone="linen"
+            n={n}
+            tone={tone}
             door={
-                <ArchDoor label={t('النسيج')}>
-                    <DoorPhoto>
-                        <Photo src={ATELIER.loom} alt={t('نول نسيج')} />
-                    </DoorPhoto>
+                <ArchDoor label={tr(p.doorLabel)}>
+                    {door ?? (
+                        <DoorPhoto>
+                            <Photo src={p.doorImage} alt={tr(p.doorAlt)} />
+                        </DoorPhoto>
+                    )}
                 </ArchDoor>
             }
             head={
                 <StationHead
-                    n={2}
-                    kicker={t('الخيوط بتتشد جنب بعض')}
+                    n={n}
+                    light={light}
+                    kicker={tr(p.kicker)}
                     title={
                         <>
-                            {t('نسيج')} <span className="font-ruqaa text-[var(--at-camel)]">{t('بيستر')}</span>
+                            {tr(p.titleStart)}{' '}
+                            <span className={cn('font-ruqaa', light ? 'text-gold-gradient' : 'text-[var(--at-camel)]')}>{tr(p.titleEm)}</span>
                         </>
                     }
                 />
             }
             benefit={
                 <Benefit
-                    headline={t('كثيفة ومش شفافة')}
-                    text="خيوط متقاربة بتستر من غير ما تتقل."
-                    photo={dense}
-                    photoAlt={t('خامة سمو الكثيفة')}
-                    gallery={pics([dense, t('خامة سمو الكثيفة')], [ATELIER.loom, t('نول نسيج')])}
-                    next={next(2)}
+                    light={light}
+                    headline={tr(p.headline)}
+                    text={tr(p.text)}
+                    photo={p.detailImage}
+                    photoAlt={tr(p.detailAlt)}
+                    gallery={pics([p.detailImage, tr(p.detailAlt)], [p.doorImage, tr(p.doorAlt)])}
+                    next={next(n)}
                 />
             }
-        />
+        >
+            {children}
+        </Station>
     );
 }
 
 /* ───────── 3 · the colour (the door shows the dye cards, then the colour you choose) ───────── */
 
-function DyeDoor({ palette }: { palette: HomeProps['palette'] }) {
-    const { t } = useI18n();
+export interface ColourExtra {
+    showPots: boolean;
+    potsTitle: Bi;
+    potsCount: Bi;
+    potsHint: Bi;
+    zoomHint: Bi;
+}
+
+export function DyeDoor({ palette, image, alt }: { palette: HomeProps['palette']; image: string; alt: string }) {
     const { dye } = useStory();
     const sel = dye ? palette.find((p) => p.color === dye.name) : undefined;
     return (
         <DoorPhoto>
-            {sel ? <Photo key={sel.image} src={sel.image} alt={sel.color} /> : <Photo src={ATELIER.dye} alt={t('كروت خيوط مصبوغة')} />}
+            {sel ? <Photo key={sel.image} src={sel.image} alt={sel.color} /> : <Photo src={image} alt={alt} />}
             {sel && (
                 <span className="font-ruqaa absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent pt-16 pb-6 text-center text-2xl text-white">
                     {sel.color}
@@ -161,13 +164,14 @@ function DyeDoor({ palette }: { palette: HomeProps['palette'] }) {
     );
 }
 
-function DyePots({ palette }: { palette: HomeProps['palette'] }) {
+export function DyePots({ palette, p }: { palette: HomeProps['palette']; p: ColourExtra }) {
     const { t } = useI18n();
+    const tr = useTr();
     const { dye, setDye } = useStory();
     const [open, setOpen] = useState<number | null>(null);
     const current = Math.max(
         0,
-        palette.findIndex((p) => p.color === dye?.name),
+        palette.findIndex((c) => c.color === dye?.name),
     );
     const sel = palette[current];
     const viewer: LightboxImage[] = palette.map((c) => ({
@@ -184,10 +188,10 @@ function DyePots({ palette }: { palette: HomeProps['palette'] }) {
             <Reveal className="mt-20 grid items-center gap-10 md:mt-24 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-16">
                 <div>
                     <p className="font-display text-2xl font-semibold text-[var(--at-ink)]">
-                        {t('اختاري لونك')}{' '}
-                        <span className="font-ruqaa text-[var(--at-camel)]">{t(':count لون', { count: palette.length })}</span>
+                        {tr(p.potsTitle)}{' '}
+                        <span className="font-ruqaa text-[var(--at-camel)]">{tr(p.potsCount).replace(':count', String(palette.length))}</span>
                     </p>
-                    <p className="mt-2 text-sm text-[var(--at-ink)]/60">{t('كل لون هنا موجود فعلًا… اضغطي وشوفيه على الخمار.')}</p>
+                    <p className="mt-2 text-sm text-[var(--at-ink)]/60">{tr(p.potsHint)}</p>
                     <div className="mt-6 flex flex-wrap gap-2.5" role="radiogroup" aria-label={t('الألوان')}>
                         {palette.map((c, i) => (
                             <button
@@ -236,7 +240,7 @@ function DyePots({ palette }: { palette: HomeProps['palette'] }) {
                                 <span className="size-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: sel.hex ?? '#ccc' }} />
                                 {sel.color}
                             </span>
-                            <span className="text-[12px] font-semibold text-[var(--at-camel-d)]">{t('اضغطي للتكبير')}</span>
+                            <span className="text-[12px] font-semibold text-[var(--at-camel-d)]">{tr(p.zoomHint)}</span>
                         </span>
                     </button>
                 </div>
@@ -246,59 +250,27 @@ function DyePots({ palette }: { palette: HomeProps['palette'] }) {
     );
 }
 
-export function Colour({ palette }: { palette: HomeProps['palette'] }) {
-    const { t } = useI18n();
-    const fast = media('look-4', 700);
-    return (
-        <Station
-            n={3}
-            door={
-                <ArchDoor label={t('اللون')}>
-                    <DyeDoor palette={palette} />
-                </ArchDoor>
-            }
-            head={
-                <StationHead
-                    n={3}
-                    kicker={t('الصبغة اللي بتعيش')}
-                    title={
-                        <>
-                            {t('لون')} <span className="font-ruqaa text-[var(--at-camel)]">{t('ما بيبهتش')}</span>
-                        </>
-                    }
-                />
-            }
-            benefit={
-                <Benefit
-                    headline={t('ألوان ثابتة')}
-                    text="صبغة ثابتة مع الغسيل والشمس."
-                    photo={fast}
-                    photoAlt={t('إطلالة من سمو')}
-                    gallery={pics([fast, t('إطلالة من سمو')], [ATELIER.dye, t('كروت خيوط مصبوغة')])}
-                    next={next(3)}
-                />
-            }
-        >
-            {palette.length > 0 && <DyePots palette={palette} />}
-        </Station>
-    );
-}
-
 /* ───────── 4 · the cut (three looks fan open like layers as you scroll) ───────── */
 
-const LAYER_LOOKS = ['look-5', 'look-1', 'look-3'];
+export interface CutExtra {
+    layers: { image: string }[];
+    layersAlt: Bi;
+    layersHint: Bi;
+}
 
-function Layers() {
+export function Layers({ p }: { p: CutExtra }) {
     const ref = useRef<HTMLDivElement>(null);
     useScrollVar(ref, 'through', 0.6);
     const { t } = useI18n();
+    const tr = useTr();
     const [open, setOpen] = useState<number | null>(null);
+    const alt = tr(p.layersAlt);
     return (
         <>
             <div ref={ref} className="relative mx-auto mt-24 h-[min(110vw,460px)] w-full max-w-[560px]">
-                {LAYER_LOOKS.map((img, i) => (
+                {p.layers.map((l, i) => (
                     <button
-                        key={img}
+                        key={i}
                         type="button"
                         onClick={() => setOpen(i)}
                         aria-label={t('تكبير الصورة')}
@@ -306,63 +278,34 @@ function Layers() {
                         style={{ '--i': i - 1, zIndex: i === 1 ? 3 : i } as Css}
                     >
                         <span className="at-arch absolute inset-0 overflow-hidden bg-[var(--at-paper-2)]">
-                            <Photo src={media(img, 700)} alt={t('إطلالة من سمو')} />
+                            <Photo src={l.image} alt={alt} />
                         </span>
                         <ArchLine className="text-[var(--at-gold)]/70" />
                     </button>
                 ))}
-                <p className="absolute inset-x-0 bottom-0 text-center text-[13px] text-[var(--at-ink)]/55">{t('مرّري… والطبقات تتفرد')}</p>
+                <p className="absolute inset-x-0 bottom-0 text-center text-[13px] text-[var(--at-ink)]/55">{tr(p.layersHint)}</p>
             </div>
-            <Lightbox
-                images={LAYER_LOOKS.map((img) => ({ url: media(img, 1400), alt: t('إطلالة من سمو') }))}
-                index={open}
-                onClose={() => setOpen(null)}
-            />
+            <Lightbox images={p.layers.map((l) => ({ url: big(l.image), alt }))} index={open} onClose={() => setOpen(null)} />
         </>
     );
 }
 
-export function Cut() {
-    const { t } = useI18n();
-    return (
-        <Station
-            n={4}
-            tone="linen"
-            door={
-                <ArchDoor label={t('القصّة')}>
-                    <DoorPhoto>
-                        <Photo src={ATELIER.cutting} alt={t('ماكينة الخياطة')} />
-                    </DoorPhoto>
-                </ArchDoor>
-            }
-            head={
-                <StationHead
-                    n={4}
-                    kicker={t('المقص والإبرة')}
-                    title={
-                        <>
-                            {t('طبقات')} <span className="font-ruqaa text-[var(--at-camel)]">{t('بتنسدل')}</span>
-                        </>
-                    }
-                />
-            }
-            benefit={
-                <Benefit
-                    headline={t('قصّات بطبقات')}
-                    text="بتتحرك معاكي بنعومة، وبتشطيب متقن."
-                    photo={ATELIER.sewing}
-                    photoAlt={t('إبرة وخيط')}
-                    gallery={pics([ATELIER.sewing, t('إبرة وخيط')], [ATELIER.cutting, t('ماكينة الخياطة')])}
-                    next={next(4)}
-                />
-            }
-        >
-            <Layers />
-        </Station>
-    );
-}
-
 /* ───────── 5 · the khimar (the collection, looks, categories) ───────── */
+
+export interface KhimarExtra {
+    showCollection: boolean;
+    collectionTitle: Bi;
+    /** 0 = all products */
+    limit: number;
+    showLooks: boolean;
+    looksTitleStart: Bi;
+    looksTitleEm: Bi;
+    looksHint: Bi;
+    looksAlt: Bi;
+    looks: { image: string; product: string; color: string }[];
+    showCategories: boolean;
+    categoriesTitle: Bi;
+}
 
 function PieceCard({ product, n, onZoom }: { product: ProductCardData; n: number; onZoom: () => void }) {
     const { t, money } = useI18n();
@@ -408,7 +351,7 @@ function PieceCard({ product, n, onZoom }: { product: ProductCardData; n: number
     );
 }
 
-function Collection({ products }: { products: ProductCardData[] }) {
+export function Collection({ products, title }: { products: ProductCardData[]; title: string }) {
     const { t } = useI18n();
     const [open, setOpen] = useState<number | null>(null);
     const withImg = products.filter((p) => p.image);
@@ -423,7 +366,7 @@ function Collection({ products }: { products: ProductCardData[] }) {
         <div className="mt-24">
             <Reveal>
                 <p className="flex items-center gap-3 text-[13px] font-semibold text-[var(--at-gold-l)]">
-                    <Khatam className="size-3.5 text-[var(--at-gold)]" /> {t('القطع اللي خرجت من الأتيليه')}
+                    <Khatam className="size-3.5 text-[var(--at-gold)]" /> {title}
                 </p>
             </Reveal>
             <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -436,13 +379,15 @@ function Collection({ products }: { products: ProductCardData[] }) {
     );
 }
 
-function Looks({ products }: { products: ProductCardData[] }) {
+export function Looks({ products, p }: { products: ProductCardData[]; p: KhimarExtra }) {
     const { t } = useI18n();
+    const tr = useTr();
     const [open, setOpen] = useState<number | null>(null);
-    const nameOf = (slug: string) => products.find((p) => p.slug === slug)?.name ?? '';
-    const viewer: LightboxImage[] = LOOKS.map((l) => ({
-        url: media(l.image, 1400),
-        alt: t('إطلالة من سمو'),
+    const nameOf = (slug: string) => products.find((x) => x.slug === slug)?.name ?? '';
+    const alt = tr(p.looksAlt);
+    const viewer: LightboxImage[] = p.looks.map((l) => ({
+        url: big(l.image),
+        alt,
         caption: `${nameOf(l.product)} · ${l.color}`,
         href: route('product', { product: l.product, c: l.color }),
         cta: t('شوفي المنتج'),
@@ -451,14 +396,14 @@ function Looks({ products }: { products: ProductCardData[] }) {
         <div className="mt-24">
             <Reveal>
                 <p className="font-display text-3xl font-semibold text-[#f6eee2] md:text-4xl">
-                    {t('اتلبس')} <span className="font-ruqaa text-gold-gradient">{t('في كل مشوار')}</span>
+                    {tr(p.looksTitleStart)} <span className="font-ruqaa text-gold-gradient">{tr(p.looksTitleEm)}</span>
                 </p>
-                <p className="mt-2 text-sm text-white/55">{t('اسحبي… واضغطي على أي صورة تشوفيها كاملة')}</p>
+                <p className="mt-2 text-sm text-white/55">{tr(p.looksHint)}</p>
             </Reveal>
             <ul className="no-scrollbar -mx-6 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pt-3 pb-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-6">
-                {LOOKS.map((l, i) => (
+                {p.looks.map((l, i) => (
                     <li
-                        key={l.image}
+                        key={i}
                         className={cn('w-[58vw] max-w-[260px] shrink-0 snap-center md:w-auto md:max-w-none', i % 2 ? 'at-tilt-b' : 'at-tilt-a')}
                     >
                         <button
@@ -469,8 +414,8 @@ function Looks({ products }: { products: ProductCardData[] }) {
                         >
                             <span className="block overflow-hidden rounded-[4px]">
                                 <img
-                                    src={media(l.image)}
-                                    alt={t('إطلالة من سمو')}
+                                    src={l.image}
+                                    alt={alt}
                                     loading="lazy"
                                     decoding="async"
                                     className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
@@ -489,13 +434,12 @@ function Looks({ products }: { products: ProductCardData[] }) {
     );
 }
 
-function Categories({ categories }: { categories: HomeProps['categories'] }) {
-    const { t } = useI18n();
+export function Categories({ categories, title }: { categories: HomeProps['categories']; title: string }) {
     return (
         <div className="mt-20">
             <Reveal>
                 <p className="flex items-center gap-3 text-[13px] font-semibold text-[var(--at-gold-l)]">
-                    <Khatam className="size-3.5 text-[var(--at-gold)]" /> {t('أقسام الأتيليه')}
+                    <Khatam className="size-3.5 text-[var(--at-gold)]" /> {title}
                 </p>
             </Reveal>
             <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -525,164 +469,49 @@ function Categories({ categories }: { categories: HomeProps['categories'] }) {
     );
 }
 
-export function Khimar({ products, categories }: Pick<HomeProps, 'products' | 'categories'>) {
-    const { t } = useI18n();
-    const niqab = media('cat-niqab', 700);
-    const look = media('look-3', 700);
-    return (
-        <Station
-            n={5}
-            tone="night"
-            door={
-                <ArchDoor label={t('الخمار')}>
-                    <DoorPhoto>
-                        <Photo src={look} alt={t('خمار من سمو')} />
-                    </DoorPhoto>
-                </ArchDoor>
-            }
-            head={
-                <StationHead
-                    n={5}
-                    light
-                    kicker={t('القطعة خرجت من الأتيليه')}
-                    title={
-                        <>
-                            {t('القطعة')} <span className="font-ruqaa text-gold-gradient">{t('جاهزة')}</span>
-                        </>
-                    }
-                />
-            }
-            benefit={
-                <Benefit
-                    light
-                    headline={t('خمارات ونقابات')}
-                    text="وكل ما يخص الزي الشرعي، بخامات مريحة وتصميمات راقية."
-                    photo={niqab}
-                    photoAlt={t('نقاب')}
-                    gallery={pics([niqab, t('نقاب')], [look, t('خمار من سمو')])}
-                    next={next(5)}
-                />
-            }
-        >
-            <Collection products={products} />
-            <Looks products={products} />
-            <Categories categories={categories} />
-        </Station>
-    );
-}
-
 /* ───────── 6 · to your door (cash on delivery, WhatsApp, reviews) ───────── */
 
-export function YourDoor() {
-    const { t } = useI18n();
-    const steps = [
-        { t: 'اختاري الموديل واللون', d: 'وضيفي أكتر من لون في نفس الطلب.' },
-        { t: 'نأكد معاكي على واتساب', d: 'رسالة تأكيد قبل الشحن.' },
-        { t: 'ادفعي لما يوصلك', d: 'الدفع عند الاستلام لكل محافظات مصر.' },
-    ];
+export interface DoorExtra {
+    steps: { title: Bi; text: Bi }[];
+    showReviews: boolean;
+    reviewsTitleStart: Bi;
+    reviewsTitleEm: Bi;
+    reviewsHint: Bi;
+}
+
+export function DoorSteps({ p, reviewNumbers }: { p: DoorExtra; reviewNumbers: number[] }) {
+    const tr = useTr();
     const tilt = ['at-tilt-a', 'at-tilt-b'];
-    const door = media('look-6', 700);
-    const detail = media('hero-alt', 700);
     return (
-        <Station
-            n={6}
-            door={
-                <ArchDoor label={t('لحد بابك')}>
-                    <DoorPhoto>
-                        <Photo src={door} alt={t('إطلالة من سمو')} />
-                    </DoorPhoto>
-                </ArchDoor>
-            }
-            head={
-                <StationHead
-                    n={6}
-                    kicker={t('من الأتيليه لإيدك')}
-                    title={
-                        <>
-                            {t('لحد')} <span className="font-ruqaa text-[var(--at-camel)]">{t('بابك')}</span>
-                        </>
-                    }
-                />
-            }
-            benefit={
-                <Benefit
-                    headline={t('الدفع عند الاستلام')}
-                    text="لكل محافظات مصر، وبنأكد طلبك معاكي على واتساب قبل الشحن."
-                    photo={detail}
-                    photoAlt={t('إطلالة من سمو')}
-                    gallery={pics([detail, t('إطلالة من سمو')], [door, t('إطلالة من سمو')])}
-                    next={next(6)}
-                />
-            }
-        >
+        <>
             <ol className="mt-24 grid gap-4 md:grid-cols-3">
-                {steps.map((s, i) => (
-                    <Reveal as="li" key={s.t} delay={i * 0.1} className="at-step relative rounded-xl p-6">
+                {p.steps.map((s, i) => (
+                    <Reveal as="li" key={i} delay={i * 0.1} className="at-step relative rounded-xl p-6">
                         <span className="at-num text-5xl text-[var(--at-camel)]">{pad(i + 1)}</span>
-                        <p className="font-display mt-3 text-xl font-semibold text-[var(--at-ink)]">{t(s.t)}</p>
-                        <p className="mt-1 text-sm leading-relaxed text-[var(--at-ink)]/60">{t(s.d)}</p>
+                        <p className="font-display mt-3 text-xl font-semibold text-[var(--at-ink)]">{tr(s.title)}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-[var(--at-ink)]/60">{tr(s.text)}</p>
                     </Reveal>
                 ))}
             </ol>
 
-            <div className="mt-24">
-                <Reveal>
-                    <p className="font-display text-3xl font-semibold text-[var(--at-ink)] md:text-4xl">
-                        {t('من')} <span className="font-ruqaa text-[var(--at-camel)]">{t('رسايلكم')}</span>
-                    </p>
-                    <p className="mt-2 text-sm text-[var(--at-ink)]/55">{t('اضغطي على أي رسالة تقريها كاملة')}</p>
-                </Reveal>
-                <div className="no-scrollbar -mx-6 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pt-3 pb-8 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
-                    {REVIEW_NUMBERS.map((n, i) => (
-                        <div key={n} className="w-[66vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none">
-                            {/* tilt lives on the button itself: a transformed ancestor would trap the full-screen viewer */}
-                            <ReviewShot n={n} className={cn('at-polaroid w-full', tilt[i % 2])} imgClassName="rounded-[4px]" />
-                        </div>
-                    ))}
+            {p.showReviews && (
+                <div className="mt-24">
+                    <Reveal>
+                        <p className="font-display text-3xl font-semibold text-[var(--at-ink)] md:text-4xl">
+                            {tr(p.reviewsTitleStart)} <span className="font-ruqaa text-[var(--at-camel)]">{tr(p.reviewsTitleEm)}</span>
+                        </p>
+                        <p className="mt-2 text-sm text-[var(--at-ink)]/55">{tr(p.reviewsHint)}</p>
+                    </Reveal>
+                    <div className="no-scrollbar -mx-6 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pt-3 pb-8 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0">
+                        {reviewNumbers.map((n, i) => (
+                            <div key={n} className="w-[66vw] max-w-[280px] shrink-0 snap-center md:w-auto md:max-w-none">
+                                {/* tilt lives on the button itself: a transformed ancestor would trap the full-screen viewer */}
+                                <ReviewShot n={n} className={cn('at-polaroid w-full', tilt[i % 2])} imgClassName="rounded-[4px]" />
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
-        </Station>
-    );
-}
-
-/* ───────── THE END: an invitation to shop ───────── */
-
-export function TheEnd() {
-    const { t } = useI18n();
-    const { store } = usePage<{ store: StoreShared }>().props;
-    return (
-        <section id="at-end" data-station={7} className="at-tone-night at-end relative scroll-mt-16 overflow-hidden">
-            <div className="mx-auto flex max-w-3xl flex-col items-center px-6 pt-24 pb-24 text-center md:pt-32">
-                <Reveal className="flex flex-col items-center">
-                    <span className="at-space at-space-night font-ruqaa inline-grid h-12 place-items-center rounded-md px-5 text-2xl">
-                        {t('النهاية')}
-                    </span>
-                    <h2 className="font-ruqaa text-gold-gradient mt-6 text-[52px] leading-tight md:text-[76px]">{t('دورك تختاري')}</h2>
-                    <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-white/70">
-                        {t('من الخيط لحد بابك… اختاري لونك وموديلك، والباقي علينا.')}
-                    </p>
-                </Reveal>
-                <Reveal delay={0.15} className="mt-10 flex flex-col items-center gap-3 sm:flex-row">
-                    <Link href={route('category', 'khimar')} className="at-btn at-btn-gold">
-                        {t('اكتشفي الكوليكشن')} <ArrowLeft className="size-4 ltr:rotate-180" />
-                    </Link>
-                    {store.whatsapp && (
-                        <a
-                            href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))}
-                            target="_blank"
-                            rel="noopener"
-                            className="at-btn at-btn-ghost"
-                        >
-                            <WhatsAppIcon className="size-5" /> {t('اسألينا على واتساب')}
-                        </a>
-                    )}
-                </Reveal>
-                <p className="mt-8 text-sm text-white/50">{t('الدفع عند الاستلام لكل محافظات مصر')}</p>
-                <div className="mt-16 flex flex-col items-center gap-4" aria-hidden>
-                    <span className="h-12 w-px bg-gradient-to-b from-transparent to-[var(--at-gold)]/70" />
-                    <Khatam className="size-6 text-[var(--at-gold)]" />
-                </div>
-            </div>
-        </section>
+            )}
+        </>
     );
 }

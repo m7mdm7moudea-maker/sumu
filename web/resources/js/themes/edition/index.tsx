@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Theme } from '../types';
-import EditionHome from './home';
+import { editionDefaultLayout, editionSections, EditionShell } from './sections';
 
 /** Thin gold reading-progress line across the top of every page. */
 function ReadingProgress() {
@@ -36,7 +36,9 @@ const theme: Theme = {
     label: 'إصدار',
     description: 'رحلة تفاعلية بفصول مترقّمة بروح Shopify Editions و Max Mara',
     swatches: ['#170A1B', '#F3ECE1', '#C9A45C'],
-    Home: EditionHome,
+    sections: editionSections,
+    defaultLayout: editionDefaultLayout,
+    HomeShell: EditionShell,
     extras: () => <ReadingProgress />,
 };
 

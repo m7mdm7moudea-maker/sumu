@@ -1,10 +1,11 @@
+import { useTr } from '@/content/helpers';
+import type { Bi } from '@/content/types';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useScrollVar } from '../edition/use-scroll-var';
-import { Khatam, STATIONS, stationId, useStory } from './story';
+import { Khatam, Lnk, STATIONS, stationId, useStory } from './story';
 
 /*
  * START: the box. Scrolling lifts the lid (a cream box top with the gold lockup in a
@@ -25,8 +26,26 @@ const SPACES: { key: string; x: number; y: number; n?: number }[] = [
 ];
 const THREAD = 'M52 62 H248 C296 62 296 200 248 200 H52 C4 200 4 338 52 338 H186';
 
-function Board() {
+export interface BoxProps {
+    brand: string;
+    logoImage: string;
+    logoAlt: string;
+    lidTitle: Bi;
+    lidSub: Bi;
+    lidLabel: Bi;
+    startLabel: Bi;
+    endLabel: Bi;
+    hintA: Bi;
+    hintB: Bi;
+    startBtn: Bi;
+    startHref: string;
+    shopBtn: Bi;
+    shopHref: string;
+}
+
+function Board({ p }: { p: BoxProps }) {
     const { t, isRtl } = useI18n();
+    const tr = useTr();
     const { active } = useStory();
     const X = (x: number) => (isRtl ? 300 - x : x);
     const pawnAt = SPACES.find((s) => (active === 7 ? s.key === 'end' : s.n === active)) ?? SPACES[0];
@@ -73,7 +92,7 @@ function Board() {
                                 </>
                             ) : (
                                 <>
-                                    <span className="font-ruqaa text-[22px] leading-none">{s.key === 'start' ? t('البداية') : t('النهاية')}</span>
+                                    <span className="font-ruqaa text-[22px] leading-none">{s.key === 'start' ? tr(p.startLabel) : tr(p.endLabel)}</span>
                                 </>
                             )}
                         </a>
@@ -93,8 +112,8 @@ function Board() {
     );
 }
 
-export function StoryBox() {
-    const { t } = useI18n();
+export function StoryBox({ p }: { p: BoxProps }) {
+    const tr = useTr();
     const box = useRef<HTMLElement>(null);
     const mark = useRef<HTMLImageElement>(null);
     useScrollVar(box, 'pin', 0);
@@ -124,51 +143,51 @@ export function StoryBox() {
         <section id="at-start" data-station={0} ref={box} className="at-box relative h-[165svh]">
             <div className="at-box-stage sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden px-5 pt-[96px] pb-6">
                 <div className="at-stage relative aspect-[3/4]">
-                    <Board />
+                    <Board p={p} />
 
                     {/* the lid */}
                     <button
                         type="button"
                         onClick={openLid}
                         className="at-lid absolute inset-0 flex flex-col items-center rounded-[14px] px-5 pt-5 pb-6 text-center"
-                        aria-label={t('افتحي العلبة')}
+                        aria-label={tr(p.lidLabel)}
                     >
                         <span className="at-lid-frame pointer-events-none absolute inset-2.5 rounded-[8px]" aria-hidden />
                         <span className="font-brand text-[10px] font-semibold tracking-[0.45em] text-[var(--at-camel-d)]" dir="ltr">
-                            SUMU · ATELIER
+                            {p.brand}
                         </span>
                         <span className="at-window relative mt-4 grid w-[58%] flex-1 place-items-center">
                             <span className="at-arch absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_20%,#4B1D56,#2A0E31_70%)]" />
                             <img
                                 ref={mark}
-                                src="/media/logo-lockup-gold.png"
-                                alt="SUMU"
+                                src={p.logoImage}
+                                alt={p.logoAlt}
                                 fetchPriority="high"
                                 className="relative mt-[18%] w-[62%] max-w-[150px]"
                             />
                         </span>
                         <span className="font-ruqaa text-gold-gradient-deep mt-4 text-[34px] leading-tight md:text-[40px]">
-                            {t('من الخيط للخمار')}
+                            {tr(p.lidTitle)}
                         </span>
-                        <span className="font-display mt-1 text-[14px] font-semibold text-[var(--at-ink)]/70">{t('حكاية في 6 محطات')}</span>
+                        <span className="font-display mt-1 text-[14px] font-semibold text-[var(--at-ink)]/70">{tr(p.lidSub)}</span>
                     </button>
                 </div>
 
                 {/* hint swaps from "open the box" to "pick a space" as the lid lifts */}
                 <div className="relative mt-5 h-[92px] w-full max-w-sm text-center">
                     <div className="at-hint-a absolute inset-x-0 top-0 flex flex-col items-center">
-                        <p className="text-[13.5px] text-[var(--at-ink)]/65">{t('مرّري لتحت علشان تفتحي العلبة')}</p>
+                        <p className="text-[13.5px] text-[var(--at-ink)]/65">{tr(p.hintA)}</p>
                         <Khatam className="at-bob mt-3 size-5 text-[var(--at-camel)]" />
                     </div>
                     <div className="at-hint-b absolute inset-x-0 top-0 flex flex-col items-center">
-                        <p className="text-[13.5px] text-[var(--at-ink)]/65">{t('اضغطي أي مربع… أو ابدئي من الأول')}</p>
+                        <p className="text-[13.5px] text-[var(--at-ink)]/65">{tr(p.hintB)}</p>
                         <div className="mt-3 flex items-center gap-2">
-                            <a href={`#${stationId(1)}`} className="at-btn at-btn-plum">
-                                {t('ابدئي الحكاية')} <ArrowLeft className="size-4 ltr:rotate-180" />
-                            </a>
-                            <Link href={route('category', 'khimar')} className="at-btn at-btn-outline !h-12">
-                                {t('تسوّقي على طول')}
-                            </Link>
+                            <Lnk href={p.startHref} className="at-btn at-btn-plum">
+                                {tr(p.startBtn)} <ArrowLeft className="size-4 ltr:rotate-180" />
+                            </Lnk>
+                            <Lnk href={p.shopHref} className="at-btn at-btn-outline !h-12">
+                                {tr(p.shopBtn)}
+                            </Lnk>
                         </div>
                     </div>
                 </div>

@@ -6,6 +6,7 @@ import type { HomeProps, Theme, ThemeName } from '@/themes/types';
 import { router } from '@inertiajs/react';
 import { ArrowDown, ArrowUp, Check, Copy, Eye, EyeOff, Loader2, MoreHorizontal, Pencil, Plus, Redo2, RotateCcw, Trash2, Undo2, X } from 'lucide-react';
 import { ComponentType, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { LIBRARY } from '../library';
 import { defaultSections, PageRenderer, sectionDefs } from '../renderer';
 import type { ContentProp, SectionDef, SectionInstance } from '../types';
@@ -260,7 +261,7 @@ export default function Editor({ theme, data, content, Shell, onExit }: Props) {
             {sections.length === 0 && !preview && (
                 <div className="mx-auto grid max-w-md place-items-center gap-3 px-6 py-24 text-center">
                     <p className="text-muted-foreground">الصفحة فاضية.</p>
-                    <Button onClick={() => setAdding(0)} className="bg-plum-700 text-white">
+                    <Button onClick={() => setAdding(0)} className="bg-neutral-900 text-white">
                         <Plus /> إضافة أول قسم
                     </Button>
                 </div>
@@ -268,7 +269,8 @@ export default function Editor({ theme, data, content, Shell, onExit }: Props) {
                         <PageRenderer theme={theme} sections={sections} data={data} wrap={wrap} showHidden={!preview} />
             <div className="h-28" aria-hidden />
 
-            {/* bottom action bar — thumb reach on phones */}
+            {typeof document !== "undefined" && createPortal(<>
+            {/* bottom action bar — thumb reach on phones (portalled: themes create stacking contexts) */}
             <div className="editor-ui fixed inset-x-0 bottom-0 z-[80] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" dir="rtl">
                 <div className="mx-auto flex max-w-xl items-center gap-1.5 rounded-2xl bg-neutral-900/95 p-1.5 text-white shadow-2xl backdrop-blur">
                     <BarBtn label="خروج" onClick={exit}>
@@ -356,7 +358,7 @@ export default function Editor({ theme, data, content, Shell, onExit }: Props) {
                         </label>
                     </div>
                     <div className="border-t p-3 md:hidden">
-                        <Button type="button" className="bg-plum-700 h-11 w-full text-white" onClick={() => setSelected(null)}>
+                        <Button type="button" className="bg-neutral-900 h-11 w-full text-white hover:bg-neutral-800" onClick={() => setSelected(null)}>
                             تمام
                         </Button>
                     </div>
@@ -370,6 +372,7 @@ export default function Editor({ theme, data, content, Shell, onExit }: Props) {
                     {toast}
                 </div>
             )}
+            </>, document.body)}
         </Shell>
     );
 }

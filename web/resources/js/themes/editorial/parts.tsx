@@ -1,3 +1,4 @@
+import { imgAttrs } from '@/content/helpers';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
@@ -14,8 +15,18 @@ export function EditorialLogo({ light, className }: { light?: boolean; className
 
 /** Small uppercase text link used for "SHOP", "VIEW ALL" etc. */
 export function TextLink({ href, children, className, stretch }: { href: string; children: ReactNode; className?: string; stretch?: boolean }) {
+    const cls = cn('ed-label ed-link inline-block', stretch && 'after:absolute after:inset-0', className);
+    // external links (editor-entered) open safely in a new tab; site paths and #anchors stay in-app
+    if (/^(https?:|tel:|mailto:)/i.test(href) && !(typeof window !== 'undefined' && href.startsWith(window.location.origin))) {
+        const external = /^https?:/i.test(href);
+        return (
+            <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className={cls}>
+                {children}
+            </a>
+        );
+    }
     return (
-        <Link href={href} className={cn('ed-label ed-link inline-block', stretch && 'after:absolute after:inset-0', className)}>
+        <Link href={href} className={cls}>
             {children}
         </Link>
     );
@@ -72,7 +83,7 @@ export function Banner({
     eager,
     position = '50% 30%',
 }: {
-    image: string; // base name without size, e.g. "hero"
+    image: string; // image URL: built-in /media/<name>-700.webp (keeps its 700/1400 srcset) or an uploaded file
     alt: string;
     title: string;
     text?: string;
@@ -81,7 +92,10 @@ export function Banner({
     eager?: boolean;
     position?: string;
 }) {
-    const src = (w: 700 | 1400) => `/media/${image}-${w}.webp`;
+    const built = image.match(/^\/media\/(.+)-\d+\.webp$/);
+    const img = built
+        ? { src: `/media/${built[1]}-700.webp`, srcSet: `/media/${built[1]}-700.webp 700w, /media/${built[1]}-1400.webp 1400w`, sizes: '(min-width: 600px) 520px, 92vw' }
+        : imgAttrs(image, '(min-width: 600px) 520px, 92vw');
     const section = useRef<HTMLElement>(null);
     const card = useRef<HTMLDivElement>(null);
     useStackReveal(section, card);
@@ -95,9 +109,7 @@ export function Banner({
                     className="relative isolate flex aspect-[4/5] max-h-full w-full max-w-[520px] items-end overflow-hidden bg-[#111] text-white will-change-transform"
                 >
                     <img
-                        src={src(700)}
-                        srcSet={`${src(700)} 700w, ${src(1400)} 1400w`}
-                        sizes="(min-width: 600px) 520px, 92vw"
+                        {...img}
                         alt={alt}
                         loading={eager ? 'eager' : 'lazy'}
                         decoding="async"

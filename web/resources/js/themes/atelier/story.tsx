@@ -1,6 +1,8 @@
 import { Lightbox, type LightboxImage } from '@/components/store/lightbox';
+import { linkProps } from '@/content/helpers';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { Link } from '@inertiajs/react';
 import { ArrowLeft, Expand } from 'lucide-react';
 import { type CSSProperties, type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useReveal } from '../edition/use-scroll-var';
@@ -261,7 +263,7 @@ export function Benefit({
                         >
                             {headline}
                         </p>
-                        <p className={cn('mt-2 text-[15px] leading-relaxed', light ? 'text-white/75' : 'text-[var(--at-ink)]/70')}>{t(text)}</p>
+                        <p className={cn('mt-2 text-[15px] leading-relaxed', light ? 'text-white/75' : 'text-[var(--at-ink)]/70')}>{text}</p>
                         <a
                             href={next}
                             className={cn(
@@ -277,5 +279,21 @@ export function Benefit({
             </Reveal>
             <Lightbox images={gallery} index={open} onClose={() => setOpen(null)} />
         </>
+    );
+}
+
+/** An editable link: site paths use Inertia navigation, anchors and external URLs a plain <a>. */
+export function Lnk({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+    if (/^\/(?!\/)/.test(href)) {
+        return (
+            <Link href={href} className={className}>
+                {children}
+            </Link>
+        );
+    }
+    return (
+        <a {...linkProps(href)} className={className}>
+            {children}
+        </a>
     );
 }

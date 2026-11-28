@@ -1,4 +1,5 @@
-import { useI18n } from '@/lib/i18n';
+import { linkProps, useTr } from '@/content/helpers';
+import type { Bi } from '@/content/types';
 import { ArrowLeft } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
@@ -37,8 +38,16 @@ function StarLattice() {
     );
 }
 
-export function Cover() {
-    const { t } = useI18n();
+export interface CoverProps {
+    season: Bi;
+    title: Bi;
+    subtitle: Bi;
+    cta: Bi;
+    ctaHref: string;
+}
+
+export function Cover({ season, title, subtitle, cta, ctaHref }: CoverProps) {
+    const t = useTr();
     return (
         <section className="ed-night ed-cover relative isolate flex min-h-[100svh] flex-col items-center justify-end overflow-hidden px-6 pt-24 pb-14">
             <StarLattice />
@@ -71,21 +80,21 @@ export function Cover() {
 
                 <span className="ed-fade-up mt-10 flex items-center gap-3 text-[11px] font-semibold tracking-[0.2em] text-[var(--ed-gold)]/80" style={{ '--d': '2.2s' } as Css}>
                     <span className="h-px w-8 bg-current" />
-                    {t('إصدار شتاء 2026')}
+                    {t(season)}
                     <span className="h-px w-8 bg-current" />
                 </span>
                 <h1 className="ed-fade-up font-ruqaa text-gold-gradient mt-3 text-[50px] leading-none md:text-[68px]" style={{ '--d': '2.35s' } as Css}>
-                    {t('إصدار الأناقة')}
+                    {t(title)}
                 </h1>
                 <p className="ed-fade-up mt-4 max-w-[19rem] text-[15px] leading-relaxed text-white/70" style={{ '--d': '2.5s' } as Css}>
-                    {t('رحلة في 6 محطات: من الخيط… لحد ما الخمار يوصل لبابك.')}
+                    {t(subtitle)}
                 </p>
                 <a
-                    href="#ch-collection"
+                    {...linkProps(ctaHref)}
                     className="ed-fade-up mt-8 inline-flex items-center gap-2 border-b border-[var(--ed-gold)]/70 pb-1 text-sm font-semibold text-[var(--ed-gold)]"
                     style={{ '--d': '2.7s' } as Css}
                 >
-                    {t('ابدئي الرحلة')}
+                    {t(cta)}
                     <ArrowLeft className="ed-bob size-4 -rotate-90" />
                 </a>
             </div>

@@ -4,7 +4,6 @@
 @import './themes/editorial.css';
 @import './themes/minimal.css';
 @import './themes/noir.css';
-@import './themes/renaissance.css';
 
 @plugin 'tailwindcss-animate';
 
@@ -278,4 +277,50 @@
     font-family: var(--font-sans);
     letter-spacing: normal;
     text-transform: none;
+}
+/* @theme colours resolve at :root, so the editor re-points the utility tokens too */
+.editor-ui {
+    --color-background: #ffffff;
+    --color-foreground: #171717;
+    --color-card: #ffffff;
+    --color-card-foreground: #171717;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #171717;
+    --color-primary: #4b1d56;
+    --color-primary-foreground: #ffffff;
+    --color-muted: #f5f5f5;
+    --color-muted-foreground: #737373;
+    --color-accent: #f5f5f5;
+    --color-accent-foreground: #171717;
+    --color-border: #e5e5e5;
+    --color-input: #d4d4d4;
+    --color-ring: #4b1d56;
+}
+.editor-ui [role='dialog'],
+[role='dialog'].editor-ui {
+    background-color: #ffffff;
+}
+.editor-ui h1,
+.editor-ui h2,
+.editor-ui h3,
+.editor-ui p,
+.editor-ui label {
+    color: inherit;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.editor-ui input,
+.editor-ui textarea,
+.editor-ui select {
+    color: #171717;
+    background-color: #ffffff;
+    border-color: #d4d4d4;
+    font-family: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.editor-ui input::placeholder,
+.editor-ui textarea::placeholder {
+    color: #a3a3a3;
 }
