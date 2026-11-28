@@ -20,10 +20,10 @@ export default function PagesIndex({ pages }: { pages: Page[] }) {
     };
 
     return (
-        <AdminLayout title="الصفحات">
+        <AdminLayout title="صفحات السياسات">
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    <h1 className="text-xl font-bold">الصفحات</h1>
+                    <h1 className="text-xl font-bold">صفحات السياسات</h1>
                     <p className="text-muted-foreground text-xs">سياسات ومعلومات بتظهر في فوتر المتجر لما تتنشر.</p>
                 </div>
                 <Button asChild className="bg-plum-700 hover:bg-plum-800 text-white">

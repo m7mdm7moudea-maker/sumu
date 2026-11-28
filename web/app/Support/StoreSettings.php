@@ -102,7 +102,7 @@ class StoreSettings
 
     private static function translate(string $ar): string
     {
-        return $ar === '' ? '' : (string) __($ar);
+        return $ar === '' ? '' : (string) __($ar, [], 'en'); // always the English dictionary (also used for the dashboard's English placeholders)
     }
 
     /**

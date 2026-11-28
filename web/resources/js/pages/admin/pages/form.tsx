@@ -116,7 +116,7 @@ export default function PageForm({ page, nextSort }: { page: PageData | null; ne
         <AdminLayout
             title={title}
             breadcrumbs={[
-                { title: 'الصفحات', href: route('admin.pages.index', {}, false) },
+                { title: 'صفحات السياسات', href: route('admin.pages.index', {}, false) },
                 { title, href: '#' },
             ]}
         >
