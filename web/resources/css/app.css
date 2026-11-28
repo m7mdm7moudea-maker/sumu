@@ -9,23 +9,38 @@
 @theme {
     --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
     --font-display: "El Messiri", "IBM Plex Sans Arabic", serif;
+    --font-ruqaa: "Aref Ruqaa", "El Messiri", serif;
 
     /* Sumu brand */
-    --color-plum-950: #1F0B23;
-    --color-plum-900: #2E1233;
-    --color-plum-800: #3D1844;
-    --color-plum-700: #4A1F52;
-    --color-plum-600: #5E2A68;
-    --color-plum-500: #7A4585;
-    --color-plum-300: #BFA2C5;
-    --color-plum-100: #F1E8F2;
-    --color-plum-50: #F8F3F8;
-    --color-gold-600: #9C7A2E;
-    --color-gold-500: #B8923F;
-    --color-gold-300: #DCC48E;
-    --color-gold-100: #F3EAD3;
-    --color-cream: #FBF7F1;
-    --color-ink: #231A25;
+    --color-plum-950: #1A0820;
+    --color-plum-900: #2A0E31;
+    --color-plum-800: #3A1544;
+    --color-plum-700: #4B1D56;
+    --color-plum-600: #62296F;
+    --color-plum-500: #7D4489;
+    --color-plum-300: #C4A9CB;
+    --color-plum-100: #F2E9F3;
+    --color-plum-50: #F9F4F8;
+    --color-gold-700: #8A6A2A;
+    --color-gold-600: #A98538;
+    --color-gold-500: #C9A45C;
+    --color-gold-400: #D9BC7E;
+    --color-gold-300: #E8D3A6;
+    --color-gold-100: #F6EEDC;
+    --color-ivory: #FBF8F3;
+    --color-cream: #F5EFE6;
+    --color-ink: #1F1622;
+
+    --animate-marquee: marquee 28s linear infinite;
+    --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+
+    @keyframes marquee {
+        to { transform: translateX(50%); }
+    }
+    @keyframes rise {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: none; }
+    }
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -94,13 +109,13 @@
 }
 
 :root {
-    --background: #FBF7F1;
-    --foreground: #231A25;
+    --background: #FBF8F3;
+    --foreground: #1F1622;
     --card: #FFFFFF;
     --card-foreground: #231A25;
     --popover: #FFFFFF;
     --popover-foreground: #231A25;
-    --primary: #4A1F52;
+    --primary: #4B1D56;
     --primary-foreground: #FFFFFF;
     --secondary: #F1E8F2;
     --secondary-foreground: #4A1F52;
@@ -189,6 +204,15 @@
     }
     .no-scrollbar::-webkit-scrollbar {
         display: none;
+    }
+    .text-gold-gradient {
+        background: linear-gradient(100deg, #E8D3A6 0%, #C9A45C 45%, #F1DFB4 60%, #B8914A 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    .bg-gold-gradient {
+        background: linear-gradient(100deg, #D9BC7E 0%, #C9A45C 50%, #B08A45 100%);
     }
     .bg-pattern {
         background-image: radial-gradient(circle at 1px 1px, rgb(184 146 63 / 0.18) 1px, transparent 0);

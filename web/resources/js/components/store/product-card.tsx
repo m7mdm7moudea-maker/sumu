@@ -1,59 +1,65 @@
 import { money } from '@/lib/store';
+import { cn } from '@/lib/utils';
 import type { ProductCardData } from '@/types/store';
 import { Link } from '@inertiajs/react';
 import { ProductVisual } from './product-visual';
 
-export function ColorDots({ colors, max = 6 }: { colors: ProductCardData['colors']; max?: number }) {
+export function ColorDots({ colors, max = 5, className }: { colors: ProductCardData['colors']; max?: number; className?: string }) {
     const shown = colors.slice(0, max);
     return (
-        <div className="flex items-center gap-1" aria-label={`${colors.length} لون`}>
-            {shown.map((c) => (
-                <span
-                    key={c.name}
-                    title={c.name}
-                    className="size-3.5 rounded-full ring-1 ring-black/10"
-                    style={{ backgroundColor: c.hex ?? '#ccc' }}
-                />
-            ))}
-            {colors.length > max && <span className="text-muted-foreground ms-0.5 text-[11px]">+{colors.length - max}</span>}
+        <div className={cn('flex items-center', className)} aria-label={`متاح بـ ${colors.length} لون`}>
+            <div className="flex -space-x-1.5 space-x-reverse">
+                {shown.map((c) => (
+                    <span key={c.name} title={c.name} className="ring-ivory size-4 rounded-full ring-2" style={{ backgroundColor: c.hex ?? '#ccc' }} />
+                ))}
+            </div>
+            {colors.length > max && <span className="text-muted-foreground ms-1.5 text-[11px] font-medium">+{colors.length - max}</span>}
         </div>
     );
 }
 
-export function ProductCard({ product, eager }: { product: ProductCardData; eager?: boolean }) {
+export function ProductCard({ product, eager, className }: { product: ProductCardData; eager?: boolean; className?: string }) {
     const kind = product.category === 'فساتين' ? 'dress' : 'khimar';
 
     return (
-        <Link
-            href={route('product', product.slug)}
-            prefetch
-            className="group bg-card block overflow-hidden rounded-2xl ring-1 ring-black/5 transition active:scale-[0.98]"
-        >
-            <div className="relative aspect-[3/4] overflow-hidden">
+        <Link href={route('product', product.slug)} prefetch className={cn('group block', className)}>
+            <div className="bg-cream relative aspect-[4/5] overflow-hidden rounded-[22px]">
                 <ProductVisual
                     image={product.image}
                     hex={product.colors[0]?.hex}
                     alt={product.name}
                     kind={kind}
                     eager={eager}
-                    className="transition duration-500 group-hover:scale-105"
+                    className="transition duration-700 ease-out group-hover:scale-[1.04]"
                 />
-                {product.is_offer && (
-                    <span className="bg-gold-500 absolute top-2 start-2 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white">عرض خاص</span>
+                {product.image2 && (
+                    <img
+                        src={product.image2}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 group-hover:opacity-100"
+                    />
                 )}
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
+                {product.is_offer && (
+                    <span className="bg-gold-gradient absolute top-3 start-3 rounded-full px-3 py-1 text-[11px] font-bold text-plum-950 shadow">عرض خاص</span>
+                )}
+                <span className="absolute bottom-3 start-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-plum-900 backdrop-blur">
+                    {product.colors.length} لون
+                </span>
                 {!product.available && (
-                    <span className="absolute inset-0 grid place-items-center bg-white/60 text-sm font-semibold text-plum-900">نفدت الكمية</span>
+                    <span className="bg-ivory/70 absolute inset-0 grid place-items-center text-sm font-semibold text-plum-900 backdrop-blur-[2px]">نفدت الكمية</span>
                 )}
             </div>
-            <div className="space-y-1.5 p-3">
-                <h3 className="font-sans text-[15px] leading-snug font-semibold text-plum-900">{product.name}</h3>
-                <div className="flex items-center justify-between gap-2">
-                    <span className="text-[15px] font-bold text-plum-700">{money(product.price)}</span>
-                    {product.compare_at_price && (
-                        <span className="text-muted-foreground text-xs line-through">{money(product.compare_at_price)}</span>
-                    )}
+            <div className="px-1 pt-3">
+                <h3 className="font-display text-[17px] leading-snug font-semibold text-plum-900">{product.name}</h3>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                    <span className="text-[15px] font-bold text-plum-700">
+                        {money(product.price)}
+                        {product.compare_at_price && <span className="text-muted-foreground ms-2 text-xs font-normal line-through">{money(product.compare_at_price)}</span>}
+                    </span>
+                    <ColorDots colors={product.colors} max={4} />
                 </div>
-                <ColorDots colors={product.colors} />
             </div>
         </Link>
     );

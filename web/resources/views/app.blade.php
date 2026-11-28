@@ -2,7 +2,7 @@
     $meta = $page['props']['meta'] ?? [];
     $title = $meta['title'] ?? config('store.name_ar').' | '.config('store.tagline');
     $description = $meta['description'] ?? 'خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.';
-    $image = $meta['image'] ?? asset('images/og-default.jpg');
+    $image = $meta['image'] ?? asset("media/og.jpg");
     $pixel = config('store.pixel_id');
 @endphp
 <!DOCTYPE html>
@@ -10,7 +10,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="#4A1F52">
+        <meta name="theme-color" content="#2A0E31">
 
         <title inertia>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">
@@ -29,12 +29,12 @@
             <meta property="product:price:currency" content="EGP">
         @endisset
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon-32.png" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
         @if ($pixel)
             <script>

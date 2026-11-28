@@ -1,0 +1,372 @@
+{
+ "products": [
+  {
+   "product": "khimar-round",
+   "color": "زيتي",
+   "sort": 0,
+   "path": "media/khimar-round-13-1000.webp",
+   "thumb": "media/khimar-round-13-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "زيتي",
+   "sort": 1,
+   "path": "media/khimar-round-16-1000.webp",
+   "thumb": "media/khimar-round-16-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "زيتي",
+   "sort": 2,
+   "path": "media/khimar-round-15-1000.webp",
+   "thumb": "media/khimar-round-15-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "زيتي",
+   "sort": 3,
+   "path": "media/khimar-round-17-1000.webp",
+   "thumb": "media/khimar-round-17-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيج",
+   "sort": 0,
+   "path": "media/khimar-round-48-1000.webp",
+   "thumb": "media/khimar-round-48-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيج",
+   "sort": 1,
+   "path": "media/khimar-round-23-1000.webp",
+   "thumb": "media/khimar-round-23-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيج",
+   "sort": 2,
+   "path": "media/khimar-round-34-1000.webp",
+   "thumb": "media/khimar-round-34-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "كافيه",
+   "sort": 0,
+   "path": "media/khimar-round-51-1000.webp",
+   "thumb": "media/khimar-round-51-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "كافيه",
+   "sort": 1,
+   "path": "media/khimar-round-73-1000.webp",
+   "thumb": "media/khimar-round-73-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "كافيه",
+   "sort": 2,
+   "path": "media/khimar-round-24-1000.webp",
+   "thumb": "media/khimar-round-24-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بني",
+   "sort": 0,
+   "path": "media/khimar-round-70-1000.webp",
+   "thumb": "media/khimar-round-70-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بني",
+   "sort": 1,
+   "path": "media/khimar-round-69-1000.webp",
+   "thumb": "media/khimar-round-69-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بني",
+   "sort": 2,
+   "path": "media/khimar-round-71-1000.webp",
+   "thumb": "media/khimar-round-71-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بني",
+   "sort": 3,
+   "path": "media/khimar-round-72-1000.webp",
+   "thumb": "media/khimar-round-72-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "رصاصي",
+   "sort": 0,
+   "path": "media/khimar-round-49-1000.webp",
+   "thumb": "media/khimar-round-49-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "رصاصي",
+   "sort": 1,
+   "path": "media/khimar-round-38-1000.webp",
+   "thumb": "media/khimar-round-38-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/khimar-round-21-1000.webp",
+   "thumb": "media/khimar-round-21-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "أسود",
+   "sort": 1,
+   "path": "media/khimar-round-35-1000.webp",
+   "thumb": "media/khimar-round-35-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "أوف وايت",
+   "sort": 0,
+   "path": "media/khimar-round-47-1000.webp",
+   "thumb": "media/khimar-round-47-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "أوف وايت",
+   "sort": 1,
+   "path": "media/khimar-round-18-1000.webp",
+   "thumb": "media/khimar-round-18-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "برجاندي",
+   "sort": 0,
+   "path": "media/khimar-round-22-1000.webp",
+   "thumb": "media/khimar-round-22-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "برجاندي",
+   "sort": 1,
+   "path": "media/khimar-round-39-1000.webp",
+   "thumb": "media/khimar-round-39-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "مينت",
+   "sort": 0,
+   "path": "media/khimar-round-50-1000.webp",
+   "thumb": "media/khimar-round-50-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "مينت",
+   "sort": 1,
+   "path": "media/khimar-round-58-1000.webp",
+   "thumb": "media/khimar-round-58-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "لافندر",
+   "sort": 0,
+   "path": "media/khimar-round-56-1000.webp",
+   "thumb": "media/khimar-round-56-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "لافندر",
+   "sort": 1,
+   "path": "media/khimar-round-20-1000.webp",
+   "thumb": "media/khimar-round-20-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيبي روز",
+   "sort": 0,
+   "path": "media/khimar-round-76-1000.webp",
+   "thumb": "media/khimar-round-76-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيبي روز",
+   "sort": 1,
+   "path": "media/khimar-round-75-1000.webp",
+   "thumb": "media/khimar-round-75-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "بيبي روز",
+   "sort": 2,
+   "path": "media/khimar-round-19-1000.webp",
+   "thumb": "media/khimar-round-19-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "روز",
+   "sort": 0,
+   "path": "media/khimar-round-57-1000.webp",
+   "thumb": "media/khimar-round-57-500.webp"
+  },
+  {
+   "product": "khimar-round",
+   "color": "روز",
+   "sort": 1,
+   "path": "media/khimar-round-46-1000.webp",
+   "thumb": "media/khimar-round-46-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "أوف وايت",
+   "sort": 0,
+   "path": "media/khimar-triangle-5-1000.webp",
+   "thumb": "media/khimar-triangle-5-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "أسود",
+   "sort": 0,
+   "path": "media/khimar-triangle-7-1000.webp",
+   "thumb": "media/khimar-triangle-7-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "بني",
+   "sort": 0,
+   "path": "media/khimar-triangle-8-1000.webp",
+   "thumb": "media/khimar-triangle-8-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "برجاندي",
+   "sort": 0,
+   "path": "media/khimar-triangle-9-1000.webp",
+   "thumb": "media/khimar-triangle-9-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "بيج",
+   "sort": 0,
+   "path": "media/khimar-triangle-10-1000.webp",
+   "thumb": "media/khimar-triangle-10-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "جراي",
+   "sort": 0,
+   "path": "media/khimar-triangle-80-1000.webp",
+   "thumb": "media/khimar-triangle-80-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": "جراي",
+   "sort": 1,
+   "path": "media/khimar-triangle-82-1000.webp",
+   "thumb": "media/khimar-triangle-82-500.webp"
+  },
+  {
+   "product": "khimar-triangle",
+   "color": null,
+   "sort": 0,
+   "path": "media/khimar-triangle-6-1000.webp",
+   "thumb": "media/khimar-triangle-6-500.webp"
+  }
+ ],
+ "site": {
+  "hero": {
+   "700": "media/hero-700.webp",
+   "1400": "media/hero-1400.webp"
+  },
+  "hero-alt": {
+   "700": "media/hero-alt-700.webp",
+   "1400": "media/hero-alt-1400.webp"
+  },
+  "collection": {
+   "700": "media/collection-700.webp",
+   "1400": "media/collection-1400.webp"
+  },
+  "colors": {
+   "700": "media/colors-700.webp",
+   "1400": "media/colors-1400.webp"
+  },
+  "fabric": {
+   "700": "media/fabric-700.webp",
+   "1400": "media/fabric-1400.webp"
+  },
+  "studio-navy": {
+   "700": "media/studio-navy-700.webp",
+   "1400": "media/studio-navy-1400.webp"
+  },
+  "cat-khimar": {
+   "700": "media/cat-khimar-700.webp",
+   "1400": "media/cat-khimar-1400.webp"
+  },
+  "cat-niqab": {
+   "700": "media/cat-niqab-700.webp",
+   "1400": "media/cat-niqab-1400.webp"
+  },
+  "cat-dresses": {
+   "700": "media/cat-dresses-700.webp",
+   "1400": "media/cat-dresses-1400.webp"
+  },
+  "cat-skirts": {
+   "700": "media/cat-skirts-700.webp",
+   "1400": "media/cat-skirts-1400.webp"
+  },
+  "look-1": {
+   "700": "media/look-1-700.webp",
+   "1400": "media/look-1-1400.webp"
+  },
+  "look-2": {
+   "700": "media/look-2-700.webp",
+   "1400": "media/look-2-1400.webp"
+  },
+  "look-3": {
+   "700": "media/look-3-700.webp",
+   "1400": "media/look-3-1400.webp"
+  },
+  "look-4": {
+   "700": "media/look-4-700.webp",
+   "1400": "media/look-4-1400.webp"
+  },
+  "look-5": {
+   "700": "media/look-5-700.webp",
+   "1400": "media/look-5-1400.webp"
+  },
+  "look-6": {
+   "700": "media/look-6-700.webp",
+   "1400": "media/look-6-1400.webp"
+  },
+  "review-1": {
+   "800": "media/review-1-800.webp"
+  },
+  "review-2": {
+   "800": "media/review-2-800.webp"
+  },
+  "review-3": {
+   "800": "media/review-3-800.webp"
+  },
+  "review-4": {
+   "800": "media/review-4-800.webp"
+  },
+  "review-5": {
+   "800": "media/review-5-800.webp"
+  },
+  "review-6": {
+   "800": "media/review-6-800.webp"
+  },
+  "review-7": {
+   "800": "media/review-7-800.webp"
+  },
+  "logo-full": {
+   "700": "media/logo-full-700.webp",
+   "1400": "media/logo-full-1400.webp"
+  },
+  "cover": {
+   "700": "media/cover-700.webp",
+   "1400": "media/cover-1400.webp"
+  }
+ }
+}

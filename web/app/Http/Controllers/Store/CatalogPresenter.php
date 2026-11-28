@@ -20,7 +20,8 @@ class CatalogPresenter
             'price' => (int) ($variants->min('price') ?? $p->price),
             'compare_at_price' => $p->compare_at_price,
             'is_offer' => $p->is_offer,
-            'image' => $p->images->first()?->url,
+            'image' => $p->images->first()?->thumb_url,
+            'image2' => $p->images->skip(1)->first()?->thumb_url,
             'colors' => $variants->map(fn (ProductVariant $v) => ['name' => $v->color, 'hex' => $v->color_hex])->all(),
             'available' => $variants->contains(fn (ProductVariant $v) => $v->isAvailable()),
         ];

@@ -15,11 +15,14 @@ interface Props {
 
 export default function Product({ product, related }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
-    const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
+    const firstAvailable =
+        product.variants.find((v) => v.id === product.selected_variant) ?? product.variants.find((v) => v.available) ?? product.variants[0];
     const [variantId, setVariantId] = useState(firstAvailable?.id);
     const [qty, setQty] = useState(1);
     const [added, setAdded] = useState(false);
     const addedTimer = useRef<number>(undefined);
+    const galleryRef = useRef<HTMLDivElement>(null);
+    const [slide, setSlide] = useState(0);
 
     const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
     const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
@@ -34,7 +37,11 @@ export default function Product({ product, related }: Props) {
         track('ViewContent', { content_ids: [product.id], content_name: product.name, value: product.price, currency: 'EGP', content_type: 'product' });
     }, [product.id]);
 
-    useEffect(() => setQty(1), [variantId]);
+    useEffect(() => {
+        setQty(1);
+        setSlide(0);
+        galleryRef.current?.scrollTo({ left: 0 });
+    }, [variantId]);
 
     const add = () => {
         if (!variant?.available) return;
@@ -52,7 +59,11 @@ export default function Product({ product, related }: Props) {
             <div className="mx-auto max-w-6xl md:grid md:grid-cols-2 md:gap-10 md:px-4 md:pt-8">
                 {/* Gallery */}
                 <div className="relative">
-                    <div className="no-scrollbar flex aspect-[3/4] snap-x snap-mandatory overflow-x-auto md:rounded-3xl">
+                    <div
+                        ref={galleryRef}
+                        onScroll={(e) => setSlide(Math.round(Math.abs(e.currentTarget.scrollLeft) / e.currentTarget.clientWidth))}
+                        className="no-scrollbar bg-cream flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto md:rounded-[28px]"
+                    >
                         {gallery.length ? (
                             gallery.map((img, i) => (
                                 <div key={img.url} className="w-full shrink-0 snap-center">
@@ -66,7 +77,16 @@ export default function Product({ product, related }: Props) {
                         )}
                     </div>
                     {gallery.length > 1 && (
-                        <span className="absolute bottom-3 left-3 rounded-full bg-black/50 px-2.5 py-1 text-xs text-white">{gallery.length} صور</span>
+                        <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+                            {gallery.map((g, i) => (
+                                <button
+                                    key={g.url}
+                                    aria-label={`صورة ${i + 1}`}
+                                    onClick={() => galleryRef.current?.scrollTo({ left: -i * galleryRef.current.clientWidth, behavior: "smooth" })}
+                                    className={cn("h-1.5 rounded-full bg-white/90 shadow transition-all", i === slide ? "w-6" : "w-1.5 opacity-60")}
+                                />
+                            ))}
+                        </div>
                     )}
                     {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">عرض خاص</span>}
                 </div>
@@ -79,7 +99,7 @@ export default function Product({ product, related }: Props) {
                         <Link href={route('category', product.category_slug)}>{product.category}</Link>
                     </nav>
 
-                    <h1 className="mt-2 text-[28px] leading-tight font-bold text-plum-900">{product.name}</h1>
+                    <h1 className="font-display mt-2 text-[30px] leading-tight font-bold text-plum-900">{product.name}</h1>
                     <div className="mt-2 flex items-baseline gap-3">
                         <span className="text-2xl font-bold text-plum-700">{money(variant?.price ?? product.price)}</span>
                         {product.compare_at_price && <span className="text-muted-foreground line-through">{money(product.compare_at_price)}</span>}

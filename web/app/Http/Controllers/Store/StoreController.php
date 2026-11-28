@@ -31,6 +31,17 @@ class StoreController extends Controller
                 ]),
             'offers' => $products->where('is_offer', true)->values()->map(CatalogPresenter::card(...)),
             'products' => $products->map(CatalogPresenter::card(...)),
+            // "pick your color" strip: one photo per color that has a real image
+            'palette' => $products->flatMap(fn (Product $p) => $p->variants
+                ->filter(fn ($v) => $v->is_active && $p->images->firstWhere('product_variant_id', $v->id))
+                ->map(fn ($v) => [
+                    'color' => $v->color,
+                    'hex' => $v->color_hex,
+                    'image' => $p->images->firstWhere('product_variant_id', $v->id)->thumb_url,
+                    'product' => $p->slug,
+                    'variant' => $v->id,
+                ]))
+                ->unique('color')->values()->take(14),
         ]);
     }
 
@@ -67,7 +78,8 @@ class StoreController extends Controller
                 'material' => $product->material,
                 'description' => $product->description,
                 'category_slug' => $product->category->slug,
-                'images' => $product->images->map(fn ($i) => ['url' => $i->url, 'variant_id' => $i->product_variant_id]),
+                'selected_variant' => (int) request('color') ?: null,
+                'images' => $product->images->map(fn ($i) => ['url' => $i->url, 'thumb' => $i->thumb_url, 'variant_id' => $i->product_variant_id]),
                 'variants' => $product->variants->map(CatalogPresenter::variant(...)),
             ],
             'related' => $this->catalog()->where('id', '!=', $product->id)->limit(4)->get()->map(CatalogPresenter::card(...)),

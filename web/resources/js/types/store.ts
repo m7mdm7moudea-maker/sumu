@@ -12,6 +12,7 @@ export interface ProductCardData {
     compare_at_price: number | null;
     is_offer: boolean;
     image: string | null;
+    image2: string | null;
     colors: ColorDot[];
     available: boolean;
 }
@@ -30,7 +31,8 @@ export interface ProductDetail extends ProductCardData {
     material: string | null;
     description: string | null;
     category_slug: string;
-    images: { url: string; variant_id: number | null }[];
+    selected_variant: number | null;
+    images: { url: string; thumb: string; variant_id: number | null }[];
     variants: Variant[];
 }
 
