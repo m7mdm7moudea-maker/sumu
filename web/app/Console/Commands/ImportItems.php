@@ -71,7 +71,7 @@ class ImportItems extends Command
                 $product = Product::firstOrCreate(['slug' => $slug], [
                     'category_id' => $categories[$catSlug]->id,
                     'name' => $name,
-                    'code_prefix' => str($sku)->beforeLast('-')->toString(),
+                    'code' => str($sku)->beforeLast('-')->toString(),
                     'material' => $material,
                     'price' => $price,
                     'sort' => $sort,

@@ -20,10 +20,10 @@ class CatalogSeeder extends Seeder
 
         foreach ($data['categories'] as $c) {
             $category = Category::firstOrCreate(['slug' => $c['slug']], [
-                'name' => $c['name'], 'name_en' => $c['name_en'] ?? null, 'sort' => $c['sort'], 'image' => $c['image'] ?? null,
+                'name' => $c['name'], 'name_en' => $c['name_en'] ?? null, 'code_prefix' => $c['code_prefix'] ?? null, 'sort' => $c['sort'], 'image' => $c['image'] ?? null,
             ]);
             // fill blanks only (an image/English name set later in the dashboard wins)
-            $category->fill(array_filter(['name_en' => $category->name_en ?: ($c['name_en'] ?? null), 'image' => $category->image ?: ($c['image'] ?? null)]))->save();
+            $category->fill(array_filter(['name_en' => $category->name_en ?: ($c['name_en'] ?? null), 'code_prefix' => $category->code_prefix ?: ($c['code_prefix'] ?? null), 'image' => $category->image ?: ($c['image'] ?? null)]))->save();
 
             foreach ($c['products'] as $p) {
                 $variants = $p['variants'];

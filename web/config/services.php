@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+
+    // WhatsApp sending driver: 'link' = ready-message buttons (no API). Business API driver comes later.
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'link'),
+    ],
+
 ];

@@ -2,13 +2,14 @@
     "categories": [
         {
             "slug": "khimar",
+            "code_prefix": "KHM",
             "name": "خمارات",
             "sort": 1,
             "products": [
                 {
                     "slug": "khimar-round",
                     "name": "خمار مدور",
-                    "code_prefix": "KHM-R",
+                    "code": "KHM-R",
                     "material": null,
                     "price": 360,
                     "sort": 1,
@@ -189,7 +190,7 @@
                 {
                     "slug": "khimar-triangle",
                     "name": "خمار مثلث",
-                    "code_prefix": "KHM-T",
+                    "code": "KHM-T",
                     "material": null,
                     "price": 300,
                     "sort": 2,
@@ -299,7 +300,7 @@
                     "slug": "harmala-syrian",
                     "name": "الحرملة السوري 4 قطع",
                     "name_en": "Syrian harmala 4-piece set",
-                    "code_prefix": "HRM",
+                    "code": "HRM",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
@@ -393,7 +394,7 @@
                     "slug": "french-set-2pc",
                     "name": "الطقم الفرنسي القطعتين",
                     "name_en": "French two-piece set",
-                    "code_prefix": "FRS",
+                    "code": "FRS",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
@@ -414,6 +415,7 @@
         },
         {
             "slug": "niqab",
+            "code_prefix": "NQB",
             "name": "نقاب",
             "sort": 2,
             "products": [
@@ -421,7 +423,7 @@
                     "slug": "niqab-set-5",
                     "name": "طقم النقاب 5 قطع",
                     "name_en": "5-piece niqab set",
-                    "code_prefix": "NQB5",
+                    "code": "NQB5",
                     "price": 330,
                     "is_active": true,
                     "sort": 10,
@@ -447,7 +449,7 @@
                     "slug": "niqab-taj",
                     "name": "طقم التاج (طرحة ونقاب)",
                     "name_en": "Taj set (tarha & niqab)",
-                    "code_prefix": "NQT",
+                    "code": "NQT",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
@@ -521,13 +523,14 @@
         },
         {
             "slug": "dresses",
+            "code_prefix": "DRS",
             "name": "فساتين",
             "sort": 3,
             "products": [
                 {
                     "slug": "dress-two-piece",
                     "name": "فستان قطعتين",
-                    "code_prefix": "DRS-2S",
+                    "code": "DRS-2S",
                     "material": "كريب رويال",
                     "price": 750,
                     "sort": 3,
@@ -592,7 +595,7 @@
                     "slug": "winter-dress",
                     "name": "الدريس الشتوي",
                     "name_en": "Winter dress",
-                    "code_prefix": "DRW",
+                    "code": "DRW",
                     "price": 550,
                     "is_active": true,
                     "sort": 10,
@@ -636,6 +639,7 @@
         },
         {
             "slug": "skirts",
+            "code_prefix": "SKR",
             "name": "جيب",
             "sort": 4,
             "products": [
@@ -643,7 +647,7 @@
                     "slug": "skirt-rosaline",
                     "name": "جيبة روزالين دابل كلوش",
                     "name_en": "Rosaline double-flare skirt",
-                    "code_prefix": "SKR",
+                    "code": "SKR",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
@@ -677,6 +681,7 @@
         },
         {
             "slug": "accessories",
+            "code_prefix": "ACC",
             "name": "إكسسوارات",
             "name_en": "Accessories",
             "sort": 5,
@@ -686,7 +691,7 @@
                     "slug": "wrist-cuff",
                     "name": "معصم الصباع",
                     "name_en": "Thumb wrist cuff",
-                    "code_prefix": "ACW",
+                    "code": "ACW",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
@@ -770,7 +775,7 @@
                     "slug": "gloves",
                     "name": "جوانتي",
                     "name_en": "Gloves",
-                    "code_prefix": "ACG",
+                    "code": "ACG",
                     "price": 0,
                     "is_active": false,
                     "sort": 10,
