@@ -61,13 +61,13 @@ export function LanguageSwitch({ light, className }: { light?: boolean; classNam
             href={typeof window === 'undefined' ? '#' : switchUrl()}
             hrefLang={locale === 'ar' ? 'en' : 'ar'}
             className={cn(
-                'grid h-9 min-w-9 place-items-center rounded-full px-2 text-[13px] font-semibold transition',
+                'inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition',
                 light ? 'text-white ring-1 ring-white/35 active:bg-white/15' : 'text-plum-800 ring-1 ring-plum-300/70 active:bg-plum-100',
                 className,
             )}
-            aria-label={locale === 'ar' ? 'English' : 'العربية'}
         >
-            {locale === 'ar' ? 'EN' : 'ع'}
+            <Globe className="size-4 opacity-80" />
+            {locale === 'ar' ? 'English' : 'العربية'}
         </a>
     );
 }
@@ -175,7 +175,6 @@ export default function StoreLayout({
                         </Link>
     
                         <div className="flex items-center gap-1 justify-self-end">
-                            <LanguageSwitch light={light} />
                             <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count })}>
                                 <ShoppingBag className="size-6" strokeWidth={1.6} />
                                 {count > 0 && (
