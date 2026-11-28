@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\WhatsApp\LinkWhatsAppSender;
 use App\Support\WhatsApp\WhatsAppSender;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -23,9 +24,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // The brand owner can do everything, including permissions added later.
-        Gate::before(fn ($user) => $user->hasRole('owner') ? true : null);
+        // (Only dashboard users: a signed-in storefront customer is never a Gate subject.)
+        Gate::before(fn ($user) => $user instanceof User && $user->hasRole('owner') ? true : null);
 
         // Max 5 orders per 10 minutes per IP: stops spam without blocking real customers.
         RateLimiter::for('orders', fn (Request $request) => Limit::perMinutes(10, 5)->by($request->ip()));
+
+        // New customer accounts: 5 per hour per IP.
+        RateLimiter::for('accounts', fn (Request $request) => Limit::perHour(5)->by($request->ip()));
     }
 }

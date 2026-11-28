@@ -11,6 +11,8 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 're
 interface Props {
     governorates: Governorate[];
     payment: { instapay: string | null; vodafone_cash: string | null };
+    /** saved details of the signed-in customer (null for guests) */
+    saved: { name: string; phone: string; phone_alt: string | null; governorate_id: number | null; address: string | null } | null;
 }
 
 function Field({ label, error, hint, children, optional }: { label: string; error?: string; hint?: string; children: ReactNode; optional?: boolean }) {
@@ -32,7 +34,7 @@ const inputCls = (err?: string) =>
         err ? 'ring-destructive' : 'ring-black/10',
     );
 
-export default function Checkout({ governorates, payment }: Props) {
+export default function Checkout({ governorates, payment, saved }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, money } = useI18n();
     const lines = useBag();
@@ -56,11 +58,11 @@ export default function Checkout({ governorates, payment }: Props) {
     const unavailable = items.filter((i) => !i.v.available);
 
     const { data, setData, post, processing, errors, transform } = useForm({
-        name: '',
-        phone: '',
-        phone_alt: '',
-        governorate_id: '' as number | '',
-        address: '',
+        name: saved?.name ?? '',
+        phone: saved?.phone ?? '',
+        phone_alt: saved?.phone_alt ?? '',
+        governorate_id: (saved?.governorate_id && governorates.some((g) => g.id === saved.governorate_id) ? saved.governorate_id : '') as number | '',
+        address: saved?.address ?? '',
         notes: '',
         payment_method: 'cod' as 'cod' | 'deposit',
         deposit_receipt: null as File | null,

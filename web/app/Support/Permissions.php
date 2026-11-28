@@ -16,6 +16,7 @@ class Permissions
         'orders.status' => ['الطلبات', 'تغيير حالة الطلب (تأكيد، شحن، تحصيل…)'],
         'orders.delete' => ['الطلبات', 'حذف الطلبات'],
         'customers.view' => ['العملاء', 'عرض ملفات العملاء'],
+        'customers.accounts' => ['العملاء', 'حسابات العميلات: تأكيد الرقم وكلمة سر مؤقتة'],
         'products.view' => ['المنتجات', 'عرض المنتجات'],
         'products.manage' => ['المنتجات', 'إضافة وتعديل المنتجات والألوان والصور والمخزون'],
         'finance.costs' => ['الماليات', 'رؤية التكلفة والأرباح'],
@@ -29,9 +30,9 @@ class Permissions
     /** role => [label, permissions] ; "owner" gets everything via Gate::before */
     public const ROLES = [
         'owner' => ['صاحبة البراند', ['*']],
-        'manager' => ['مديرة', ['orders.view', 'orders.create', 'orders.edit', 'orders.status', 'customers.view', 'products.view', 'products.manage', 'reports.view', 'content.manage']],
+        'manager' => ['مديرة', ['orders.view', 'orders.create', 'orders.edit', 'orders.status', 'customers.view', 'customers.accounts', 'products.view', 'products.manage', 'reports.view', 'content.manage']],
         'data_entry' => ['إدخال بيانات', ['orders.view', 'orders.create', 'customers.view', 'products.view']],
-        'order_followup' => ['متابعة الطلبات', ['orders.view', 'orders.status', 'customers.view']],
+        'order_followup' => ['متابعة الطلبات', ['orders.view', 'orders.status', 'customers.view', 'customers.accounts']],
     ];
 
     public static function names(): array

@@ -65,14 +65,16 @@ class HandleInertiaRequests extends Middleware
                 ? self::englishDictionary()
                 : (object) [],
             'auth' => [
-                'user' => $request->user()?->only(['id', 'name', 'email', 'avatar', 'email_verified_at']),
+                'user' => $request->user('web')?->only(['id', 'name', 'email', 'avatar', 'email_verified_at']),
                 // the frontend hides what the user can't do; the server still enforces it on every route
-                'roles' => fn () => $request->user()?->getRoleNames() ?? [],
-                'permissions' => fn () => $request->user()
-                    ? ($request->user()->hasRole('owner') ? Permissions::names() : $request->user()->getAllPermissions()->pluck('name'))
+                'roles' => fn () => $request->user('web')?->getRoleNames() ?? [],
+                'permissions' => fn () => $request->user('web')
+                    ? ($request->user('web')->hasRole('owner') ? Permissions::names() : $request->user('web')->getAllPermissions()->pluck('name'))
                     : [],
             ],
-            'adminNewOrders' => fn () => $request->user()?->can('orders.view') ? Order::where('status', 'new')->count() : 0,
+            // storefront account (guard "customer"), separate from dashboard users
+            'customer' => fn () => ($c = $request->user('customer')) ? ['name' => $c->name] : null,
+            'adminNewOrders' => fn () => $request->user('web')?->can('orders.view') ? Order::where('status', 'new')->count() : 0,
             'flash' => ['success' => fn () => $request->session()->get('success')],
         ]);
     }

@@ -106,6 +106,18 @@ class CustomerController extends Controller
                 'created_at' => $o->created_at->toIso8601String(),
             ]),
             'statuses' => Order::STATUSES,
+            // storefront account (phone + password); code/actions only for staff who manage accounts
+            'account' => [
+                'exists' => $customer->hasAccount(),
+                'temporary' => $customer->password_is_temporary,
+                'verified_at' => $customer->phone_verified_at?->toIso8601String(),
+                'verify_code' => $request->user()->can('customers.accounts') ? $customer->verify_code : null,
+                'registered_at' => $customer->registered_at?->toIso8601String(),
+                'last_login_at' => $customer->last_login_at?->toIso8601String(),
+                'can_manage' => $request->user()->can('customers.accounts'),
+            ],
+            // one-time: the temporary password just created + its ready WhatsApp message
+            'account_message' => $request->session()->get('account_message'),
         ]);
     }
 

@@ -19,9 +19,12 @@ use Inertia\Response;
 
 class CheckoutController extends Controller
 {
-    public function show(): Response
+    public function show(Request $request): Response
     {
+        $customer = $request->user('customer');
+
         return Inertia::render('store/checkout', [
+            'saved' => $customer?->only(['name', 'phone', 'phone_alt', 'governorate_id', 'address']),
             'governorates' => Governorate::where('is_active', true)->orderBy('sort')->get()
                 ->map(fn (Governorate $g) => ['id' => $g->id, 'name' => Localized::get($g, 'name'), 'shipping_fee' => $g->shipping_fee]),
             'payment' => [
@@ -57,9 +60,9 @@ class CheckoutController extends Controller
         return redirect()->to(URL::temporarySignedRoute('order.thanks', now()->addDay(), ['order' => $order->invoice_no]));
     }
 
-    public function thanks(int $order): Response
+    public function thanks(Request $request, int $order): Response
     {
-        $order = Order::with(['items.variant.product', 'governorate'])->where('invoice_no', $order)->firstOrFail();
+        $order = Order::with(['items.variant.product', 'governorate', 'customer'])->where('invoice_no', $order)->firstOrFail();
 
         return Inertia::render('store/thanks', [
             'order' => [
@@ -78,7 +81,12 @@ class CheckoutController extends Controller
                     'unit_price' => $i->unit_price,
                 ]),
             ],
-            'meta' => ['title' => __('تم استلام طلبك').' | '.__('سُمو')],
+            // offer an account right after ordering (none when already signed in)
+            'account' => $request->user('customer') ? null : [
+                'exists' => (bool) $order->customer?->hasAccount(),
+                'phone' => $order->phone,
+            ],
+            'meta' => ['title' => __('تم استلام طلبك').' | '.__('سُمو'), 'robots' => 'noindex'],
         ]);
     }
 }

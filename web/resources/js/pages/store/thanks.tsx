@@ -2,9 +2,10 @@ import StoreLayout, { WhatsAppIcon } from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { bag, track, waLink } from '@/lib/store';
 import type { StoreShared } from '@/types/store';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { CheckCircle2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { Field, PasswordInput, primaryBtn } from '@/components/store/form';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { CheckCircle2, Loader2, UserRound } from 'lucide-react';
+import { type FormEvent, useEffect } from 'react';
 
 interface Props {
     order: {
@@ -17,9 +18,10 @@ interface Props {
         governorate: string | null;
         items: { product_name: string; color: string; qty: number; unit_price: number }[];
     };
+    account: { exists: boolean; phone: string } | null;
 }
 
-export default function Thanks({ order }: Props) {
+export default function Thanks({ order, account }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, money } = useI18n();
 
@@ -79,10 +81,49 @@ export default function Thanks({ order }: Props) {
                     <p className="text-muted-foreground mt-3 text-xs">{order.payment_method === 'deposit' ? t('هنراجع إيصال العربون والباقي عند الاستلام.') : t('الدفع عند الاستلام.')}</p>
                 </div>
 
+                {account && <AccountOffer name={order.name} account={account} />}
+
                 <Link href={route('home')} className="mt-6 inline-block font-semibold text-plum-600">
                     {t('الرجوع للمتجر')}
                 </Link>
             </div>
         </StoreLayout>
+    );
+}
+
+/** Right after ordering: one password field turns this phone into an account (orders + tracking in one place). */
+function AccountOffer({ name, account }: { name: string; account: NonNullable<Props['account']> }) {
+    const { t } = useI18n();
+    const { data, setData, post, processing, errors } = useForm({ name, phone: account.phone, password: '', website: '' });
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        post(route('account.store'));
+    };
+
+    return (
+        <div className="bg-card mt-6 rounded-3xl p-5 text-start ring-1 ring-black/5">
+            <h2 className="flex items-center gap-2 font-sans text-base font-bold text-plum-900">
+                <UserRound className="size-5 text-plum-600" /> {account.exists ? t('عندك حساب بالرقم ده') : t('تابعي طلبك من حسابك')}
+            </h2>
+            {account.exists ? (
+                <>
+                    <p className="text-muted-foreground mt-1 text-sm">{t('ادخلي حسابك علشان تتابعي الطلب ده وكل طلباتك.')}</p>
+                    <Link href={route('account.login')} className={`${primaryBtn} mt-4`}>
+                        {t('تسجيل الدخول')}
+                    </Link>
+                </>
+            ) : (
+                <form onSubmit={submit} className="mt-1 space-y-3">
+                    <p className="text-muted-foreground text-sm">{t('اختاري كلمة سر وهتلاقي طلباتك ومسار كل طلب في مكان واحد، وبياناتك جاهزة في الطلب الجاي.')}</p>
+                    <Field label={t('كلمة السر')} error={errors.password || errors.phone || errors.name} hint={t('6 حروف أو أرقام على الأقل')}>
+                        <PasswordInput autoComplete="new-password" value={data.password} onChange={(e) => setData('password', e.target.value)} error={errors.password} />
+                    </Field>
+                    <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" value={data.website} onChange={(e) => setData('website', e.target.value)} aria-hidden />
+                    <button type="submit" disabled={processing} className={primaryBtn}>
+                        {processing && <Loader2 className="size-5 animate-spin" />} {t('اعملي حسابك')}
+                    </button>
+                </form>
+            )}
+        </div>
     );
 }

@@ -27,6 +27,9 @@
 
         <title inertia>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">
+        @if (! empty($meta['robots']))
+            <meta name="robots" content="{{ $meta['robots'] }}">
+        @endif
         <link rel="canonical" href="{{ $locale === 'ar' ? $current : $current.'?lang=en' }}">
         <link rel="alternate" hreflang="ar" href="{{ $current }}?lang=ar">
         <link rel="alternate" hreflang="en" href="{{ $current }}?lang=en">

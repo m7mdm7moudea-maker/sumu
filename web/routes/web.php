@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\StoreController;
+use App\Http\Controllers\Store\TrackingController;
 use Illuminate\Support\Facades\Route;
 
 // Storefront
@@ -17,6 +18,7 @@ Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::get('/bag', [CheckoutController::class, 'bag'])->middleware('throttle:60,1')->name('bag');
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:orders')->name('checkout.store');
 Route::get('/order/{order}/thanks', [CheckoutController::class, 'thanks'])->middleware('signed')->name('order.thanks');
+Route::get('/t/{order}', [TrackingController::class, 'show'])->middleware('signed')->whereNumber('order')->name('order.track');
 
 // Admin dashboard (phase 2). Each area lives in routes/admin/<area>.php and guards itself with `can:` permissions.
 Route::middleware(['auth'])->group(function () {
@@ -28,6 +30,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('search', SearchController::class)->middleware('throttle:120,1')->name('search');
 
         require __DIR__.'/admin/orders.php';
+        require __DIR__.'/admin/customers.php';
         require __DIR__.'/admin/products.php';
         require __DIR__.'/admin/users.php';
         require __DIR__.'/admin/settings.php';
@@ -35,5 +38,6 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
+require __DIR__.'/account.php';
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

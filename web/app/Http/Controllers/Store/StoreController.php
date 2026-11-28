@@ -109,7 +109,7 @@ class StoreController extends Controller
         $layout = PageContent::layout($page, $theme);
         $data = ['page' => $page, 'theme' => $theme, 'sections' => $layout?->published];
 
-        if (request()->user()?->can('content.manage')) {
+        if (request()->user('web')?->can('content.manage')) {
             $data['editor'] = [
                 'draft' => $layout?->draft,
                 'published_at' => $layout?->published_at?->toIso8601String(),

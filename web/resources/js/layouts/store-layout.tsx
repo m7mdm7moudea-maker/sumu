@@ -6,7 +6,7 @@ import { bagCount, useBag, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { StoreShared } from '@/types/store';
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronLeft, Facebook, Globe, Instagram, Menu, Moon, Phone, ShoppingBag, Sun } from 'lucide-react';
+import { ChevronLeft, Facebook, Globe, Instagram, Menu, Moon, Phone, ShoppingBag, Sun, UserRound } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/store/theme-switcher';
 import { useTheme } from '@/themes';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -98,6 +98,13 @@ export function LanguageSwitch({ light, className }: { light?: boolean; classNam
     );
 }
 
+/** Account entry for headers/menus: "حسابي" when signed in, otherwise the login page. */
+export function useAccountLink(): { href: string; name: string; signedIn: boolean } {
+    const { customer } = usePage<{ customer: { name: string } | null }>().props;
+    const { t } = useI18n();
+    return customer ? { href: route('account.home'), name: t('حسابي'), signedIn: true } : { href: route('account.login'), name: t('تسجيل الدخول'), signedIn: false };
+}
+
 export default function StoreLayout({
     children,
     hideWhatsApp,
@@ -112,6 +119,7 @@ export default function StoreLayout({
 }) {
     const { store } = usePage<{ store: StoreShared }>().props;
     const { t, isRtl } = useI18n();
+    const account = useAccountLink();
     const theme = useTheme();
     const count = bagCount(useBag());
     const [scrolled, setScrolled] = useState(!overlayHeader);
@@ -174,7 +182,7 @@ export default function StoreLayout({
                                         <p className="font-ruqaa text-gold-300 relative mt-3 text-xl">{store.tagline}</p>
                                     </div>
                                     <nav className="flex flex-col px-3 py-4">
-                                        {[{ href: route('home'), name: t('الرئيسية') }, ...shop].map((l) => (
+                                        {[{ href: route('home'), name: t('الرئيسية') }, ...shop, account].map((l) => (
                                             <Link key={l.href} href={l.href} className="flex items-center justify-between rounded-xl px-4 py-3.5 text-[17px] font-medium text-plum-900 active:bg-plum-100">
                                                 {l.name}
                                                 <ChevronLeft className="text-gold-500 size-4 ltr:rotate-180" />
@@ -213,6 +221,9 @@ export default function StoreLayout({
                         </Link>
     
                         <div className="flex items-center gap-1 justify-self-end">
+                            <Link href={account.href} className={iconBtn} aria-label={account.name}>
+                                <UserRound className="size-6" strokeWidth={1.6} />
+                            </Link>
                             <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count })}>
                                 <ShoppingBag className="size-6" strokeWidth={1.6} />
                                 {count > 0 && (

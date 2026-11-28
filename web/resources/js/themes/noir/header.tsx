@@ -1,10 +1,10 @@
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { Logo, WhatsAppIcon } from '@/layouts/store-layout';
+import { Logo, useAccountLink, WhatsAppIcon } from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { Link } from '@inertiajs/react';
-import { ChevronLeft, Facebook, Instagram, Menu, ShoppingBag } from 'lucide-react';
+import { ChevronLeft, Facebook, Instagram, Menu, ShoppingBag, UserRound } from 'lucide-react';
 import type { ChromeProps } from '../types';
 
 function Wordmark() {
@@ -19,6 +19,7 @@ function Wordmark() {
 export default function NoirHeader({ store, overlay, scrolled, bagCount }: ChromeProps) {
     const { t, isRtl, locale, switchUrl } = useI18n();
     const solid = !overlay || scrolled;
+    const account = useAccountLink();
     const shop = [...store.categories.map((c) => ({ href: route('category', c.slug), name: c.name })), { href: route('offers'), name: t('العروض والقطع الخاصة') }];
     const iconBtn = 'grid size-11 place-items-center rounded-[4px] text-[var(--nx-ink)] transition active:bg-[var(--nx-press)] hover:text-[var(--nx-gold-soft)]';
     const social = 'grid size-11 place-items-center rounded-[4px] border border-[var(--nx-gold)]/40 text-[var(--nx-gold-soft)]';
@@ -46,7 +47,7 @@ export default function NoirHeader({ store, overlay, scrolled, bagCount }: Chrom
                             </div>
                             <div className="noir-hairline" />
                             <nav className="flex flex-col px-3 py-4">
-                                {[{ href: route('home'), name: t('الرئيسية') }, ...shop].map((l) => (
+                                {[{ href: route('home'), name: t('الرئيسية') }, ...shop, account].map((l) => (
                                     <Link key={l.href} href={l.href} className="font-display flex items-center justify-between border-b border-[var(--nx-rule)] px-4 py-4 text-[18px] text-[var(--nx-ink)] transition active:bg-[var(--nx-press)]">
                                         {l.name}
                                         <ChevronLeft className="size-4 text-[var(--nx-gold)] ltr:rotate-180" />
@@ -84,6 +85,9 @@ export default function NoirHeader({ store, overlay, scrolled, bagCount }: Chrom
                 </Link>
 
                 <div className="flex items-center gap-1 justify-self-end">
+                    <Link href={account.href} className={iconBtn} aria-label={account.name}>
+                        <UserRound className="size-6" strokeWidth={1.5} />
+                    </Link>
                     <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count: bagCount })}>
                         <ShoppingBag className="size-6" strokeWidth={1.5} />
                         {bagCount > 0 && (

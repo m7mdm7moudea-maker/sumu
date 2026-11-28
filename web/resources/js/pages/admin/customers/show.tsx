@@ -2,20 +2,30 @@ import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { cairoDate, money, waLink } from '@/lib/admin';
-import { Link, useForm } from '@inertiajs/react';
-import { AlertTriangle, MessageCircle, Phone } from 'lucide-react';
-import { FormEvent } from 'react';
+import { Link, router, useForm } from '@inertiajs/react';
+import { AlertTriangle, BadgeCheck, Copy, KeyRound, MessageCircle, Phone, UserRound } from 'lucide-react';
+import { FormEvent, useState } from 'react';
 
 interface Props {
     customer: { id: number; name: string; phone: string; phone_alt: string | null; governorate: string | null; address: string | null; notes: string; created_at: string };
     stats: { orders_count: number; returns_count: number; spent: number; risky: boolean };
     orders: { id: number; invoice_no: number; status: string; total: number; created_at: string }[];
     statuses: Record<string, string>;
+    account: {
+        exists: boolean;
+        temporary: boolean;
+        verified_at: string | null;
+        verify_code: string | null;
+        registered_at: string | null;
+        last_login_at: string | null;
+        can_manage: boolean;
+    };
+    account_message: { password: string; url: string; message: string } | null;
 }
 
 const n = (v: number) => v.toLocaleString('ar-EG-u-nu-latn');
 
-export default function CustomerShow({ customer, stats, orders, statuses }: Props) {
+export default function CustomerShow({ customer, stats, orders, statuses, account, account_message }: Props) {
     const form = useForm({ notes: customer.notes });
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -73,6 +83,8 @@ export default function CustomerShow({ customer, stats, orders, statuses }: Prop
                 ))}
             </div>
 
+            <AccountCard customerId={customer.id} account={account} message={account_message} />
+
             <section className="bg-card rounded-xl border p-4 shadow-xs">
                 <h2 className="mb-3 text-sm font-semibold">ملاحظات عن العميلة</h2>
                 <form onSubmit={submit} className="grid gap-3">
@@ -110,5 +122,117 @@ export default function CustomerShow({ customer, stats, orders, statuses }: Prop
                 </ul>
             </section>
         </AdminLayout>
+    );
+}
+
+/**
+ * Storefront account: forgot password / confirm number happen over WhatsApp from the customer's own number.
+ * The team compares the code she sends with the one shown here, then confirms; or sends a temporary password.
+ */
+function AccountCard({ customerId, account, message }: { customerId: number; account: Props['account']; message: Props['account_message'] }) {
+    const [busy, setBusy] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const opts = { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) };
+
+    const resetPassword = () => {
+        const text = account.exists
+            ? 'هيتعمل كلمة سر مؤقتة جديدة والقديمة هتبطل. اتأكدي إن العميلة كلمتك من نفس رقمها. نكمّل؟'
+            : 'هيتعمل حساب للعميلة بكلمة سر مؤقتة على رقمها. نكمّل؟';
+        if (confirm(text)) router.post(route('admin.customers.temporary-password', customerId), {}, opts);
+    };
+    const setVerified = (verified: boolean) => router.patch(route('admin.customers.verification', customerId), { verified }, opts);
+    const copy = async (value: string) => {
+        try {
+            await navigator.clipboard.writeText(value);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+        } catch {
+            /* clipboard blocked: the password is still visible */
+        }
+    };
+
+    return (
+        <section className="bg-card rounded-xl border p-4 shadow-xs">
+            <div className="mb-3 flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+                    <UserRound className="text-muted-foreground size-4" /> حساب الموقع
+                </h2>
+                {!account.exists ? (
+                    <span className="text-muted-foreground bg-muted rounded-full px-2.5 py-0.5 text-xs">مفيش حساب — بتطلب كضيفة</span>
+                ) : account.verified_at ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+                        <BadgeCheck className="size-3.5" /> رقم متأكد
+                    </span>
+                ) : (
+                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">الرقم مش متأكد</span>
+                )}
+            </div>
+
+            {account.exists && (
+                <dl className="text-muted-foreground mb-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+                    <dt>اتعمل</dt>
+                    <dd className="text-foreground">{account.registered_at ? cairoDate(account.registered_at) : '—'}</dd>
+                    <dt>آخر دخول</dt>
+                    <dd className="text-foreground">{account.last_login_at ? cairoDate(account.last_login_at) : 'لسه'}</dd>
+                    {account.temporary && (
+                        <>
+                            <dt>كلمة السر</dt>
+                            <dd className="text-amber-700">مؤقتة (هتغيّرها أول ما تدخل)</dd>
+                        </>
+                    )}
+                </dl>
+            )}
+
+            {message && (
+                <div className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm">
+                    <p className="font-medium text-emerald-900">كلمة السر المؤقتة:</p>
+                    <div className="mt-1 flex items-center gap-2">
+                        <code dir="ltr" className="rounded bg-white px-2 py-1 font-mono text-base tracking-wider">
+                            {message.password}
+                        </code>
+                        <Button type="button" variant="ghost" size="sm" onClick={() => copy(message.password)}>
+                            <Copy /> {copied ? 'اتنسخت' : 'نسخ'}
+                        </Button>
+                    </div>
+                    <Button asChild className="mt-3 h-11 w-full bg-[#25D366] text-white hover:bg-[#1fb956]">
+                        <a href={message.url} target="_blank" rel="noopener noreferrer">
+                            <MessageCircle /> ابعتيها على واتساب العميلة
+                        </a>
+                    </Button>
+                    <p className="mt-2 text-xs text-emerald-900/70">بتظهر مرة واحدة بس. ابعتيها على نفس رقم العميلة.</p>
+                </div>
+            )}
+
+            {account.can_manage ? (
+                <div className="grid gap-2">
+                    {account.exists && !account.verified_at && (
+                        <div className="bg-muted/60 rounded-lg p-3 text-sm">
+                            {account.verify_code && (
+                                <p>
+                                    كود التأكيد بتاعها:{' '}
+                                    <code dir="ltr" className="bg-background rounded px-1.5 py-0.5 font-mono font-bold tracking-widest">
+                                        {account.verify_code}
+                                    </code>
+                                </p>
+                            )}
+                            <p className="text-muted-foreground mt-1 text-xs">لو بعتت الكود ده على واتساب من رقمها، أو كلمتيها على الرقم واتأكدتي — علّمي الرقم متأكد.</p>
+                            <Button type="button" disabled={busy} onClick={() => setVerified(true)} className="bg-plum-700 hover:bg-plum-800 mt-2 h-10 w-full text-white">
+                                <BadgeCheck /> الرقم متأكد
+                            </Button>
+                        </div>
+                    )}
+                    <Button type="button" variant="outline" disabled={busy} onClick={resetPassword} className="h-11">
+                        <KeyRound /> {account.exists ? 'كلمة سر مؤقتة (نسيت كلمة السر)' : 'اعملي لها حساب بكلمة سر مؤقتة'}
+                    </Button>
+                    {account.verified_at && (
+                        <button type="button" disabled={busy} onClick={() => setVerified(false)} className="text-muted-foreground justify-self-start text-xs underline-offset-2 hover:underline">
+                            إلغاء تأكيد الرقم
+                        </button>
+                    )}
+                </div>
+            ) : (
+                account.exists && <p className="text-muted-foreground text-xs">إدارة الحساب محتاجة صلاحية «حسابات العميلات».</p>
+            )}
+        </section>
     );
 }
