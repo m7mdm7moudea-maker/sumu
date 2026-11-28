@@ -14,6 +14,6 @@ return [
     'max_qty' => 10,
     // Storefront design: royal | edition | noir — picked in the dashboard. The visitor switcher is off
     // unless the owner turns it on from the dashboard (settings → design).
-    'theme' => env('STORE_THEME', 'royal'),
+    'theme' => env('STORE_THEME', 'edition'),
     'theme_switcher' => (bool) env('STORE_THEME_SWITCHER', false),
 ];

@@ -105,7 +105,7 @@ class StoreController extends Controller
      */
     private function content(string $page): array
     {
-        $theme = app()->bound('store.theme') ? app('store.theme') : 'royal';
+        $theme = app()->bound('store.theme') ? app('store.theme') : \App\Http\Middleware\SetTheme::DEFAULT;
         $layout = PageContent::layout($page, $theme);
         $data = ['page' => $page, 'theme' => $theme, 'sections' => $layout?->published];
 

@@ -17,6 +17,9 @@ class SetTheme
 {
     public const THEMES = ['royal', 'edition', 'noir'];
 
+    /** The store design when the owner has not picked one (owner decision 2026-11-30: إصدار). */
+    public const DEFAULT = 'edition';
+
     /** Themes the owner may pick. */
     public static function selectable(): array
     {

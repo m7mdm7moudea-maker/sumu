@@ -48,7 +48,8 @@ class ContentHubTest extends TestCase
             ->component('admin/content/index')
             ->has('themes', 3)
             ->where('themes.0.name', 'royal')
-            ->where('themes.0.active', true)
+            ->where('themes.0.active', false)
+            ->where('themes.1.active', true) // إصدار is the default store design
             ->where('themes.0.has_draft', false)
             ->where('themes.0.sections', null)
             ->where('themes.2.name', 'noir')

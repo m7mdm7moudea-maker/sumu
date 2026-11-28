@@ -38,6 +38,7 @@ class ContentEditorTest extends TestCase
 
     public function test_draft_is_private_until_published(): void
     {
+        \App\Models\Setting::put('store_theme', 'royal'); // visitors see the theme being edited
         $this->editor();
         $this->put(route('admin.content.draft', ['home', 'royal']), ['sections' => $this->sections()])->assertRedirect();
 

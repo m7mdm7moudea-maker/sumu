@@ -57,7 +57,7 @@ class HandleInertiaRequests extends Middleware
                     ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name')]),
             ],
             'locale' => app()->getLocale(),
-            'theme' => app()->bound('store.theme') ? app('store.theme') : 'royal',
+            'theme' => app()->bound('store.theme') ? app('store.theme') : SetTheme::DEFAULT,
             'themeSwitcher' => StoreSettings::themeSwitcher(),
             'selectableThemes' => SetTheme::selectable(),
             // UI strings use the Arabic text as the key; only English needs a dictionary.

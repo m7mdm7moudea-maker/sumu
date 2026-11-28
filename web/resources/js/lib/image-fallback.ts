@@ -34,7 +34,7 @@ function token(name: string, fallback: string): string {
 
 /** SVG data URI in the current theme's palette (cached per theme). */
 export function brandPlaceholder(): string {
-    const theme = document.documentElement.dataset.theme ?? 'royal';
+    const theme = document.documentElement.dataset.theme ?? 'edition';
     const hit = cache.get(theme);
     if (hit) return hit;
 

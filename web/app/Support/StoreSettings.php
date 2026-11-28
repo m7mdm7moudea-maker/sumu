@@ -29,7 +29,7 @@ class StoreSettings
     {
         $theme = Setting::get('store_theme', config('store.theme'));
 
-        return in_array($theme, SetTheme::selectable(), true) ? $theme : 'royal';
+        return in_array($theme, SetTheme::selectable(), true) ? $theme : SetTheme::DEFAULT;
     }
 
     /** Once an owner has picked a theme the visitor switcher is off unless they turn it on. */

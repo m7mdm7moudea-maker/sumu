@@ -64,7 +64,7 @@ class SettingsTest extends TestCase
         config(['store.theme_switcher' => false]);
 
         $this->assertFalse(StoreSettings::themeSwitcher());
-        $this->get('/?theme=noir')->assertSee('data-theme="royal"', false)->assertCookieMissing('theme');
+        $this->get('/?theme=noir')->assertSee('data-theme="edition"', false)->assertCookieMissing('theme');
     }
 
     public function test_guests_can_override_when_the_switcher_is_on(): void

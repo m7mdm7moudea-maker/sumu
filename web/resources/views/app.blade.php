@@ -10,7 +10,7 @@
     $current = url()->current();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ app()->bound('store.theme') ? app('store.theme') : 'royal' }}"{!! str_starts_with($page['component'] ?? '', 'store/') ? ' data-store' : '' !!}>
+<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ app()->bound('store.theme') ? app('store.theme') : \App\Http\Middleware\SetTheme::DEFAULT }}"{!! str_starts_with($page['component'] ?? '', 'store/') ? ' data-store' : '' !!}>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
