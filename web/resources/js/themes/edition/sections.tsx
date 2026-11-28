@@ -553,9 +553,6 @@ const reviews: SectionDef<ReviewsProps> = {
 /* ───────────────────────── 6 · order (the end) ───────────────────────── */
 
 interface EndProps {
-    logoImage: string;
-    brand: string;
-    showSignature: boolean;
     n: number;
     kicker: Bi;
     title: Bi;
@@ -593,14 +590,8 @@ const end: SectionDef<EndProps> = {
         { kind: 'text', key: 'whatsapp', label: 'زرار واتساب', hint: 'بيظهر لما رقم واتساب يكون متسجل في الإعدادات' },
         { kind: 'text', key: 'whatsappMessage', label: 'رسالة واتساب الجاهزة' },
         { kind: 'text', key: 'note', label: 'الملحوظة تحت الزراير' },
-        { kind: 'toggle', key: 'showSignature', label: 'إظهار الشعار والاسم في آخر الصفحة' },
-        { kind: 'image', key: 'logoImage', label: 'الشعار', aspect: '1/1', hint: 'فاضي = شعار المتجر من الإعدادات (هوية ونصوص المتجر)', showIf: { key: 'showSignature', value: true } },
-        { kind: 'plain', key: 'brand', label: 'الكلمة تحت الشعار', hint: 'مثال: SUMU', showIf: { key: 'showSignature', value: true } },
     ],
     defaults: () => ({
-        logoImage: '',
-        brand: 'SUMU',
-        showSignature: true,
         n: 6,
         kicker: bi('المحطة الأخيرة'),
         title: bi('دورك تختاري'),
@@ -651,19 +642,7 @@ const end: SectionDef<EndProps> = {
                     )}
                 </Reveal>
                 {tr(p.note) && <p className="mt-8 text-center text-sm text-white/50">{tr(p.note)}</p>}
-
-                {/* closing signature: the brand mark under a hairline, echoing the cover arch */}
-                {p.showSignature && (
-                    <div className="mt-20 flex flex-col items-center gap-4" aria-hidden>
-                        <span className="h-12 w-px bg-gradient-to-b from-transparent to-[var(--ed-gold)]/70" />
-                        <img src={p.logoImage || store.logos?.header || '/media/logo-gold.png'} alt="" loading="lazy" className="h-14 w-auto opacity-90" />
-                        {p.brand && (
-                            <span className="font-brand text-[11px] tracking-[0.55em] text-[var(--ed-gold)]/80" dir="ltr">
-                                {p.brand}
-                            </span>
-                        )}
-                    </div>
-                )}
+                {/* no brand signature here: the footer right below already carries the logo (owner decision) */}
             </section>
         );
     },
