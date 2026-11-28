@@ -42,41 +42,41 @@ class SettingsTest extends TestCase
 
         $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $p) => $p
             ->component('admin/settings/index')
-            ->where('themes', fn ($t) => collect($t)->contains('atelier') && ! collect($t)->contains('renaissance'))
+            ->where('themes', fn ($t) => collect($t)->contains('edition') && ! collect($t)->contains('renaissance'))
             ->has('governorates', 27));
     }
 
     public function test_activating_a_theme_changes_what_guests_see(): void
     {
-        $this->actingAs($this->owner())->put('/admin/settings/theme', ['store_theme' => 'atelier', 'theme_switcher' => false])->assertRedirect();
+        $this->actingAs($this->owner())->put('/admin/settings/theme', ['store_theme' => 'edition', 'theme_switcher' => false])->assertRedirect();
         $this->put('/admin/settings/theme', ['store_theme' => 'renaissance'])->assertSessionHasErrors('store_theme');
         auth()->logout();
 
-        $this->get('/')->assertSee('data-theme="atelier"', false);
+        $this->get('/')->assertSee('data-theme="edition"', false);
         // switcher is off: guests can't override via query or cookie
-        $this->get('/?theme=noir')->assertSee('data-theme="atelier"', false);
-        $this->withCookie('theme', 'noir')->get('/')->assertSee('data-theme="atelier"', false);
+        $this->get('/?theme=noir')->assertSee('data-theme="edition"', false);
+        $this->withCookie('theme', 'noir')->get('/')->assertSee('data-theme="edition"', false);
     }
 
     public function test_guests_can_override_when_the_switcher_is_on(): void
     {
-        Setting::putMany(['store_theme' => 'atelier', 'theme_switcher' => true]);
+        Setting::putMany(['store_theme' => 'edition', 'theme_switcher' => true]);
 
         $this->get('/?theme=noir')->assertSee('data-theme="noir"', false)->assertCookie('theme', 'noir');
-        $this->get('/')->assertSee('data-theme="atelier"', false);
+        $this->get('/')->assertSee('data-theme="edition"', false);
     }
 
     public function test_permitted_admin_can_preview_without_changing_the_active_theme(): void
     {
-        Setting::putMany(['store_theme' => 'atelier', 'theme_switcher' => false]);
+        Setting::putMany(['store_theme' => 'edition', 'theme_switcher' => false]);
 
         $this->actingAs($this->owner());
         $this->get('/?theme=noir&preview=1')->assertSee('data-theme="noir"', false)->assertCookieMissing('theme');
-        $this->get('/')->assertSee('data-theme="atelier"', false);
+        $this->get('/')->assertSee('data-theme="edition"', false);
 
         // an admin without settings.manage is just a visitor
         $this->actingAs(User::factory()->create()->assignRole('order_followup'));
-        $this->get('/?theme=noir')->assertSee('data-theme="atelier"', false);
+        $this->get('/?theme=noir')->assertSee('data-theme="edition"', false);
     }
 
     public function test_store_info_is_saved_normalized_and_shared(): void

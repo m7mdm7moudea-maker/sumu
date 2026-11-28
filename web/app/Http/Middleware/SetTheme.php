@@ -15,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetTheme
 {
-    public const THEMES = ['royal', 'editorial', 'minimal', 'noir', 'edition', 'atelier'];
+    public const THEMES = ['royal', 'edition', 'noir'];
 
     /** Themes the owner may pick. */
     public static function selectable(): array
