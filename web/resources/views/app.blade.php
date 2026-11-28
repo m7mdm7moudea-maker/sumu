@@ -9,11 +9,21 @@
     $current = url()->current();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ app()->bound('store.theme') ? app('store.theme') : 'royal' }}">
+<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-theme="{{ app()->bound('store.theme') ? app('store.theme') : 'royal' }}"{!! str_starts_with($page['component'] ?? '', 'store/') ? ' data-store' : '' !!}>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#2A0E31">
+        {{-- light/dark before first paint: saved choice, else the phone's setting (resources/js/lib/mode.ts) --}}
+        <script>
+            (function () {
+                var m = null;
+                try { m = localStorage.getItem('sumu-mode'); } catch (e) {}
+                if (m !== 'light' && m !== 'dark') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-mode', m);
+                document.documentElement.style.colorScheme = m;
+            })();
+        </script>
 
         <title inertia>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">

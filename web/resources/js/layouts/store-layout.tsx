@@ -1,11 +1,12 @@
 import { installImageFallback } from '@/lib/image-fallback';
+import { useMode } from '@/lib/mode';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useI18n } from '@/lib/i18n';
 import { bagCount, useBag, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { StoreShared } from '@/types/store';
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronLeft, Facebook, Globe, Instagram, Menu, Phone, ShoppingBag } from 'lucide-react';
+import { ChevronLeft, Facebook, Globe, Instagram, Menu, Moon, Phone, ShoppingBag, Sun } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/store/theme-switcher';
 import { useTheme } from '@/themes';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -54,6 +55,30 @@ export function Announcement() {
     );
 }
 
+/** Light / dark toggle (sun ↔ moon). Remembers the visitor's choice; until then follows her phone. */
+export function ModeToggle({ light, className }: { light?: boolean; className?: string }) {
+    const { t } = useI18n();
+    const { mode, toggle } = useMode();
+    const dark = mode === 'dark';
+    return (
+        <button
+            type="button"
+            onClick={toggle}
+            aria-pressed={dark}
+            aria-label={dark ? t('الوضع الفاتح') : t('الوضع الغامق')}
+            title={dark ? t('الوضع الفاتح') : t('الوضع الغامق')}
+            className={cn(
+                'inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[14px] font-medium transition',
+                light ? 'text-white ring-1 ring-white/35 active:bg-white/15' : 'text-plum-800 ring-1 ring-plum-300/70 active:bg-plum-100',
+                className,
+            )}
+        >
+            {dark ? <Sun className="size-4 opacity-80" /> : <Moon className="size-4 opacity-80" />}
+            {dark ? t('فاتح') : t('غامق')}
+        </button>
+    );
+}
+
 /** Full-page link (not an Inertia visit) because <html lang/dir> are rendered by the server. */
 export function LanguageSwitch({ light, className }: { light?: boolean; className?: string }) {
     const { locale, switchUrl } = useI18n();
@@ -97,6 +122,12 @@ export default function StoreLayout({
 
     // any image that fails to load becomes a theme-coloured brand frame instead of a broken icon
     useEffect(() => installImageFallback(), []);
+
+    // theme + light/dark CSS only applies to storefront pages (kept in sync on in-app navigation to/from the admin)
+    useEffect(() => {
+        document.documentElement.setAttribute('data-store', '');
+        return () => document.documentElement.removeAttribute('data-store');
+    }, []);
 
     useEffect(() => {
         if (!overlayHeader) return;
@@ -151,7 +182,10 @@ export default function StoreLayout({
                                         ))}
                                     </nav>
                                     <div className="mt-auto flex items-center justify-between gap-3 border-t border-black/5 p-5">
-                                        <LanguageSwitch className="h-11 px-4" />
+                                        <div className="flex gap-2">
+                                            <LanguageSwitch className="h-11 px-4" />
+                                            <ModeToggle className="h-11 px-3" />
+                                        </div>
                                         <div className="flex gap-2">
                                             {store.whatsapp && (
                                                 <a href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))} className="grid size-11 place-items-center rounded-full bg-[#25D366] text-white" aria-label="WhatsApp">

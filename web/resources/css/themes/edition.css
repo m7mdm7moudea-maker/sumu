@@ -5,7 +5,7 @@
    social browsers: no libraries, one rAF scroll loop, CSS-driven.
    ───────────────────────────────────────────────────────────── */
 
-html[data-theme='edition'] {
+html[data-store][data-theme='edition'] {
     --ed-ink: #170a1b; /* night plum */
     --ed-night: #1f0d25;
     --ed-paper: #f3ece1; /* warm paper (Max Mara camel story) */
@@ -25,12 +25,12 @@ html[data-theme='edition'] {
     scroll-behavior: smooth;
 }
 
-html[data-theme='edition'] body {
+html[data-store][data-theme='edition'] body {
     background: var(--ed-paper);
 }
 
 /* paper grain (pure CSS, no image request) */
-html[data-theme='edition'] .ed-paper {
+html[data-store][data-theme='edition'] .ed-paper {
     background-color: var(--ed-paper);
     background-image:
         radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.55), transparent 40%),
@@ -38,23 +38,23 @@ html[data-theme='edition'] .ed-paper {
         repeating-linear-gradient(0deg, rgb(23 10 27 / 0.018) 0 1px, transparent 1px 3px);
 }
 
-html[data-theme='edition'] .ed-night {
+html[data-store][data-theme='edition'] .ed-night {
     background: radial-gradient(120% 80% at 50% 0%, #2c1234 0%, var(--ed-ink) 60%) var(--ed-ink);
     color: #f5efe6;
 }
 
 /* ── Cover: arches draw themselves ── */
-html[data-theme='edition'] .ed-arch path,
-html[data-theme='edition'] .ed-arch line,
-html[data-theme='edition'] .ed-arch rect {
+html[data-store][data-theme='edition'] .ed-arch path,
+html[data-store][data-theme='edition'] .ed-arch line,
+html[data-store][data-theme='edition'] .ed-arch rect {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
     animation: ed-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
-html[data-theme='edition'] .ed-arch > *:nth-child(2n) {
+html[data-store][data-theme='edition'] .ed-arch > *:nth-child(2n) {
     animation-delay: 0.25s;
 }
-html[data-theme='edition'] .ed-arch > *:nth-child(3n) {
+html[data-store][data-theme='edition'] .ed-arch > *:nth-child(3n) {
     animation-delay: 0.5s;
 }
 @keyframes ed-draw {
@@ -64,7 +64,7 @@ html[data-theme='edition'] .ed-arch > *:nth-child(3n) {
 }
 
 /* gold light pooling inside the arch */
-html[data-theme='edition'] .ed-glow {
+html[data-store][data-theme='edition'] .ed-glow {
     background: radial-gradient(closest-side, rgb(201 164 92 / 0.16), rgb(122 69 133 / 0.1) 55%, transparent 75%);
     animation: ed-breathe 7s ease-in-out infinite;
 }
@@ -76,7 +76,7 @@ html[data-theme='edition'] .ed-glow {
 }
 
 /* brand mark fills with gold from the bottom up, like ink rising through silk */
-html[data-theme='edition'] .ed-mark-ink {
+html[data-store][data-theme='edition'] .ed-mark-ink {
     clip-path: inset(100% 0 0 0);
     filter: drop-shadow(0 0 0 rgb(201 164 92 / 0));
     animation:
@@ -94,7 +94,7 @@ html[data-theme='edition'] .ed-mark-ink {
     }
 }
 /* one sheen sweeping across the mark (masked by the logo itself) */
-html[data-theme='edition'] .ed-mark::after {
+html[data-store][data-theme='edition'] .ed-mark::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -113,18 +113,18 @@ html[data-theme='edition'] .ed-mark::after {
 }
 
 /* the arch draws slowly and calmly */
-html[data-theme='edition'] .ed-cover .ed-arch path {
+html[data-store][data-theme='edition'] .ed-cover .ed-arch path {
     animation-duration: 3.2s;
 }
-html[data-theme='edition'] .ed-cover .ed-arch path:nth-child(2) {
+html[data-store][data-theme='edition'] .ed-cover .ed-arch path:nth-child(2) {
     animation-delay: 0.35s;
 }
-html[data-theme='edition'] .ed-cover .ed-arch path:nth-child(3) {
+html[data-store][data-theme='edition'] .ed-cover .ed-arch path:nth-child(3) {
     animation-delay: 2.4s;
     animation-duration: 0.8s;
 }
 
-html[data-theme='edition'] .ed-bob {
+html[data-store][data-theme='edition'] .ed-bob {
     animation: ed-bob 2.2s ease-in-out 3s infinite;
 }
 @keyframes ed-bob {
@@ -133,7 +133,7 @@ html[data-theme='edition'] .ed-bob {
     }
 }
 
-html[data-theme='edition'] .ed-fade-up {
+html[data-store][data-theme='edition'] .ed-fade-up {
     opacity: 0;
     transform: translateY(14px);
     animation: ed-fade 1s ease-out forwards;
@@ -147,7 +147,7 @@ html[data-theme='edition'] .ed-fade-up {
 }
 
 /* one-shot reveal (IntersectionObserver adds .is-in) */
-html[data-theme='edition'] .ed-reveal {
+html[data-store][data-theme='edition'] .ed-reveal {
     opacity: 0;
     transform: translateY(24px);
     transition:
@@ -155,22 +155,22 @@ html[data-theme='edition'] .ed-reveal {
         transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
     transition-delay: var(--d, 0s);
 }
-html[data-theme='edition'] .ed-reveal.is-in {
+html[data-store][data-theme='edition'] .ed-reveal.is-in {
     opacity: 1;
     transform: none;
 }
 
 /* image unveil by clip-path */
-html[data-theme='edition'] .ed-unveil {
+html[data-store][data-theme='edition'] .ed-unveil {
     clip-path: inset(18% 12% 18% 12% round 1rem);
     transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
 }
-html[data-theme='edition'] .ed-unveil.is-in {
+html[data-store][data-theme='edition'] .ed-unveil.is-in {
     clip-path: inset(0 0 0 0 round 1rem);
 }
 
 /* giant word filled with a photo */
-html[data-theme='edition'] .ed-photo-word {
+html[data-store][data-theme='edition'] .ed-photo-word {
     background-size: cover;
     background-position: 50% calc(20% + var(--p, 0.5) * 30%);
     -webkit-background-clip: text;
@@ -179,15 +179,15 @@ html[data-theme='edition'] .ed-photo-word {
     line-height: 0.9;
 }
 
-html[data-theme='edition'] .ed-scrollbar-none {
+html[data-store][data-theme='edition'] .ed-scrollbar-none {
     scrollbar-width: none;
 }
-html[data-theme='edition'] .ed-scrollbar-none::-webkit-scrollbar {
+html[data-store][data-theme='edition'] .ed-scrollbar-none::-webkit-scrollbar {
     display: none;
 }
 
 /* chapter numerals */
-html[data-theme='edition'] .ed-num {
+html[data-store][data-theme='edition'] .ed-num {
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
     font-weight: 500;
@@ -195,22 +195,22 @@ html[data-theme='edition'] .ed-num {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html[data-theme='edition'] .ed-arch *,
-    html[data-theme='edition'] .ed-mark-ink,
-    html[data-theme='edition'] .ed-glow,
-    html[data-theme='edition'] .ed-bob,
-    html[data-theme='edition'] .ed-fade-up {
+    html[data-store][data-theme='edition'] .ed-arch *,
+    html[data-store][data-theme='edition'] .ed-mark-ink,
+    html[data-store][data-theme='edition'] .ed-glow,
+    html[data-store][data-theme='edition'] .ed-bob,
+    html[data-store][data-theme='edition'] .ed-fade-up {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
         stroke-dashoffset: 0 !important;
         clip-path: none !important;
     }
-    html[data-theme='edition'] .ed-mark::after {
+    html[data-store][data-theme='edition'] .ed-mark::after {
         display: none;
     }
-    html[data-theme='edition'] .ed-reveal,
-    html[data-theme='edition'] .ed-unveil {
+    html[data-store][data-theme='edition'] .ed-reveal,
+    html[data-store][data-theme='edition'] .ed-unveil {
         opacity: 1;
         transform: none;
         clip-path: none;
@@ -220,25 +220,25 @@ html[data-theme='edition'] .ed-num {
 
 /* Older in-app browsers (Facebook/Instagram webviews on old phones) without svh units */
 @supports not (height: 100svh) {
-    html[data-theme='edition'] .min-h-\[100svh\],
-    html[data-theme='edition'] .h-\[100svh\] {
+    html[data-store][data-theme='edition'] .min-h-\[100svh\],
+    html[data-store][data-theme='edition'] .h-\[100svh\] {
         min-height: 100vh;
         height: 100vh;
     }
-    html[data-theme='edition'] .h-\[230svh\] {
+    html[data-store][data-theme='edition'] .h-\[230svh\] {
         height: 230vh;
     }
-    html[data-theme='edition'] .h-\[320svh\] {
+    html[data-store][data-theme='edition'] .h-\[320svh\] {
         height: 320vh;
     }
 }
 
 /* On the cover the brand mark is the hero, so the header logo waits until you scroll past it.
    (The transparent overlay header is `fixed` and gains `bg-ivory/90` once scrolled.) */
-html[data-theme='edition'] header.fixed > div > a[href] {
+html[data-store][data-theme='edition'] header.fixed > div > a[href] {
     transition: opacity 0.5s ease;
 }
-html[data-theme='edition'] header.fixed:not([class*='bg-ivory']) > div > a[href] {
+html[data-store][data-theme='edition'] header.fixed:not([class*='bg-ivory']) > div > a[href] {
     opacity: 0;
     pointer-events: none;
 }
@@ -249,21 +249,21 @@ html[data-theme='edition'] header.fixed:not([class*='bg-ivory']) > div > a[href]
     inherits: false;
     initial-value: 0;
 }
-html[data-theme='edition'] .ed-fan-card {
+html[data-store][data-theme='edition'] .ed-fan-card {
     --lift: 0;
     box-shadow: 0 20px 40px -20px rgb(23 10 27 / 0.55);
     transition:
         --lift 0.35s cubic-bezier(0.2, 0.7, 0.1, 1),
         box-shadow 0.35s ease;
 }
-html[data-theme='edition'] .ed-fan-card:focus-visible {
+html[data-store][data-theme='edition'] .ed-fan-card:focus-visible {
     --lift: 1;
     z-index: 50 !important;
     outline: 2px solid var(--ed-gold);
     outline-offset: 3px;
 }
 @media (hover: hover) and (pointer: fine) {
-    html[data-theme='edition'] .ed-fan-card:hover {
+    html[data-store][data-theme='edition'] .ed-fan-card:hover {
         --lift: 1;
         z-index: 50 !important;
         box-shadow: 0 34px 60px -22px rgb(23 10 27 / 0.75);

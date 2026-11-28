@@ -1,10 +1,11 @@
 /* ───────────────────────── noir — deep plum & gold night luxury ─────────────────────────
-   Every rule is scoped under [data-theme="noir"]. The light brand tokens are remapped so the shared
+   Every rule is scoped under [data-store][data-theme="noir"]. The light brand tokens are remapped so the shared
    pages (product, checkout, thanks, category) read correctly on deep plum:
      plum-900/950 → ivory (headings, input text)   plum-700/600/500 → gold (primary buttons, links, rings)
      plum-100/50 → plum surfaces                  ivory/cream → deep plum surfaces
 */
-html[data-theme="noir"] {
+html[data-store][data-theme="noir"]:not([data-mode="light"]),
+html[data-store][data-mode="dark"] {
     color-scheme: dark;
 
     --background: #1A0A21;
@@ -26,13 +27,9 @@ html[data-theme="noir"] {
     --border: #3F2249;
     --input: #4E2D5A;
     --ring: #C9A45C;
-    --radius: 0.25rem;
     --sidebar-background: #24102C;
 
     /* brand scales */
-    --color-plum-950: #F5F1E8;
-    --color-plum-900: #F5F1E8;
-    --color-plum-800: #E9E3D4;
     --color-plum-700: #C9A45C;
     --color-plum-600: #D4B16A;
     --color-plum-500: #C9A45C;
@@ -54,122 +51,124 @@ html[data-theme="noir"] {
     color: #F5F1E8;
 }
 
+/* Night keeps its square-ish corners in both modes */
+html[data-store][data-theme="noir"] { --radius: 0.25rem; }
 /* ── Typography ── */
-[data-theme="noir"] h1,
-[data-theme="noir"] h2,
-[data-theme="noir"] h3 {
+[data-store][data-theme="noir"] h1,
+[data-store][data-theme="noir"] h2,
+[data-store][data-theme="noir"] h3 {
     letter-spacing: 0;
 }
-[data-theme="noir"] :lang(en) .noir-caps,
-[data-theme="noir"]:lang(en) .noir-caps {
+[data-store][data-theme="noir"] :lang(en) .noir-caps,
+[data-store][data-theme="noir"]:lang(en) .noir-caps {
     letter-spacing: 0.22em;
     text-transform: uppercase;
 }
-[data-theme="noir"] .noir-brand {
+[data-store][data-theme="noir"] .noir-brand {
     font-family: var(--font-brand);
 }
-[data-theme="noir"] .noir-num {
+[data-store][data-theme="noir"] .noir-num {
     font-family: var(--font-brand);
     font-variant-numeric: lining-nums;
     direction: ltr;
     unicode-bidi: isolate;
 }
-[data-theme="noir"] :lang(en) .font-display,
-[data-theme="noir"]:lang(en) .noir-title {
+[data-store][data-theme="noir"] :lang(en) .font-display,
+[data-store][data-theme="noir"]:lang(en) .noir-title {
     font-family: "Cormorant Garamond", "Cinzel", serif;
 }
 
 /* ── Surfaces: invisible black-alpha rings become gold hairlines ── */
-[data-theme="noir"] .ring-black\/5 { --tw-ring-color: rgb(201 164 92 / 0.16); }
-[data-theme="noir"] .ring-black\/10 { --tw-ring-color: rgb(201 164 92 / 0.32); }
-[data-theme="noir"] .border-black\/5 { border-color: rgb(201 164 92 / 0.16); }
-[data-theme="noir"] .divide-black\/5 > :not(:last-child) { border-color: rgb(201 164 92 / 0.16); }
-[data-theme="noir"] .shadow-plum-900\/20 { --tw-shadow-color: rgb(201 164 92 / 0.28); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .ring-black\/5 { --tw-ring-color: rgb(201 164 92 / 0.16); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .ring-black\/10 { --tw-ring-color: rgb(201 164 92 / 0.32); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .border-black\/5 { border-color: rgb(201 164 92 / 0.16); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .divide-black\/5 > :not(:last-child) { border-color: rgb(201 164 92 / 0.16); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .shadow-plum-900\/20 { --tw-shadow-color: rgb(201 164 92 / 0.28); }
 
 /* Primary actions: gold fill + deep plum text (the shared pages use bg-plum-700 text-white) */
-[data-theme="noir"] .bg-plum-700.text-white,
-[data-theme="noir"] .bg-gold-500.text-white,
-[data-theme="noir"] .bg-primary.text-primary-foreground {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-plum-700.text-white,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-gold-500.text-white,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-primary.text-primary-foreground {
     color: #1A0A21;
 }
-[data-theme="noir"] .bg-plum-700 {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-plum-700 {
     background-image: linear-gradient(100deg, #D9BC7E 0%, #C9A45C 50%, #B08A45 100%);
 }
-[data-theme="noir"] .bg-plum-700.rounded-full { border-radius: 4px; }
-[data-theme="noir"] .bg-plum-700:disabled { background-image: none; background-color: #4E2D5A; color: #BCAAC2; }
+[data-store][data-theme="noir"] .bg-plum-700.rounded-full { border-radius: 4px; }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-plum-700:disabled { background-image: none; background-color: #4E2D5A; color: #BCAAC2; }
 
 /* Square-ish corners on the shared pages */
-[data-theme="noir"] .rounded-3xl,
-[data-theme="noir"] .rounded-2xl,
-[data-theme="noir"] .rounded-xl,
-[data-theme="noir"] .rounded-\[28px\],
-[data-theme="noir"] .rounded-\[22px\] {
+[data-store][data-theme="noir"] .rounded-3xl,
+[data-store][data-theme="noir"] .rounded-2xl,
+[data-store][data-theme="noir"] .rounded-xl,
+[data-store][data-theme="noir"] .rounded-\[28px\],
+[data-store][data-theme="noir"] .rounded-\[22px\] {
     border-radius: 6px;
 }
-[data-theme="noir"] .bg-white\/90,
-[data-theme="noir"] .bg-white\/85 { background-color: rgb(26 10 33 / 0.85); color: #F5F1E8; }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-white\/90,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) .bg-white\/85 { background-color: rgb(26 10 33 / 0.85); color: #F5F1E8; }
 
 /* Form fields: dark, ivory text, legible placeholder, gold focus */
-[data-theme="noir"] input,
-[data-theme="noir"] textarea,
-[data-theme="noir"] select {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) input,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) textarea,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) select {
     color: #F5F1E8;
     caret-color: #C9A45C;
 }
-[data-theme="noir"] input::placeholder,
-[data-theme="noir"] textarea::placeholder {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) input::placeholder,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) textarea::placeholder {
     color: #9E8AA6;
     opacity: 1;
 }
-[data-theme="noir"] input:-webkit-autofill,
-[data-theme="noir"] textarea:-webkit-autofill {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) input:-webkit-autofill,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) textarea:-webkit-autofill {
     -webkit-text-fill-color: #F5F1E8;
     -webkit-box-shadow: 0 0 0 100px #24102C inset;
     caret-color: #C9A45C;
 }
-[data-theme="noir"] input:focus-visible,
-[data-theme="noir"] textarea:focus-visible,
-[data-theme="noir"] select:focus-visible {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) input:focus-visible,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) textarea:focus-visible,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) select:focus-visible {
     --tw-ring-color: #C9A45C;
 }
-[data-theme="noir"] a:focus-visible,
-[data-theme="noir"] button:focus-visible,
-[data-theme="noir"] [role="button"]:focus-visible {
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) a:focus-visible,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) button:focus-visible,
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) [role="button"]:focus-visible {
     outline: 2px solid #C9A45C;
     outline-offset: 3px;
 }
-[data-theme="noir"] ::selection { background: #C9A45C; color: #1A0A21; }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) ::selection { background: #C9A45C; color: #1A0A21; }
 
 /* Sheets / dialogs rendered in portals sit under <html data-theme>, so they inherit the dark tokens. */
-[data-theme="noir"] [data-slot="sheet-overlay"],
-[data-theme="noir"] [data-state="open"].bg-[#1A0A21]\/80 { background-color: rgb(26 10 33 / 0.78); }
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) [data-slot="sheet-overlay"],
+:is([data-store][data-theme="noir"]:not([data-mode="light"]), [data-store][data-mode="dark"]) [data-state="open"].bg-[#1A0A21]\/80 { background-color: rgb(26 10 33 / 0.78); }
 
 /* ── Decorative helpers ── */
-[data-theme="noir"] .noir-grain {
+[data-store][data-theme="noir"] .noir-grain {
     background-image:
         radial-gradient(ellipse at 50% 0%, rgb(201 164 92 / 0.10), transparent 60%),
         radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 0);
     background-size: auto, 4px 4px;
 }
-[data-theme="noir"] .noir-vignette {
+[data-store][data-theme="noir"] .noir-vignette {
     background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgb(26 10 33 / 0.75) 100%);
 }
-[data-theme="noir"] .noir-hairline {
+[data-store][data-theme="noir"] .noir-hairline {
     height: 1px;
     background: linear-gradient(90deg, transparent, #C9A45C 50%, transparent);
     opacity: 0.55;
 }
-[data-theme="noir"] .noir-link {
+[data-store][data-theme="noir"] .noir-link {
     background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
     padding-bottom: 3px;
     transition: background-size 0.4s;
 }
-[data-theme="noir"] .noir-link:hover { background-size: 40% 1px; }
-[data-theme="noir"][dir="rtl"] .noir-link,
-[data-theme="noir"]:lang(ar) .noir-link { background-position: 100% 100%; }
+[data-store][data-theme="noir"] .noir-link:hover { background-size: 40% 1px; }
+[data-store][data-theme="noir"][dir="rtl"] .noir-link,
+[data-store][data-theme="noir"]:lang(ar) .noir-link { background-position: 100% 100%; }
 
 /* hero scroll cue */
-[data-theme="noir"] .noir-cue::after {
+[data-store][data-theme="noir"] .noir-cue::after {
     content: "";
     position: absolute;
     inset-inline-start: 50%;
@@ -189,14 +188,36 @@ html[data-theme="noir"] {
 }
 
 /* marquee pauses on hover/focus */
-[data-theme="noir"] .noir-marquee:hover > div { animation-play-state: paused; }
+[data-store][data-theme="noir"] .noir-marquee:hover > div { animation-play-state: paused; }
 
 /* card hover: gold hairline + slow zoom */
-[data-theme="noir"] .noir-card { transition: box-shadow 0.4s, border-color 0.4s; }
-[data-theme="noir"] .noir-card:hover,
-[data-theme="noir"] .noir-card:focus-visible { box-shadow: 0 0 0 1px #C9A45C, 0 18px 40px -22px rgb(201 164 92 / 0.45); }
-[data-theme="noir"] .noir-card:focus-visible { outline: none; box-shadow: 0 0 0 2px #C9A45C; }
+[data-store][data-theme="noir"] .noir-card { transition: box-shadow 0.4s, border-color 0.4s; }
+[data-store][data-theme="noir"] .noir-card:hover,
+[data-store][data-theme="noir"] .noir-card:focus-visible { box-shadow: 0 0 0 1px #C9A45C, 0 18px 40px -22px rgb(201 164 92 / 0.45); }
+[data-store][data-theme="noir"] .noir-card:focus-visible { outline: none; box-shadow: 0 0 0 2px #C9A45C; }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-theme="noir"] .noir-cue::after { animation: none; opacity: 1; }
+    [data-store][data-theme="noir"] .noir-cue::after { animation: none; opacity: 1; }
+}
+
+/* ── Night (dark) — Night's own components read plum-950/900/800 as ivory ink ── */
+html[data-store][data-theme="noir"]:not([data-mode="light"]) {
+    --color-plum-950: #F5F1E8;
+    --color-plum-900: #F5F1E8;
+    --color-plum-800: #E9E3D4;
+}
+
+/* ── Royal & Edition in dark mode: plum stays a deep background, plum text turns ivory ── */
+html[data-store][data-mode="dark"]:not([data-theme="noir"]) {
+    --color-plum-950: #12061A;
+    --color-plum-900: #24102C;
+    --color-plum-800: #2E1638;
+}
+:is(html[data-store][data-mode="dark"]:not([data-theme="noir"])) :is(.text-plum-950, .text-plum-900, .text-plum-800) {
+    color: #F5F1E8;
+}
+/* dark ink stays dark on gold / light pills */
+:is(html[data-store][data-mode="dark"]) :is(.bg-gold-gradient, .bg-gold-500, .bg-gold-400, .bg-gold-300).text-plum-950,
+:is(html[data-store][data-mode="dark"]) :is(.bg-gold-gradient, .bg-gold-500, .bg-gold-400, .bg-gold-300).text-plum-900 {
+    color: #1A0A21;
 }
