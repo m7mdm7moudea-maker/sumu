@@ -20,6 +20,7 @@
 
 ## 2. التقنية
 - `web/` = Laravel 12 + Inertia + React 19 (TS) + Tailwind v4 + shadcn. SQLite محليًا، MySQL على الاستضافة المشتركة. مفيش API منفصلة.
+- دليل البراند ونظام التصميم (ألوان، خطوط، زخارف، مكوّنات، إزاي تبني سكشن): `docs/BRAND.md`.
 - تشغيل: preview باسم `sumu` من `.claude/launch.json` (Laravel 8000 + Vite)، أو داخل `web/`: `php artisan serve` و `npm run dev`.
 - داتا: `php artisan migrate:fresh --seed` (منتجات من `database/data/catalog.json`، صور من `database/data/media.json`، أدوار من `RolesAndPermissionsSeeder`). أدمن تجريبي: admin@sumu.test / password. **حساب صاحب المشروع** (owner بكل الصلاحيات، **مخفي تمامًا عن فريق الداشبورد**: مش في قايمة المستخدمين ولا عدد الأدوار، محدش يقدر يفتحه أو يمسحه، وأفعاله بتظهر في السجلات باسم "الدعم الفني") بيتعمل من `OWNER_NAME/OWNER_EMAIL/OWNER_PASSWORD` في `.env` بس (مش في git) — لازم يتحطوا في .env بتاع الاستضافة كمان، و`php artisan db:seed` بيعمله مرة واحدة ومبيغيّرش كلمة السر لو اتغيرت بعدين.
 - اختبارات: `php artisan test` (كلها لازم تبقى خضرا). ترجمة: `node tools/check-i18n.js` (0 missing).

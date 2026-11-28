@@ -59,14 +59,6 @@ export type Field =
     | (FieldBase & { kind: 'productColor'; productKey: string })
     /** several colours in the chosen order (value: variant id[]) */
     | (FieldBase & { kind: 'colors'; max?: number })
-    /** one product (value: product slug; '' = none) */
-    | (FieldBase & { kind: 'product' })
-    /** several products in the chosen order (value: product id[]) */
-    | (FieldBase & { kind: 'products'; max?: number })
-    /** a colour of the product chosen in the sibling field `productKey` (value: colour name) */
-    | (FieldBase & { kind: 'productColor'; productKey: string })
-    /** several colours in the chosen order (value: variant id[]) */
-    | (FieldBase & { kind: 'colors'; max?: number })
     /** date (value: 'YYYY-MM-DD' or '') */
     | (FieldBase & { kind: 'date' })
     /** repeatable items (value: object[]) */

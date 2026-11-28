@@ -7,6 +7,7 @@ Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). **Always reply
 - `docs/HANDOFF.md` — **read first** (owner preferences, status, roadmap).
 - `docs/PROGRESS.md` — **then this**: checklist + the exact next step. Update it and commit after every step.
 - `docs/DECISIONS.md` — decisions and why.
+- `docs/BRAND.md` — brand & design system (colours, fonts, motifs, components, how to build a new section).
 - `Customer Data - Ver. 1.9.xlsx` — source data. Contains real customer PII: never commit, never send anywhere.
 - `sumu.pdf` — original proposal (scope reference).
 
