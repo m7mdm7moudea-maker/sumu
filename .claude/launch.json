@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sumu",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "web", "concurrently", "-k", "php web/artisan serve --port=8000", "npm --prefix web run dev"],
+      "port": 8000
+    }
+  ]
+}

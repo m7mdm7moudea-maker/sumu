@@ -1,0 +1,208 @@
+import { ProductCard } from '@/components/store/product-card';
+import { ProductVisual } from '@/components/store/product-visual';
+import StoreLayout, { WhatsAppIcon } from '@/layouts/store-layout';
+import { bag, money, track, waLink } from '@/lib/store';
+import { cn } from '@/lib/utils';
+import type { ProductCardData, ProductDetail, StoreShared } from '@/types/store';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { Check, ChevronLeft, Minus, Plus, ShoppingBag, Truck, Wallet } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+interface Props {
+    product: ProductDetail;
+    related: ProductCardData[];
+}
+
+export default function Product({ product, related }: Props) {
+    const { store } = usePage<{ store: StoreShared }>().props;
+    const firstAvailable = product.variants.find((v) => v.available) ?? product.variants[0];
+    const [variantId, setVariantId] = useState(firstAvailable?.id);
+    const [qty, setQty] = useState(1);
+    const [added, setAdded] = useState(false);
+    const addedTimer = useRef<number>(undefined);
+
+    const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
+    const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
+    const maxQty = Math.min(store.max_qty, variant?.stock ?? store.max_qty);
+
+    const gallery = useMemo(() => {
+        const forVariant = product.images.filter((i) => i.variant_id === variant?.id);
+        return forVariant.length ? forVariant : product.images.filter((i) => i.variant_id === null);
+    }, [product.images, variant?.id]);
+
+    useEffect(() => {
+        track('ViewContent', { content_ids: [product.id], content_name: product.name, value: product.price, currency: 'EGP', content_type: 'product' });
+    }, [product.id]);
+
+    useEffect(() => setQty(1), [variantId]);
+
+    const add = () => {
+        if (!variant?.available) return;
+        bag.add(variant.id, qty, maxQty);
+        track('AddToCart', { content_ids: [variant.sku], value: variant.price * qty, currency: 'EGP' });
+        setAdded(true);
+        window.clearTimeout(addedTimer.current);
+        addedTimer.current = window.setTimeout(() => setAdded(false), 6000);
+    };
+
+    return (
+        <StoreLayout className="pb-28" hideWhatsApp>
+            <Head title={product.name} />
+
+            <div className="mx-auto max-w-6xl md:grid md:grid-cols-2 md:gap-10 md:px-4 md:pt-8">
+                {/* Gallery */}
+                <div className="relative">
+                    <div className="no-scrollbar flex aspect-[3/4] snap-x snap-mandatory overflow-x-auto md:rounded-3xl">
+                        {gallery.length ? (
+                            gallery.map((img, i) => (
+                                <div key={img.url} className="w-full shrink-0 snap-center">
+                                    <ProductVisual image={img.url} alt={`${product.name} ${variant?.color ?? ''}`} eager={i === 0} />
+                                </div>
+                            ))
+                        ) : (
+                            <div className="w-full shrink-0">
+                                <ProductVisual hex={variant?.hex} kind={kind} alt={`${product.name} ${variant?.color ?? ''}`} eager />
+                            </div>
+                        )}
+                    </div>
+                    {gallery.length > 1 && (
+                        <span className="absolute bottom-3 left-3 rounded-full bg-black/50 px-2.5 py-1 text-xs text-white">{gallery.length} صور</span>
+                    )}
+                    {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">عرض خاص</span>}
+                </div>
+
+                {/* Details */}
+                <div className="px-4 pt-5 md:px-0">
+                    <nav className="text-muted-foreground flex items-center gap-1 text-xs">
+                        <Link href={route('home')}>الرئيسية</Link>
+                        <ChevronLeft className="size-3.5" />
+                        <Link href={route('category', product.category_slug)}>{product.category}</Link>
+                    </nav>
+
+                    <h1 className="mt-2 text-[28px] leading-tight font-bold text-plum-900">{product.name}</h1>
+                    <div className="mt-2 flex items-baseline gap-3">
+                        <span className="text-2xl font-bold text-plum-700">{money(variant?.price ?? product.price)}</span>
+                        {product.compare_at_price && <span className="text-muted-foreground line-through">{money(product.compare_at_price)}</span>}
+                    </div>
+                    {product.material && (
+                        <p className="text-muted-foreground mt-1 text-sm">
+                            الخامة: <span className="font-medium text-plum-900">{product.material}</span>
+                        </p>
+                    )}
+
+                    {/* Colors */}
+                    <div className="mt-6">
+                        <p className="text-sm font-semibold text-plum-900">
+                            اللون: <span className="font-normal text-plum-700">{variant?.color}</span>
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label="اختاري اللون">
+                            {product.variants.map((v) => (
+                                <button
+                                    key={v.id}
+                                    role="radio"
+                                    aria-checked={v.id === variant?.id}
+                                    aria-label={v.color + (v.available ? '' : ' - نفد')}
+                                    title={v.color}
+                                    onClick={() => setVariantId(v.id)}
+                                    className={cn(
+                                        'relative grid size-11 place-items-center rounded-full ring-offset-2 ring-offset-background transition',
+                                        v.id === variant?.id ? 'ring-plum-700 ring-2' : 'ring-1 ring-black/10',
+                                        !v.available && 'opacity-40',
+                                    )}
+                                >
+                                    <span className="size-9 rounded-full ring-1 ring-black/10" style={{ backgroundColor: v.hex ?? '#ccc' }} />
+                                    {!v.available && <span className="absolute h-0.5 w-10 rotate-45 bg-plum-900" />}
+                                </button>
+                            ))}
+                        </div>
+                        {variant && !variant.available && <p className="mt-3 text-sm font-medium text-destructive">اللون ده نفد حاليًا، اختاري لون تاني.</p>}
+                        {variant?.available && variant.stock !== null && variant.stock <= 3 && (
+                            <p className="text-gold-600 mt-3 text-sm font-semibold">متبقي {variant.stock === 1 ? 'قطعة واحدة' : `${variant.stock} قطع`} بس</p>
+                        )}
+                    </div>
+
+                    {/* Quantity */}
+                    <div className="mt-6 flex items-center gap-4">
+                        <p className="text-sm font-semibold text-plum-900">الكمية</p>
+                        <div className="bg-card flex items-center rounded-full ring-1 ring-black/10">
+                            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty <= 1} aria-label="تقليل">
+                                <Minus className="size-4" />
+                            </button>
+                            <span className="w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">
+                                {qty}
+                            </span>
+                            <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty >= maxQty} aria-label="زيادة">
+                                <Plus className="size-4" />
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Desktop add button */}
+                    <button
+                        onClick={add}
+                        disabled={!variant?.available}
+                        className="bg-plum-700 mt-6 hidden h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold text-white disabled:opacity-40 md:flex"
+                    >
+                        <ShoppingBag className="size-5" /> أضيفي للشنطة · {money((variant?.price ?? 0) * qty)}
+                    </button>
+
+                    <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
+                        <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
+                            <Wallet className="text-gold-500 size-5 shrink-0" /> الدفع عند الاستلام
+                        </div>
+                        <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
+                            <Truck className="text-gold-500 size-5 shrink-0" /> شحن لكل المحافظات
+                        </div>
+                    </div>
+
+                    {product.description && <p className="mt-6 leading-loose whitespace-pre-line text-plum-900/80">{product.description}</p>}
+
+                    {store.whatsapp && (
+                        <a
+                            href={waLink(store.whatsapp, `السلام عليكم، عندي استفسار عن ${product.name} لون ${variant?.color ?? ''}`)}
+                            target="_blank"
+                            rel="noopener"
+                            className="mt-6 flex h-12 items-center justify-center gap-2 rounded-full border border-[#25D366] font-semibold text-[#128C7E]"
+                        >
+                            <WhatsAppIcon className="size-5" /> استفسري على واتساب
+                        </a>
+                    )}
+                </div>
+            </div>
+
+            {related.length > 0 && (
+                <section className="mx-auto max-w-6xl px-4 pt-12">
+                    <h2 className="mb-4 text-2xl font-bold text-plum-900">ممكن يعجبك كمان</h2>
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                        {related.map((p) => (
+                            <ProductCard key={p.id} product={p} />
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* Sticky mobile bar */}
+            <div className="bg-background/95 pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-black/5 px-4 pt-3 backdrop-blur-md md:hidden">
+                {added ? (
+                    <div className="flex gap-2">
+                        <Link href={route('checkout')} className="bg-plum-700 flex h-13 flex-1 items-center justify-center gap-2 rounded-full py-3.5 font-semibold text-white">
+                            <Check className="size-5" /> اتضافت · كمّلي الطلب
+                        </Link>
+                        <button onClick={() => setAdded(false)} className="h-13 rounded-full px-4 text-sm font-semibold text-plum-700 ring-1 ring-plum-300">
+                            لون تاني
+                        </button>
+                    </div>
+                ) : (
+                    <button
+                        onClick={add}
+                        disabled={!variant?.available}
+                        className="bg-plum-700 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[17px] font-semibold text-white shadow-lg shadow-plum-900/20 transition active:scale-[0.98] disabled:opacity-40"
+                    >
+                        <ShoppingBag className="size-5" />
+                        {variant?.available ? `أضيفي للشنطة · ${money((variant?.price ?? 0) * qty)}` : 'نفد اللون ده'}
+                    </button>
+                )}
+            </div>
+        </StoreLayout>
+    );
+}
