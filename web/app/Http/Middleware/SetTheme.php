@@ -25,7 +25,9 @@ class SetTheme
 
     public function handle(Request $request, Closure $next): Response
     {
-        $canPreview = (bool) $request->user('web')?->can('settings.manage');
+        // staff who pick the theme or edit its content may preview any theme
+        $staff = $request->user('web');
+        $canPreview = (bool) ($staff?->can('settings.manage') || $staff?->can('content.manage'));
         $switcher = StoreSettings::themeSwitcher();
         $mayOverride = $canPreview || $switcher;
 

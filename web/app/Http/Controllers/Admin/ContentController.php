@@ -3,8 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetTheme;
+use App\Models\Category;
+use App\Models\PageLayout;
 use App\Models\PageLayoutRevision;
+use App\Models\Product;
+use App\Models\User;
+use App\Support\Localized;
 use App\Support\PageContent;
+use App\Support\StoreSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +20,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
 
 /**
  * Visual editor endpoints (used from the storefront in edit mode). All behind can:content.manage.
@@ -22,6 +31,44 @@ class ContentController extends Controller
 {
     /** Widths the browser produces before upload (it resizes + converts to WebP/JPEG on the device). */
     public const WIDTHS = [500, 1000, 1600];
+
+    /** Dashboard hub: one card per design with its publish/draft state; edits happen in the panel or on the store. */
+    public function index(Request $request): Response
+    {
+        $active = StoreSettings::theme();
+        $layouts = PageLayout::where(['site' => PageContent::SITE, 'page' => 'home'])->get()->keyBy('theme');
+        $editors = User::whereIn('id', $layouts->pluck('updated_by')->filter())->pluck('name', 'id');
+
+        $themes = collect(SetTheme::selectable())->map(function (string $theme) use ($active, $layouts, $editors) {
+            /** @var PageLayout|null $l */
+            $l = $layouts->get($theme);
+
+            return [
+                'name' => $theme,
+                'active' => $theme === $active,
+                'can_open' => true, // content.manage may preview any theme (SetTheme)
+                'published_at' => $l?->published_at?->toIso8601String(),
+                'has_published' => $l?->published !== null,
+                'has_draft' => $l?->draft !== null,
+                'can_revert' => (bool) $l?->published,
+                // what the panel works on: the draft, else what is live; null = the design's built-in layout
+                'sections' => $l?->draft ?? $l?->published,
+                'updated_at' => $l?->updated_at?->toIso8601String(),
+                'updated_by' => $l?->updated_by ? $editors->get($l->updated_by) : null,
+            ];
+        })->values();
+
+        return Inertia::render('admin/content/index', [
+            'themes' => $themes,
+            // what the field controls need (link / category pickers)
+            'lookups' => [
+                'categories' => Category::where('is_active', true)->orderBy('sort')->get()
+                    ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => null, 'count' => 0]),
+                'products' => Product::active()->orderBy('sort')->get()
+                    ->map(fn (Product $p) => ['slug' => $p->slug, 'name' => Localized::get($p, 'name')]),
+            ],
+        ]);
+    }
 
     public function saveDraft(Request $request, string $page, string $theme): RedirectResponse
     {

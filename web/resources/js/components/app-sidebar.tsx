@@ -5,7 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { hasRoute, useCan } from '@/lib/permissions';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Contact, ExternalLink, Layers, LayoutDashboard, Package, Settings2, ShoppingBag, Users } from 'lucide-react';
+import { Contact, ExternalLink, FileText, Layers, LayoutDashboard, Package, PanelsTopLeft, Settings2, ShoppingBag, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 type Candidate = [route: string, permission: string | string[], item: Omit<NavItem, 'url'>];
@@ -35,6 +35,13 @@ export function AppSidebar() {
             ],
         ],
         [
+            'الموقع',
+            [
+                ['admin.content.index', 'content.manage', { title: 'محتوى الموقع', icon: PanelsTopLeft }],
+                ['admin.pages.index', 'content.manage', { title: 'صفحات السياسات', icon: FileText }],
+            ],
+        ],
+        [
             'الإدارة',
             [
                 ['admin.users.index', 'users.manage', { title: 'المستخدمين والصلاحيات', icon: Users }],
@@ -45,7 +52,9 @@ export function AppSidebar() {
 
     const allowed = (perm: string | string[]) => (Array.isArray(perm) ? perm.some(can) : can(perm));
     const build = (items: Candidate[]): NavItem[] =>
-        items.filter(([name, perm]) => hasRoute(name) && allowed(perm)).map(([name, , item]) => ({ ...item, url: route(name, {}, false) }) as NavItem);
+        items
+            .filter(([name, perm]) => hasRoute(name) && allowed(perm))
+            .map(([name, , item]) => ({ ...item, url: route(name, {}, false) }) as NavItem);
 
     const footerNavItems: NavItem[] = [{ title: 'عرض المتجر', url: route('home'), icon: ExternalLink }];
 
