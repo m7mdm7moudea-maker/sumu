@@ -4,7 +4,8 @@ Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). **Always reply
 
 ## Where things are
 - `web/` — Laravel 12 + Inertia + React (TypeScript) + Tailwind + shadcn/ui. MySQL (XAMPP locally).
-- `docs/PROGRESS.md` — **read first**: checklist + the exact next step. Update it and commit after every step.
+- `docs/HANDOFF.md` — **read first** (owner preferences, status, roadmap).
+- `docs/PROGRESS.md` — **then this**: checklist + the exact next step. Update it and commit after every step.
 - `docs/DECISIONS.md` — decisions and why.
 - `Customer Data - Ver. 1.9.xlsx` — source data. Contains real customer PII: never commit, never send anywhere.
 - `sumu.pdf` — original proposal (scope reference).
