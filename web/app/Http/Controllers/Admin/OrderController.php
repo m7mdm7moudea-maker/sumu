@@ -18,6 +18,7 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Support\TableSort;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -42,9 +43,15 @@ class OrderController extends Controller
         $filters = $this->filters($request);
         $canCosts = $request->user()->can('finance.costs');
 
-        $orders = $this->query($filters)
-            ->with(['governorate:id,name', 'items'])
-            ->latest('id')
+        $query = $this->query($filters)->with(['governorate:id,name', 'items']);
+        $sort = TableSort::apply($query, $request, [
+            'created_at' => 'created_at',
+            'invoice_no' => 'invoice_no',
+            'total' => 'total',
+            'customer_name' => 'customer_name',
+        ], 'created_at', 'desc');
+
+        $orders = $query
             ->paginate(20)
             ->withQueryString()
             ->through(fn (Order $o) => [
@@ -69,6 +76,7 @@ class OrderController extends Controller
         return Inertia::render('admin/orders/index', [
             'orders' => $orders,
             'filters' => $filters,
+            'sort' => $sort,
             'statuses' => Order::STATUSES,
             'sources' => self::SOURCES,
             'counts' => $counts,

@@ -20,6 +20,8 @@ export interface NavItem {
     icon?: LucideIcon | null;
     isActive?: boolean;
     badge?: number;
+    /** active only on this exact path (e.g. the dashboard home) */
+    exact?: boolean;
 }
 
 export interface SharedData {

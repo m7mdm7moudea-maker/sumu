@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Admin\CustomerInsights;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Governorate;
 use App\Models\Order;
+use App\Support\TableSort;
+use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,29 +18,56 @@ class CustomerController extends Controller
     public function index(Request $request): Response
     {
         $q = trim((string) $request->query('q', ''));
+        $governorateId = $request->integer('governorate_id') ?: null;
+        $risky = $request->boolean('risky');
 
-        $customers = Customer::query()
+        $query = Customer::query()
+            ->with('governorate:id,name')
             ->withCount([
                 'orders',
                 'orders as returns_count' => fn ($o) => $o->whereIn('status', CustomerInsights::RETURN_STATUSES),
             ])
+            ->withMax('orders as last_order_at', 'created_at')
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('phone_alt', 'like', $like));
             })
-            ->latest('id')
+            ->when($governorateId, fn ($query) => $query->where('governorate_id', $governorateId))
+            ->when($risky, fn ($query) => $query->whereHas(
+                'orders',
+                fn ($o) => $o->whereIn('status', CustomerInsights::RETURN_STATUSES),
+                '>=',
+                CustomerInsights::RISKY_RETURNS,
+            ));
+
+        $sort = TableSort::apply($query, $request, [
+            'latest' => 'id',
+            'name' => 'name',
+            'orders_count' => 'orders_count',
+            'returns_count' => 'returns_count',
+            'last_order_at' => 'last_order_at',
+        ], 'latest', 'desc');
+
+        $customers = $query
             ->paginate(20)
             ->withQueryString()
             ->through(fn (Customer $c) => [
                 'id' => $c->id,
                 'name' => $c->name,
                 'phone' => $c->phone,
+                'governorate' => $c->governorate?->name,
                 'orders_count' => $c->orders_count,
                 'returns_count' => $c->returns_count,
+                'last_order_at' => $c->last_order_at ? Carbon::parse($c->last_order_at)->toIso8601String() : null,
                 'risky' => CustomerInsights::isRisky($c->returns_count),
             ]);
 
-        return Inertia::render('admin/customers/index', ['customers' => $customers, 'filters' => ['q' => $q]]);
+        return Inertia::render('admin/customers/index', [
+            'customers' => $customers,
+            'filters' => ['q' => $q, 'governorate_id' => $governorateId ?? '', 'risky' => $risky],
+            'sort' => $sort,
+            'governorates' => Governorate::orderBy('sort')->orderBy('id')->get(['id', 'name']),
+        ]);
     }
 
     public function show(Request $request, Customer $customer): Response

@@ -28,7 +28,7 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->create()->assignRole('owner'));
 
         $this->get('/dashboard')->assertRedirect('/admin');
-        $this->get('/admin')->assertRedirect('/admin/orders');
+        $this->get('/admin')->assertOk()->assertInertia(fn (Assert $p) => $p->component('admin/dashboard'));
         $this->get('/admin/orders')->assertOk()->assertInertia(fn (Assert $p) => $p->where('auth.permissions', fn ($perms) => collect($perms)->contains('users.manage')));
     }
 

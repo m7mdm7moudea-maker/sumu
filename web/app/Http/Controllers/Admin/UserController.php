@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Users\UserRequest;
 use App\Models\User;
+use App\Support\TableSort;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,16 +17,31 @@ use Spatie\Permission\PermissionRegistrar;
 /** Blocked actions come back as a `general` validation error (the shared flash only carries `success`). */
 class UserController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $q = trim((string) $request->query('q', ''));
+        $role = (string) $request->query('role', '');
+
+        $query = User::with('roles:id,name')
+            ->when($q !== '', function ($query) use ($q) {
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
+                $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
+            })
+            ->when($role !== '', fn ($query) => $query->whereHas('roles', fn ($r) => $r->where('name', $role)));
+
+        $sort = TableSort::apply($query, $request, ['name' => 'name', 'created_at' => 'created_at'], 'created_at', 'desc');
+
         return Inertia::render('admin/users/index', [
-            'users' => User::with('roles:id,name')->orderBy('name')->get()->map(fn (User $u) => [
+            'users' => $query->paginate(20)->withQueryString()->through(fn (User $u) => [
                 'id' => $u->id,
                 'name' => $u->name,
                 'email' => $u->email,
                 'roles' => $u->roles->map(fn ($r) => RoleController::label($r->name))->values(),
                 'is_self' => $u->is(auth()->user()),
             ]),
+            'filters' => ['q' => $q, 'role' => $role],
+            'sort' => $sort,
+            'roles' => Role::orderBy('id')->get()->map(fn ($r) => ['name' => $r->name, 'label' => RoleController::label($r->name)]),
         ]);
     }
 

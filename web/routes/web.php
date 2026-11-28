@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\SearchController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\StoreController;
 use Illuminate\Support\Facades\Route;
@@ -21,8 +23,9 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('dashboard', '/admin')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
-        // first page the user is allowed to see
-        Route::get('/', fn () => redirect()->route(auth()->user()->can('orders.view') ? 'admin.orders.index' : 'admin.products.index'))->name('home');
+        // dashboard home (widgets by permission; catalogue-only staff are sent to products)
+        Route::get('/', DashboardController::class)->name('home');
+        Route::get('search', SearchController::class)->middleware('throttle:120,1')->name('search');
 
         require __DIR__.'/admin/orders.php';
         require __DIR__.'/admin/products.php';
