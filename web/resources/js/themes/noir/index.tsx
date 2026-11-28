@@ -8,7 +8,7 @@ import { noirDefaultLayout, noirSections, NoirShell } from './sections';
 const theme: Theme = {
     name: 'noir',
     label: 'ليلي',
-    description: 'أسود عميق وذهبي فخم',
+    description: 'بنفسجي ليلي غامق وذهبي فخم، وبالنهار عاجي ودهبي',
     swatches: ['#1A0A21', '#C9A45C', '#F5F1E8'],
     sections: noirSections,
     defaultLayout: noirDefaultLayout,

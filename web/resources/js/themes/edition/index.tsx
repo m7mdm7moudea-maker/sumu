@@ -34,7 +34,7 @@ function ReadingProgress() {
 const theme: Theme = {
     name: 'edition',
     label: 'إصدار',
-    description: 'رحلة تفاعلية بفصول مترقّمة بروح Shopify Editions و Max Mara',
+    description: 'رحلة تفاعلية بفصول مترقّمة: الكوليكشن، الألوان، الخامة والإطلالات',
     swatches: ['#170A1B', '#F3ECE1', '#C9A45C'],
     sections: editionSections,
     defaultLayout: editionDefaultLayout,
