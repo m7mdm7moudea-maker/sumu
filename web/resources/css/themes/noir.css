@@ -1,1 +1,202 @@
-/* noir theme tokens: [data-theme="noir"] { ... } */
+/* ───────────────────────── noir — black & gold night luxury ─────────────────────────
+   Every rule is scoped under [data-theme="noir"]. The light brand tokens are remapped so the shared
+   pages (product, checkout, thanks, category) read correctly on black:
+     plum-900/950 → ivory (headings, input text)   plum-700/600/500 → gold (primary buttons, links, rings)
+     plum-100/50 → charcoal surfaces               ivory/cream → black/charcoal surfaces
+*/
+html[data-theme="noir"] {
+    color-scheme: dark;
+
+    --background: #0B0B0C;
+    --foreground: #F5F1E8;
+    --card: #141416;
+    --card-foreground: #F5F1E8;
+    --popover: #141416;
+    --popover-foreground: #F5F1E8;
+    --primary: #C9A45C;
+    --primary-foreground: #0B0B0C;
+    --secondary: #1C1C1F;
+    --secondary-foreground: #F5F1E8;
+    --muted: #1C1C1F;
+    --muted-foreground: #A7A29A;
+    --accent: #1C1C1F;
+    --accent-foreground: #E8D3A6;
+    --destructive: #EF7B73;
+    --destructive-foreground: #0B0B0C;
+    --border: #2A2A2E;
+    --input: #3A3A3F;
+    --ring: #C9A45C;
+    --radius: 0.25rem;
+    --sidebar-background: #141416;
+
+    /* brand scales */
+    --color-plum-950: #F5F1E8;
+    --color-plum-900: #F5F1E8;
+    --color-plum-800: #E9E3D4;
+    --color-plum-700: #C9A45C;
+    --color-plum-600: #D4B16A;
+    --color-plum-500: #C9A45C;
+    --color-plum-300: #6B5A35;
+    --color-plum-100: #1F1D18;
+    --color-plum-50: #1A1710;
+    --color-gold-100: #2A2314;
+    --color-gold-600: #D4B16A;
+    --color-gold-700: #B8914A;
+    --color-ivory: #0B0B0C;
+    --color-cream: #141416;
+    --color-ink: #F5F1E8;
+
+    --noir-gold: #C9A45C;
+    --noir-gold-soft: #E8D3A6;
+    --noir-line: rgb(201 164 92 / 0.28);
+
+    background-color: #0B0B0C;
+    color: #F5F1E8;
+}
+
+/* ── Typography ── */
+[data-theme="noir"] h1,
+[data-theme="noir"] h2,
+[data-theme="noir"] h3 {
+    letter-spacing: 0;
+}
+[data-theme="noir"] :lang(en) .noir-caps,
+[data-theme="noir"]:lang(en) .noir-caps {
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+[data-theme="noir"] .noir-brand {
+    font-family: var(--font-brand);
+}
+[data-theme="noir"] .noir-num {
+    font-family: var(--font-brand);
+    font-variant-numeric: lining-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+[data-theme="noir"] :lang(en) .font-display,
+[data-theme="noir"]:lang(en) .noir-title {
+    font-family: "Cormorant Garamond", "Cinzel", serif;
+}
+
+/* ── Surfaces: invisible black-alpha rings become gold hairlines ── */
+[data-theme="noir"] .ring-black\/5 { --tw-ring-color: rgb(201 164 92 / 0.16); }
+[data-theme="noir"] .ring-black\/10 { --tw-ring-color: rgb(201 164 92 / 0.32); }
+[data-theme="noir"] .border-black\/5 { border-color: rgb(201 164 92 / 0.16); }
+[data-theme="noir"] .divide-black\/5 > :not(:last-child) { border-color: rgb(201 164 92 / 0.16); }
+[data-theme="noir"] .shadow-plum-900\/20 { --tw-shadow-color: rgb(201 164 92 / 0.28); }
+
+/* Primary actions: gold fill + black text (the shared pages use bg-plum-700 text-white) */
+[data-theme="noir"] .bg-plum-700.text-white,
+[data-theme="noir"] .bg-gold-500.text-white,
+[data-theme="noir"] .bg-primary.text-primary-foreground {
+    color: #0B0B0C;
+}
+[data-theme="noir"] .bg-plum-700 {
+    background-image: linear-gradient(100deg, #D9BC7E 0%, #C9A45C 50%, #B08A45 100%);
+}
+[data-theme="noir"] .bg-plum-700.rounded-full { border-radius: 4px; }
+[data-theme="noir"] .bg-plum-700:disabled { background-image: none; background-color: #3A3A3F; color: #A7A29A; }
+
+/* Square-ish corners on the shared pages */
+[data-theme="noir"] .rounded-3xl,
+[data-theme="noir"] .rounded-2xl,
+[data-theme="noir"] .rounded-xl,
+[data-theme="noir"] .rounded-\[28px\],
+[data-theme="noir"] .rounded-\[22px\] {
+    border-radius: 6px;
+}
+[data-theme="noir"] .bg-white\/90,
+[data-theme="noir"] .bg-white\/85 { background-color: rgb(11 11 12 / 0.85); color: #F5F1E8; }
+
+/* Form fields: dark, ivory text, legible placeholder, gold focus */
+[data-theme="noir"] input,
+[data-theme="noir"] textarea,
+[data-theme="noir"] select {
+    color: #F5F1E8;
+    caret-color: #C9A45C;
+}
+[data-theme="noir"] input::placeholder,
+[data-theme="noir"] textarea::placeholder {
+    color: #8F8A82;
+    opacity: 1;
+}
+[data-theme="noir"] input:-webkit-autofill,
+[data-theme="noir"] textarea:-webkit-autofill {
+    -webkit-text-fill-color: #F5F1E8;
+    -webkit-box-shadow: 0 0 0 100px #141416 inset;
+    caret-color: #C9A45C;
+}
+[data-theme="noir"] input:focus-visible,
+[data-theme="noir"] textarea:focus-visible,
+[data-theme="noir"] select:focus-visible {
+    --tw-ring-color: #C9A45C;
+}
+[data-theme="noir"] a:focus-visible,
+[data-theme="noir"] button:focus-visible,
+[data-theme="noir"] [role="button"]:focus-visible {
+    outline: 2px solid #C9A45C;
+    outline-offset: 3px;
+}
+[data-theme="noir"] ::selection { background: #C9A45C; color: #0B0B0C; }
+
+/* Sheets / dialogs rendered in portals sit under <html data-theme>, so they inherit the dark tokens. */
+[data-theme="noir"] [data-slot="sheet-overlay"],
+[data-theme="noir"] [data-state="open"].bg-black\/80 { background-color: rgb(0 0 0 / 0.78); }
+
+/* ── Decorative helpers ── */
+[data-theme="noir"] .noir-grain {
+    background-image:
+        radial-gradient(ellipse at 50% 0%, rgb(201 164 92 / 0.10), transparent 60%),
+        radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 0);
+    background-size: auto, 4px 4px;
+}
+[data-theme="noir"] .noir-vignette {
+    background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgb(0 0 0 / 0.75) 100%);
+}
+[data-theme="noir"] .noir-hairline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #C9A45C 50%, transparent);
+    opacity: 0.55;
+}
+[data-theme="noir"] .noir-link {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
+    padding-bottom: 3px;
+    transition: background-size 0.4s;
+}
+[data-theme="noir"] .noir-link:hover { background-size: 40% 1px; }
+[data-theme="noir"][dir="rtl"] .noir-link,
+[data-theme="noir"]:lang(ar) .noir-link { background-position: 100% 100%; }
+
+/* hero scroll cue */
+[data-theme="noir"] .noir-cue::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 0;
+    width: 3px;
+    height: 10px;
+    margin-inline-start: -1.5px;
+    background: #E8D3A6;
+    border-radius: 2px;
+    animation: noir-cue 2.2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes noir-cue {
+    0% { transform: translateY(0); opacity: 0; }
+    20% { opacity: 1; }
+    80% { transform: translateY(38px); opacity: 0; }
+    100% { transform: translateY(38px); opacity: 0; }
+}
+
+/* marquee pauses on hover/focus */
+[data-theme="noir"] .noir-marquee:hover > div { animation-play-state: paused; }
+
+/* card hover: gold hairline + slow zoom */
+[data-theme="noir"] .noir-card { transition: box-shadow 0.4s, border-color 0.4s; }
+[data-theme="noir"] .noir-card:hover,
+[data-theme="noir"] .noir-card:focus-visible { box-shadow: 0 0 0 1px #C9A45C, 0 18px 40px -22px rgb(201 164 92 / 0.45); }
+[data-theme="noir"] .noir-card:focus-visible { outline: none; box-shadow: 0 0 0 2px #C9A45C; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="noir"] .noir-cue::after { animation: none; opacity: 1; }
+}

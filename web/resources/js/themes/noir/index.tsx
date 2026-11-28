@@ -1,5 +1,19 @@
 import type { Theme } from '../types';
+import NoirFooter from './footer';
+import NoirHeader from './header';
+import NoirHome from './home';
+import { NoirProductCard } from './product-card';
 
-// Placeholder — replaced by the noir theme implementation.
-const theme: Theme = { name: 'noir', label: 'ليلي', description: 'أسود عميق وذهبي فخم', swatches: ['#0B0B0C', '#C9A45C', '#F5F1E8'] };
+/** Black & gold night luxury: deep black, ivory text, gold hairlines and big calligraphic display type. */
+const theme: Theme = {
+    name: 'noir',
+    label: 'ليلي',
+    description: 'أسود عميق وذهبي فخم',
+    swatches: ['#0B0B0C', '#C9A45C', '#F5F1E8'],
+    Home: NoirHome,
+    Header: NoirHeader,
+    Footer: NoirFooter,
+    ProductCard: NoirProductCard,
+};
+
 export default theme;

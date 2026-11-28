@@ -39,8 +39,8 @@ export function ProductVisual({ image, hex, alt, kind = 'khimar', className, eag
         <svg viewBox="0 0 300 400" role="img" aria-label={alt} className={cn('h-full w-full', className)} preserveAspectRatio="xMidYMid slice">
             <defs>
                 <linearGradient id={`bg${id}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#FBF7F1" />
-                    <stop offset="1" stopColor="#F1E8F2" />
+                    <stop offset="0" style={{ stopColor: "var(--color-cream)" }} />
+                    <stop offset="1" style={{ stopColor: "var(--color-plum-100)" }} />
                 </linearGradient>
                 <linearGradient id={`sheen${id}`} x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0" stopColor="#000" stopOpacity="0.18" />
@@ -52,7 +52,7 @@ export function ProductVisual({ image, hex, alt, kind = 'khimar', className, eag
             <circle cx="150" cy="190" r="128" fill="#B8923F" opacity="0.07" />
             <path d={body} fill={fill} stroke="rgba(35,26,37,.12)" strokeWidth="1.5" />
             <path d={body} fill={`url(#sheen${id})`} />
-            <ellipse cx="150" cy="112" rx="24" ry="30" fill="#FBF7F1" opacity="0.92" />
+            <ellipse cx="150" cy="112" rx="24" ry="30" style={{ fill: "var(--color-cream)" }} opacity="0.92" />
             <path d="M118 150q32 26 64 0" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="2" />
         </svg>
     );

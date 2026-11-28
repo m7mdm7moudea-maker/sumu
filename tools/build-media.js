@@ -63,7 +63,7 @@ async function webp(n, name, widths = [1000, 500]) {
             for (const [i, n] of nums.entries()) {
                 const name = `${slug}-${n}`;
                 const sizes = await webp(n, name);
-                manifest.products.push({ product: slug, color: color === 'null' ? null : color, sort: i, path: sizes[1000], thumb: sizes[500] });
+                manifest.products.push({ product: slug, color: color === 'null' ? null : color, sort: (POSTER.has(n) ? 20 : 0) + i, path: sizes[1000], thumb: sizes[500] });
             }
         }
     }

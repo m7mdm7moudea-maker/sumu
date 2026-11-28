@@ -1,5 +1,18 @@
 import type { Theme } from '../types';
+import MinimalProductCard from './card';
+import { MinimalFooter, MinimalHeader } from './chrome';
+import MinimalHome from './home';
 
-// Placeholder — replaced by the minimal theme implementation.
-const theme: Theme = { name: 'minimal', label: 'هادي', description: 'ألوان رملية فاتحة ومساحات واسعة', swatches: ['#F4EFE8', '#D8CBB8', '#3B3530'] };
+/** Serene: sand + linen, hairlines, light type, muted bronze details. */
+const theme: Theme = {
+    name: 'minimal',
+    label: 'هادي',
+    description: 'ألوان رملية فاتحة ومساحات واسعة',
+    swatches: ['#F4EFE8', '#D8CBB8', '#3B3530'],
+    Home: MinimalHome,
+    Header: MinimalHeader,
+    Footer: MinimalFooter,
+    ProductCard: MinimalProductCard,
+};
+
 export default theme;

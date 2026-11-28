@@ -3,28 +3,28 @@
   {
    "product": "khimar-round",
    "color": "زيتي",
-   "sort": 0,
+   "sort": 20,
    "path": "media/khimar-round-13-1000.webp",
    "thumb": "media/khimar-round-13-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "زيتي",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-16-1000.webp",
    "thumb": "media/khimar-round-16-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "زيتي",
-   "sort": 2,
+   "sort": 22,
    "path": "media/khimar-round-15-1000.webp",
    "thumb": "media/khimar-round-15-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "زيتي",
-   "sort": 3,
+   "sort": 23,
    "path": "media/khimar-round-17-1000.webp",
    "thumb": "media/khimar-round-17-500.webp"
   },
@@ -38,14 +38,14 @@
   {
    "product": "khimar-round",
    "color": "بيج",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-23-1000.webp",
    "thumb": "media/khimar-round-23-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "بيج",
-   "sort": 2,
+   "sort": 22,
    "path": "media/khimar-round-34-1000.webp",
    "thumb": "media/khimar-round-34-500.webp"
   },
@@ -66,7 +66,7 @@
   {
    "product": "khimar-round",
    "color": "كافيه",
-   "sort": 2,
+   "sort": 22,
    "path": "media/khimar-round-24-1000.webp",
    "thumb": "media/khimar-round-24-500.webp"
   },
@@ -108,21 +108,21 @@
   {
    "product": "khimar-round",
    "color": "رصاصي",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-38-1000.webp",
    "thumb": "media/khimar-round-38-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "أسود",
-   "sort": 0,
+   "sort": 20,
    "path": "media/khimar-round-21-1000.webp",
    "thumb": "media/khimar-round-21-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "أسود",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-35-1000.webp",
    "thumb": "media/khimar-round-35-500.webp"
   },
@@ -136,21 +136,21 @@
   {
    "product": "khimar-round",
    "color": "أوف وايت",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-18-1000.webp",
    "thumb": "media/khimar-round-18-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "برجاندي",
-   "sort": 0,
+   "sort": 20,
    "path": "media/khimar-round-22-1000.webp",
    "thumb": "media/khimar-round-22-500.webp"
   },
   {
    "product": "khimar-round",
    "color": "برجاندي",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-39-1000.webp",
    "thumb": "media/khimar-round-39-500.webp"
   },
@@ -178,7 +178,7 @@
   {
    "product": "khimar-round",
    "color": "لافندر",
-   "sort": 1,
+   "sort": 21,
    "path": "media/khimar-round-20-1000.webp",
    "thumb": "media/khimar-round-20-500.webp"
   },
@@ -199,7 +199,7 @@
   {
    "product": "khimar-round",
    "color": "بيبي روز",
-   "sort": 2,
+   "sort": 22,
    "path": "media/khimar-round-19-1000.webp",
    "thumb": "media/khimar-round-19-500.webp"
   },
