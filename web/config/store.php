@@ -12,7 +12,8 @@ return [
     'pixel_id' => env('FB_PIXEL_ID'),
     // Max quantity per order line, to block junk orders.
     'max_qty' => 10,
-    // Storefront design: royal | edition | noir. The switcher lets the client compare.
+    // Storefront design: royal | edition | noir — picked in the dashboard. The visitor switcher is off
+    // unless the owner turns it on from the dashboard (settings → design).
     'theme' => env('STORE_THEME', 'royal'),
-    'theme_switcher' => (bool) env('STORE_THEME_SWITCHER', true),
+    'theme_switcher' => (bool) env('STORE_THEME_SWITCHER', false),
 ];

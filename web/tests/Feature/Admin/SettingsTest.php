@@ -6,6 +6,7 @@ use App\Models\Governorate;
 use App\Models\ProductVariant;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\StoreSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -56,6 +57,14 @@ class SettingsTest extends TestCase
         // switcher is off: guests can't override via query or cookie
         $this->get('/?theme=noir')->assertSee('data-theme="edition"', false);
         $this->withCookie('theme', 'noir')->get('/')->assertSee('data-theme="edition"', false);
+    }
+
+    public function test_switcher_is_off_for_guests_by_default(): void
+    {
+        config(['store.theme_switcher' => false]);
+
+        $this->assertFalse(StoreSettings::themeSwitcher());
+        $this->get('/?theme=noir')->assertSee('data-theme="royal"', false)->assertCookieMissing('theme');
     }
 
     public function test_guests_can_override_when_the_switcher_is_on(): void
