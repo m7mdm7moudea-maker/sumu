@@ -16,7 +16,7 @@ export default function NoirFooter({ store }: ChromeProps) {
     const chip = 'grid size-10 place-items-center rounded-[4px] border border-[#C9A45C]/40 text-[#E8D3A6]';
 
     return (
-        <footer className="mt-24 bg-black text-[#A7A29A]">
+        <footer className="mt-24 bg-[#1A0A21] text-[#BCAAC2]">
             <div className="noir-hairline" />
             <div className="mx-auto max-w-4xl px-6 pt-14 pb-8">
                 <div className="flex flex-col items-center text-center">
@@ -62,7 +62,7 @@ export default function NoirFooter({ store }: ChromeProps) {
                 </div>
 
                 <div className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-[rgb(201_164_92/0.2)] pt-6 sm:flex-row sm:justify-between">
-                    <p className="text-[11px] text-[#8F8A82]">
+                    <p className="text-[11px] text-[#9E8AA6]">
                         © {new Date().getFullYear()} SUMU · {t('كل الحقوق محفوظة')}
                     </p>
                     <div className="flex items-center gap-2">

@@ -122,10 +122,10 @@ const hero: SectionDef<HeroProps> = {
         const { isRtl } = useI18n();
         const img = photo(p.image, '100vw');
         return (
-            <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-black text-[#F5F1E8]">
+            <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-[#1A0A21] text-[#F5F1E8]">
                 {img.src && <img {...img} alt={tr(p.imageAlt)} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_20%] brightness-[0.62] contrast-[1.05]" />}
                 <div className="noir-vignette absolute inset-0 -z-10" />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0B0B0C] via-[#0B0B0C]/45 to-black/40" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1A0A21] via-[#1A0A21]/45 to-[#1A0A21]/40" />
 
                 <div className="mx-auto w-full max-w-6xl px-6 pt-40 pb-44 text-center md:pb-36 md:text-start">
                     <div className="animate-rise">
@@ -138,7 +138,7 @@ const hero: SectionDef<HeroProps> = {
                         {tr(p.subtitle) && <p className="mx-auto mt-5 max-w-md text-[16px] leading-relaxed text-[#D6D1C6] md:mx-0">{tr(p.subtitle)}</p>}
                         <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
                             {tr(p.cta1) && p.cta1Href && (
-                                <SmartLink href={p.cta1Href} className="bg-gold-gradient inline-flex h-14 items-center gap-2 rounded-[4px] px-8 text-[16px] font-bold text-[#0B0B0C] transition active:scale-95">
+                                <SmartLink href={p.cta1Href} className="bg-gold-gradient inline-flex h-14 items-center gap-2 rounded-[4px] px-8 text-[16px] font-bold text-[#1A0A21] transition active:scale-95">
                                     {tr(p.cta1)} <ArrowLeft className="size-5 ltr:rotate-180" />
                                 </SmartLink>
                             )}
@@ -185,7 +185,7 @@ const marquee: SectionDef<{ items: { text: Bi }[] }> = {
         const m = p.items.map((x) => tr(x.text)).filter(Boolean);
         if (m.length === 0) return null;
         return (
-            <div id="marquee" className="noir-marquee overflow-hidden border-y border-[rgb(201_164_92/0.35)] bg-black py-3.5" aria-label={m.join(' · ')}>
+            <div id="marquee" className="noir-marquee overflow-hidden border-y border-[rgb(201_164_92/0.35)] bg-[#1A0A21] py-3.5" aria-label={m.join(' · ')}>
                 <div className="animate-marquee flex w-max gap-10 whitespace-nowrap ltr:[animation-direction:reverse]" aria-hidden>
                     {[...m, ...m, ...m, ...m].map((x, i) => (
                         <span key={i} className="font-display flex items-center gap-10 text-[15px] font-semibold text-[#C9A45C]">
@@ -289,7 +289,7 @@ const colors: SectionDef<{ eyebrow: Bi; title: Bi }> = {
                             className="group relative aspect-[3/4.4] w-[72%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[rgb(201_164_92/0.2)] transition hover:ring-[#C9A45C] focus-visible:ring-2 focus-visible:ring-[#C9A45C] sm:w-72"
                         >
                             <img src={c.image} alt={c.color} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A21] via-[#1A0A21]/10 to-transparent" />
                             <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
                                 <span className="font-display text-[26px] leading-none font-bold text-[#F5F1E8]">{c.color}</span>
                                 <span className="mb-0.5 size-5 shrink-0 rounded-full ring-1 ring-[#E8D3A6]/80 ring-offset-2 ring-offset-black" style={{ backgroundColor: c.hex ?? '#ccc' }} />
@@ -338,7 +338,7 @@ const fabric: SectionDef<FabricProps> = {
         const img = photo(p.image, '(min-width: 768px) 50vw, 100vw');
         return (
             <section className="mx-auto max-w-6xl px-5 pt-24">
-                <div className="grid overflow-hidden rounded-[4px] border border-[rgb(201_164_92/0.3)] bg-[#141416] md:grid-cols-2">
+                <div className="grid overflow-hidden rounded-[4px] border border-[rgb(201_164_92/0.3)] bg-[#24102C] md:grid-cols-2">
                     {img.src && <img {...img} alt={tr(p.imageAlt)} loading="lazy" className="h-80 w-full object-cover md:h-full md:min-h-[520px]" />}
                     <div className={`noir-grain relative p-7 md:p-12 ${img.src ? '' : 'md:col-span-2'}`}>
                         {tr(p.eyebrow) && <Eyebrow>{tr(p.eyebrow)}</Eyebrow>}
@@ -445,7 +445,7 @@ const lookbook: SectionDef<LookbookProps> = {
                                     loading="lazy"
                                     className="h-full w-full object-cover transition duration-1000 group-hover:scale-105"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A21]/70 via-transparent to-transparent" />
                                 {l.href && tr(p.badge) && <span className="noir-link absolute bottom-4 start-4 text-[13px] font-semibold text-[#E8D3A6]">{tr(p.badge)}</span>}
                             </>
                         );
@@ -555,11 +555,11 @@ const steps: SectionDef<StepsProps> = {
                 <SectionHead center eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
                 <ol className="grid gap-px overflow-hidden rounded-[4px] border border-[rgb(201_164_92/0.3)] bg-[rgb(201_164_92/0.3)] md:grid-cols-3">
                     {p.steps.map((s, i) => (
-                        <li key={i} className="flex items-center gap-5 bg-[#0B0B0C] p-6 md:flex-col md:items-start md:gap-4 md:p-8">
+                        <li key={i} className="flex items-center gap-5 bg-[#1A0A21] p-6 md:flex-col md:items-start md:gap-4 md:p-8">
                             <span className="noir-num text-gold-gradient text-[64px] leading-none font-semibold md:text-[88px]">{i + 1}</span>
                             <div>
                                 <p className="font-display text-[20px] font-semibold text-[#F5F1E8]">{tr(s.title)}</p>
-                                <p className="mt-1 text-sm leading-relaxed text-[#A7A29A]">{tr(s.body)}</p>
+                                <p className="mt-1 text-sm leading-relaxed text-[#BCAAC2]">{tr(s.body)}</p>
                             </div>
                         </li>
                     ))}

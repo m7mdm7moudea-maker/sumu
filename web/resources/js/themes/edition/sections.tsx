@@ -536,7 +536,7 @@ const looks: SectionDef<LooksProps> = {
                         {p.looks.map((l, i) => (
                             <Link key={i} href={route('product', { product: l.product, c: l.color })} className="group relative block w-[64vw] max-w-[340px] shrink-0 overflow-hidden rounded-2xl">
                                 <img {...imgAttrs(l.image, '340px')} alt={tr(p.alt)} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105" />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A21]/70 via-transparent to-transparent" />
                                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white">
                                     <div>
                                         <p className="ed-num text-[var(--ed-gold)]">{pad(i + 1)}</p>

@@ -1,33 +1,33 @@
-/* ───────────────────────── noir — black & gold night luxury ─────────────────────────
+/* ───────────────────────── noir — deep plum & gold night luxury ─────────────────────────
    Every rule is scoped under [data-theme="noir"]. The light brand tokens are remapped so the shared
-   pages (product, checkout, thanks, category) read correctly on black:
+   pages (product, checkout, thanks, category) read correctly on deep plum:
      plum-900/950 → ivory (headings, input text)   plum-700/600/500 → gold (primary buttons, links, rings)
-     plum-100/50 → charcoal surfaces               ivory/cream → black/charcoal surfaces
+     plum-100/50 → plum surfaces                  ivory/cream → deep plum surfaces
 */
 html[data-theme="noir"] {
     color-scheme: dark;
 
-    --background: #0B0B0C;
+    --background: #1A0A21;
     --foreground: #F5F1E8;
-    --card: #141416;
+    --card: #24102C;
     --card-foreground: #F5F1E8;
-    --popover: #141416;
+    --popover: #24102C;
     --popover-foreground: #F5F1E8;
     --primary: #C9A45C;
-    --primary-foreground: #0B0B0C;
-    --secondary: #1C1C1F;
+    --primary-foreground: #1A0A21;
+    --secondary: #2E1638;
     --secondary-foreground: #F5F1E8;
-    --muted: #1C1C1F;
-    --muted-foreground: #A7A29A;
-    --accent: #1C1C1F;
+    --muted: #2E1638;
+    --muted-foreground: #BCAAC2;
+    --accent: #2E1638;
     --accent-foreground: #E8D3A6;
     --destructive: #EF7B73;
-    --destructive-foreground: #0B0B0C;
-    --border: #2A2A2E;
-    --input: #3A3A3F;
+    --destructive-foreground: #1A0A21;
+    --border: #3F2249;
+    --input: #4E2D5A;
     --ring: #C9A45C;
     --radius: 0.25rem;
-    --sidebar-background: #141416;
+    --sidebar-background: #24102C;
 
     /* brand scales */
     --color-plum-950: #F5F1E8;
@@ -37,20 +37,20 @@ html[data-theme="noir"] {
     --color-plum-600: #D4B16A;
     --color-plum-500: #C9A45C;
     --color-plum-300: #6B5A35;
-    --color-plum-100: #1F1D18;
-    --color-plum-50: #1A1710;
-    --color-gold-100: #2A2314;
+    --color-plum-100: #2A1530;
+    --color-plum-50: #22102A;
+    --color-gold-100: #33203A;
     --color-gold-600: #D4B16A;
     --color-gold-700: #B8914A;
-    --color-ivory: #0B0B0C;
-    --color-cream: #141416;
+    --color-ivory: #1A0A21;
+    --color-cream: #24102C;
     --color-ink: #F5F1E8;
 
     --noir-gold: #C9A45C;
     --noir-gold-soft: #E8D3A6;
     --noir-line: rgb(201 164 92 / 0.28);
 
-    background-color: #0B0B0C;
+    background-color: #1A0A21;
     color: #F5F1E8;
 }
 
@@ -86,17 +86,17 @@ html[data-theme="noir"] {
 [data-theme="noir"] .divide-black\/5 > :not(:last-child) { border-color: rgb(201 164 92 / 0.16); }
 [data-theme="noir"] .shadow-plum-900\/20 { --tw-shadow-color: rgb(201 164 92 / 0.28); }
 
-/* Primary actions: gold fill + black text (the shared pages use bg-plum-700 text-white) */
+/* Primary actions: gold fill + deep plum text (the shared pages use bg-plum-700 text-white) */
 [data-theme="noir"] .bg-plum-700.text-white,
 [data-theme="noir"] .bg-gold-500.text-white,
 [data-theme="noir"] .bg-primary.text-primary-foreground {
-    color: #0B0B0C;
+    color: #1A0A21;
 }
 [data-theme="noir"] .bg-plum-700 {
     background-image: linear-gradient(100deg, #D9BC7E 0%, #C9A45C 50%, #B08A45 100%);
 }
 [data-theme="noir"] .bg-plum-700.rounded-full { border-radius: 4px; }
-[data-theme="noir"] .bg-plum-700:disabled { background-image: none; background-color: #3A3A3F; color: #A7A29A; }
+[data-theme="noir"] .bg-plum-700:disabled { background-image: none; background-color: #4E2D5A; color: #BCAAC2; }
 
 /* Square-ish corners on the shared pages */
 [data-theme="noir"] .rounded-3xl,
@@ -107,7 +107,7 @@ html[data-theme="noir"] {
     border-radius: 6px;
 }
 [data-theme="noir"] .bg-white\/90,
-[data-theme="noir"] .bg-white\/85 { background-color: rgb(11 11 12 / 0.85); color: #F5F1E8; }
+[data-theme="noir"] .bg-white\/85 { background-color: rgb(26 10 33 / 0.85); color: #F5F1E8; }
 
 /* Form fields: dark, ivory text, legible placeholder, gold focus */
 [data-theme="noir"] input,
@@ -118,13 +118,13 @@ html[data-theme="noir"] {
 }
 [data-theme="noir"] input::placeholder,
 [data-theme="noir"] textarea::placeholder {
-    color: #8F8A82;
+    color: #9E8AA6;
     opacity: 1;
 }
 [data-theme="noir"] input:-webkit-autofill,
 [data-theme="noir"] textarea:-webkit-autofill {
     -webkit-text-fill-color: #F5F1E8;
-    -webkit-box-shadow: 0 0 0 100px #141416 inset;
+    -webkit-box-shadow: 0 0 0 100px #24102C inset;
     caret-color: #C9A45C;
 }
 [data-theme="noir"] input:focus-visible,
@@ -138,11 +138,11 @@ html[data-theme="noir"] {
     outline: 2px solid #C9A45C;
     outline-offset: 3px;
 }
-[data-theme="noir"] ::selection { background: #C9A45C; color: #0B0B0C; }
+[data-theme="noir"] ::selection { background: #C9A45C; color: #1A0A21; }
 
 /* Sheets / dialogs rendered in portals sit under <html data-theme>, so they inherit the dark tokens. */
 [data-theme="noir"] [data-slot="sheet-overlay"],
-[data-theme="noir"] [data-state="open"].bg-black\/80 { background-color: rgb(0 0 0 / 0.78); }
+[data-theme="noir"] [data-state="open"].bg-[#1A0A21]\/80 { background-color: rgb(26 10 33 / 0.78); }
 
 /* ── Decorative helpers ── */
 [data-theme="noir"] .noir-grain {
@@ -152,7 +152,7 @@ html[data-theme="noir"] {
     background-size: auto, 4px 4px;
 }
 [data-theme="noir"] .noir-vignette {
-    background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgb(0 0 0 / 0.75) 100%);
+    background: radial-gradient(ellipse at 50% 40%, transparent 35%, rgb(26 10 33 / 0.75) 100%);
 }
 [data-theme="noir"] .noir-hairline {
     height: 1px;

@@ -25,21 +25,21 @@ export function NoirProductCard({ product, eager, className }: { product: Produc
                 {product.image2 && (
                     <img src={product.image2} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-700 group-hover:opacity-100" />
                 )}
-                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#1A0A21]/70 to-transparent" />
                 {product.is_offer && (
-                    <span className="bg-gold-gradient absolute top-2.5 start-2.5 rounded-[2px] px-2.5 py-1 text-[11px] font-bold text-[#0B0B0C]">{t('عرض خاص')}</span>
+                    <span className="bg-gold-gradient absolute top-2.5 start-2.5 rounded-[2px] px-2.5 py-1 text-[11px] font-bold text-[#1A0A21]">{t('عرض خاص')}</span>
                 )}
-                <span className="absolute bottom-2.5 start-2.5 rounded-[2px] bg-black/70 px-2 py-1 text-[11px] font-medium text-[#E8D3A6] backdrop-blur">
+                <span className="absolute bottom-2.5 start-2.5 rounded-[2px] bg-[#1A0A21]/70 px-2 py-1 text-[11px] font-medium text-[#E8D3A6] backdrop-blur">
                     {t(':count لون', { count: product.colors.length })}
                 </span>
-                {!product.available && <span className="absolute inset-0 grid place-items-center bg-black/65 text-sm font-semibold text-[#F5F1E8]">{t('نفدت الكمية')}</span>}
+                {!product.available && <span className="absolute inset-0 grid place-items-center bg-[#1A0A21]/65 text-sm font-semibold text-[#F5F1E8]">{t('نفدت الكمية')}</span>}
             </div>
             <div className="pt-3">
                 <h3 className="font-display text-[16px] leading-snug font-semibold text-[#F5F1E8] md:text-[18px]">{product.name}</h3>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                     <span className="text-[15px] font-semibold text-[#D9BC7E] [font-variant-numeric:lining-nums]">
                         {money(product.price)}
-                        {product.compare_at_price && <span className="ms-2 text-xs font-normal text-[#A7A29A] line-through">{money(product.compare_at_price)}</span>}
+                        {product.compare_at_price && <span className="ms-2 text-xs font-normal text-[#BCAAC2] line-through">{money(product.compare_at_price)}</span>}
                     </span>
                     <ColorDots colors={product.colors} max={4} />
                 </div>

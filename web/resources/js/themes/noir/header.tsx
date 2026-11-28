@@ -28,7 +28,7 @@ export default function NoirHeader({ store, overlay, scrolled, bagCount }: Chrom
             className={cn(
                 'top-0 z-40 transition-[background-color,backdrop-filter,border-color] duration-300',
                 overlay ? 'fixed inset-x-0' : 'sticky',
-                solid ? 'border-b border-[rgb(201_164_92/0.2)] bg-[#0B0B0C]/90 backdrop-blur-xl' : 'border-b border-transparent bg-gradient-to-b from-black/60 to-transparent',
+                solid ? 'border-b border-[rgb(201_164_92/0.2)] bg-[#1A0A21]/90 backdrop-blur-xl' : 'border-b border-transparent bg-gradient-to-b from-[#1A0A21]/60 to-transparent',
             )}
         >
             <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-3">
@@ -37,7 +37,7 @@ export default function NoirHeader({ store, overlay, scrolled, bagCount }: Chrom
                         <SheetTrigger className={iconBtn} aria-label={t('القائمة')}>
                             <Menu className="size-6" strokeWidth={1.5} />
                         </SheetTrigger>
-                        <SheetContent side={isRtl ? 'right' : 'left'} className="flex w-[86%] max-w-sm flex-col gap-0 border-0 bg-[#0B0B0C] p-0 text-[#F5F1E8]">
+                        <SheetContent side={isRtl ? 'right' : 'left'} className="flex w-[86%] max-w-sm flex-col gap-0 border-0 bg-[#1A0A21] p-0 text-[#F5F1E8]">
                             <SheetTitle className="sr-only">{t('القائمة')}</SheetTitle>
                             <div className="noir-grain flex flex-col items-center px-6 pt-10 pb-7">
                                 <Logo variant="stacked" className="h-24" />
@@ -86,7 +86,7 @@ export default function NoirHeader({ store, overlay, scrolled, bagCount }: Chrom
                     <Link href={route('checkout')} className={cn(iconBtn, 'relative')} aria-label={t('الشنطة (:count)', { count: bagCount })}>
                         <ShoppingBag className="size-6" strokeWidth={1.5} />
                         {bagCount > 0 && (
-                            <span className="bg-gold-gradient absolute top-1 end-0.5 grid min-w-5 place-items-center rounded-full px-1 text-[11px] leading-5 font-bold text-[#0B0B0C]">{bagCount}</span>
+                            <span className="bg-gold-gradient absolute top-1 end-0.5 grid min-w-5 place-items-center rounded-full px-1 text-[11px] leading-5 font-bold text-[#1A0A21]">{bagCount}</span>
                         )}
                     </Link>
                 </div>

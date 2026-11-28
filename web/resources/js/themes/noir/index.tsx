@@ -9,7 +9,7 @@ const theme: Theme = {
     name: 'noir',
     label: 'ليلي',
     description: 'أسود عميق وذهبي فخم',
-    swatches: ['#0B0B0C', '#C9A45C', '#F5F1E8'],
+    swatches: ['#1A0A21', '#C9A45C', '#F5F1E8'],
     sections: noirSections,
     defaultLayout: noirDefaultLayout,
     HomeShell: NoirShell,
