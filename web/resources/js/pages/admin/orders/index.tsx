@@ -10,7 +10,7 @@ import { cairoDate, money, waLink } from '@/lib/admin';
 import { useCan } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
-import { BadgePercent, Download, MessageCircle, Phone, Printer } from 'lucide-react';
+import { BadgePercent, Download, MessageCircle, Pencil, Phone, Printer } from 'lucide-react';
 import { useState } from 'react';
 
 interface OrderRow {
@@ -89,9 +89,10 @@ export default function OrdersIndex({ orders, filters, sort, statuses, sources, 
 
     const contactButtons = (o: OrderRow, labelled: boolean) => (
         <>
-            <Button asChild size={labelled ? 'sm' : 'icon'} variant="outline" className={labelled ? undefined : 'size-9'}>
-                <a href={`tel:${o.phone}`} aria-label={`اتصال بـ ${o.customer_name}`}>
-                    <Phone /> {labelled && 'اتصال'}
+            {/* the phone number sits right next to it on the card, so the call button is icon-only everywhere */}
+            <Button asChild size="icon" variant="outline" className={labelled ? 'size-8' : 'size-9'}>
+                <a href={`tel:${o.phone}`} aria-label={`اتصال بـ ${o.customer_name}`} title="اتصال">
+                    <Phone />
                 </a>
             </Button>
             <Button asChild size={labelled ? 'sm' : 'icon'} variant="outline" className={labelled ? undefined : 'size-9'}>
@@ -99,6 +100,13 @@ export default function OrdersIndex({ orders, filters, sort, statuses, sources, 
                     <MessageCircle /> {labelled && 'واتساب'}
                 </a>
             </Button>
+            {can('orders.edit') && (
+                <Button asChild size="icon" variant="outline" className={labelled ? 'size-8' : 'size-9'}>
+                    <Link href={route('admin.orders.edit', o.id)} aria-label={`تعديل طلب ${o.invoice_no}`} title="تعديل">
+                        <Pencil />
+                    </Link>
+                </Button>
+            )}
         </>
     );
 

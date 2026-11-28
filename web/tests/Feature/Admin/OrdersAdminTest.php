@@ -290,6 +290,30 @@ class OrdersAdminTest extends TestCase
         $this->get(route('admin.customers.index', ['q' => 'سلمى']))->assertOk()->assertInertia(fn (Assert $p) => $p->has('customers.data', 1));
     }
 
+    public function test_customer_contact_data_can_be_edited_and_a_new_number_unconfirms_the_account(): void
+    {
+        $order = $this->makeOrder();
+        $customer = Customer::findOrFail($order->customer_id);
+        $customer->forceFill(['phone_verified_at' => now(), 'verify_code' => '123456'])->save();
+        $other = Customer::create(['name' => 'منى', 'phone' => '01099999999']);
+
+        $data = ['name' => 'سلمى علي حسن', 'phone' => '01112345678', 'phone_alt' => '', 'governorate_id' => $this->cairo->id, 'address' => 'التجمع الخامس'];
+        $this->put(route('admin.customers.update', $customer), $data)->assertSessionHasNoErrors();
+        $customer->refresh();
+        $this->assertSame('سلمى علي حسن', $customer->name);
+        $this->assertNotNull($customer->phone_verified_at, 'same number keeps the confirmation');
+
+        $this->put(route('admin.customers.update', $customer), [...$data, 'phone' => $other->phone])->assertSessionHasErrors('phone');
+        $this->put(route('admin.customers.update', $customer), [...$data, 'phone' => '+20 122 000 1111'])->assertSessionHasNoErrors();
+        $customer->refresh();
+        $this->assertSame('01220001111', $customer->phone);
+        $this->assertNull($customer->phone_verified_at);
+        $this->assertNull($customer->verify_code);
+
+        $this->as('data_entry');
+        $this->put(route('admin.customers.update', $customer), $data)->assertForbidden();
+    }
+
     public function test_customer_paid_total_counts_collected_orders_and_live_deposits_only(): void
     {
         $collected = $this->makeOrder();

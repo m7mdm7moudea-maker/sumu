@@ -32,7 +32,13 @@ export default function UserForm({ user, roles, permission_groups }: Props) {
     const toggleRole = (name: string, on: boolean) => form.setData('roles', on ? [...form.data.roles, name] : form.data.roles.filter((r) => r !== name));
 
     return (
-        <AdminLayout title={user ? 'تعديل مستخدم' : 'مستخدم جديد'}>
+        <AdminLayout
+            title={user ? 'تعديل مستخدم' : 'مستخدم جديد'}
+            breadcrumbs={[
+                { title: 'المستخدمين', href: route('admin.users.index', {}, false) },
+                { title: user ? user.name : 'مستخدم جديد', href: '#' },
+            ]}
+        >
             <Link href={route('admin.users.index')} className="text-muted-foreground flex items-center gap-1 text-sm">
                 <ArrowRight className="size-4" />
                 المستخدمين

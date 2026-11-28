@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Admin\CustomerInsights;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PlaceOrderRequest;
+use Illuminate\Validation\Rule;
 use App\Models\Customer;
 use App\Models\Governorate;
 use App\Models\Order;
@@ -88,6 +90,7 @@ class CustomerController extends Controller
                 'phone' => $customer->phone,
                 'phone_alt' => $customer->phone_alt,
                 'governorate' => $customer->governorate?->name,
+                'governorate_id' => $customer->governorate_id,
                 'address' => $customer->address,
                 'notes' => $customer->notes ?? '',
                 'created_at' => $customer->created_at->toIso8601String(),
@@ -106,6 +109,8 @@ class CustomerController extends Controller
                 'created_at' => $o->created_at->toIso8601String(),
             ]),
             'statuses' => Order::STATUSES,
+            'can_edit' => $request->user()->can('orders.edit'),
+            'governorates' => Governorate::orderBy('sort')->orderBy('id')->get(['id', 'name']),
             // storefront account (phone + password); code/actions only for staff who manage accounts
             'account' => [
                 'exists' => $customer->hasAccount(),
@@ -119,6 +124,40 @@ class CustomerController extends Controller
             // one-time: the temporary password just created + its ready WhatsApp message
             'account_message' => $request->session()->get('account_message'),
         ]);
+    }
+
+    /** Contact data. A changed number un-confirms the storefront account: the old confirmation was for another phone. */
+    public function update(Request $request, Customer $customer)
+    {
+        $request->merge([
+            'phone' => PlaceOrderRequest::normalizePhone($request->input('phone')),
+            'phone_alt' => PlaceOrderRequest::normalizePhone($request->input('phone_alt')),
+        ]);
+        $mobile = ['regex:/^01[0125]\d{8}$/'];
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:80'],
+            'phone' => ['required', ...$mobile, Rule::unique('customers', 'phone')->ignore($customer->id)],
+            'phone_alt' => ['nullable', ...$mobile, 'different:phone'],
+            'governorate_id' => ['nullable', Rule::exists('governorates', 'id')],
+            'address' => ['nullable', 'string', 'max:300'],
+        ], [
+            'name.required' => 'اكتبي اسم العميلة.',
+            'name.min' => 'الاسم قصير.',
+            'phone.required' => 'رقم الموبايل مطلوب.',
+            'phone.regex' => 'رقم الموبايل غير صحيح. مثال: 01012345678',
+            'phone.unique' => 'الرقم ده مسجّل لعميلة تانية.',
+            'phone_alt.regex' => 'رقم الموبايل الإضافي غير صحيح.',
+            'phone_alt.different' => 'الرقم الإضافي لازم يكون مختلف عن الأساسي.',
+        ]);
+
+        $customer->fill($data);
+        if ($customer->isDirty('phone')) {
+            $customer->phone_verified_at = null;
+            $customer->verify_code = null;
+        }
+        $customer->save();
+
+        return back()->with('success', 'تم حفظ بيانات العميلة.');
     }
 
     public function updateNotes(Request $request, Customer $customer)

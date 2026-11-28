@@ -15,7 +15,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
     return (
         <header className="border-sidebar-border/50 bg-background/90 sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur md:h-16 md:px-4 md:rounded-t-xl">
             <SidebarTrigger className="size-10 shrink-0" aria-label="القائمة" />
-            <div className="min-w-0 flex-1 truncate">
+            <div className="min-w-0 flex-1 overflow-hidden">
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             </div>
             {canSearch && <GlobalSearch />}

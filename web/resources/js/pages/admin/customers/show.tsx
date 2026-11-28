@@ -1,13 +1,28 @@
+import { Field, nativeSelectClass } from '@/components/admin/field';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import AdminLayout from '@/layouts/admin-layout';
 import { cairoDate, money, waLink } from '@/lib/admin';
 import { Link, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, BadgeCheck, Copy, KeyRound, MessageCircle, Phone, UserRound } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Copy, KeyRound, MessageCircle, Pencil, Phone, UserRound } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 interface Props {
-    customer: { id: number; name: string; phone: string; phone_alt: string | null; governorate: string | null; address: string | null; notes: string; created_at: string };
+    customer: {
+        id: number;
+        name: string;
+        phone: string;
+        phone_alt: string | null;
+        governorate: string | null;
+        governorate_id: number | null;
+        address: string | null;
+        notes: string;
+        created_at: string;
+    };
+    can_edit: boolean;
+    governorates: { id: number; name: string }[];
     stats: { orders_count: number; returns_count: number; spent: number; risky: boolean };
     orders: { id: number; invoice_no: number; status: string; total: number; created_at: string }[];
     statuses: Record<string, string>;
@@ -25,7 +40,8 @@ interface Props {
 
 const n = (v: number) => v.toLocaleString('ar-EG-u-nu-latn');
 
-export default function CustomerShow({ customer, stats, orders, statuses, account, account_message }: Props) {
+export default function CustomerShow({ customer, stats, orders, statuses, account, account_message, can_edit, governorates }: Props) {
+    const [editing, setEditing] = useState(false);
     const form = useForm({ notes: customer.notes });
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -40,14 +56,25 @@ export default function CustomerShow({ customer, stats, orders, statuses, accoun
                 { title: customer.name, href: '#' },
             ]}
         >
-            <div>
-                <h1 className="text-xl font-bold">{customer.name}</h1>
-                <p dir="ltr" className="text-muted-foreground text-start text-sm tabular-nums">
-                    {customer.phone}
-                    {customer.phone_alt && ` / ${customer.phone_alt}`}
-                </p>
-                <p className="mt-1 text-sm">{[customer.governorate, customer.address].filter(Boolean).join(' — ')}</p>
-            </div>
+            {editing ? (
+                <ContactForm customer={customer} governorates={governorates} onDone={() => setEditing(false)} />
+            ) : (
+                <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                        <h1 className="text-xl font-bold">{customer.name}</h1>
+                        <p dir="ltr" className="text-muted-foreground text-start text-sm tabular-nums">
+                            {customer.phone}
+                            {customer.phone_alt && ` / ${customer.phone_alt}`}
+                        </p>
+                        <p className="mt-1 text-sm">{[customer.governorate, customer.address].filter(Boolean).join(' — ')}</p>
+                    </div>
+                    {can_edit && (
+                        <Button type="button" variant="outline" size="sm" className="h-10 shrink-0" onClick={() => setEditing(true)}>
+                            <Pencil /> تعديل
+                        </Button>
+                    )}
+                </div>
+            )}
 
             {stats.risky && (
                 <p role="alert" className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-medium text-red-900">
@@ -122,6 +149,58 @@ export default function CustomerShow({ customer, stats, orders, statuses, accoun
                 </ul>
             </section>
         </AdminLayout>
+    );
+}
+
+/** Name, numbers, governorate and address. Changing the main number un-confirms her storefront account. */
+function ContactForm({ customer, governorates, onDone }: { customer: Props['customer']; governorates: Props['governorates']; onDone: () => void }) {
+    const { data, setData, put, processing, errors } = useForm({
+        name: customer.name,
+        phone: customer.phone,
+        phone_alt: customer.phone_alt ?? '',
+        governorate_id: customer.governorate_id ?? ('' as number | ''),
+        address: customer.address ?? '',
+    });
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        put(route('admin.customers.update', customer.id), { preserveScroll: true, onSuccess: onDone });
+    };
+
+    return (
+        <form onSubmit={submit} className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
+            <h2 className="text-sm font-semibold">تعديل بيانات العميلة</h2>
+            <Field label="الاسم" error={errors.name}>
+                <Input value={data.name} onChange={(e) => setData('name', e.target.value)} maxLength={80} className="h-11" />
+            </Field>
+            <Field label="رقم الموبايل" error={errors.phone}>
+                <Input dir="ltr" inputMode="tel" value={data.phone} onChange={(e) => setData('phone', e.target.value)} className="h-11 text-start" />
+            </Field>
+            {data.phone !== customer.phone && <p className="-mt-1 text-xs text-amber-700">تغيير الرقم بيلغي تأكيد رقم حسابها على الموقع.</p>}
+            <Field label="رقم تاني (اختياري)" error={errors.phone_alt}>
+                <Input dir="ltr" inputMode="tel" value={data.phone_alt} onChange={(e) => setData('phone_alt', e.target.value)} className="h-11 text-start" />
+            </Field>
+            <Field label="المحافظة" error={errors.governorate_id}>
+                <select value={data.governorate_id} onChange={(e) => setData('governorate_id', e.target.value ? Number(e.target.value) : '')} className={cn(nativeSelectClass, 'h-11')}>
+                    <option value="">—</option>
+                    {governorates.map((g) => (
+                        <option key={g.id} value={g.id}>
+                            {g.name}
+                        </option>
+                    ))}
+                </select>
+            </Field>
+            <Field label="العنوان" error={errors.address}>
+                <Input value={data.address} onChange={(e) => setData('address', e.target.value)} maxLength={300} className="h-11" />
+            </Field>
+            <div className="flex gap-2">
+                <Button type="submit" disabled={processing} className="bg-plum-700 hover:bg-plum-800 h-11 flex-1 text-white">
+                    حفظ
+                </Button>
+                <Button type="button" variant="outline" className="h-11" onClick={onDone}>
+                    إلغاء
+                </Button>
+            </div>
+        </form>
     );
 }
 

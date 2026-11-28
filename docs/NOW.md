@@ -6,6 +6,9 @@
 ## الخطوة الجاية
 **SEO** (بند 1 في "الجاي"): HTML مبدئي غني أو Inertia SSR، `sitemap.xml` بـ hreflang، `robots.txt`، JSON-LD (Organization / Product+Offer / BreadcrumbList)، `llms.txt`، canonical، alt للصور. اعرض خطة مختصرة بالعربي على صاحب المشروع قبل التنفيذ.
 
+**آخر حاجة اتعملت (2026-11-28):** الداشبورد: breadcrumb موحّد في كل الصفحات (بيبدأ دايمًا بأيقونة الرئيسية، وعلى الموبايل بيظهر الأب والصفحة بس، وبيتنقل بـ Inertia) في `components/breadcrumbs.tsx`. تعديل بيانات العميلة (`PUT admin/customers/{id}` بصلاحية `orders.edit`؛ تغيير الرقم بيلغي تأكيد حسابها). زرار تعديل مباشر في كل صف في قايمة الطلبات.
+**مستني رأي صاحب المشروع:** المساحة الفاضية فوق قوس الغلاف في ثيم "إصدار" (`themes/edition/cover.tsx`) — القوس عرضه محدود بعرض الموبايل فبيقصر، والمحتوى محطوط تحت.
+
 ## الجاي بالترتيب
 1. SEO (فوق).
 2. وضع الصيانة/الإعداد + صفحة "قريبًا" + رسايل منبثقة (popups) بتاخد شكل الثيم المفعّل، وبتستخدم نفس المحرر المرئي.
@@ -24,7 +27,7 @@
 
 ## التشغيل
 - preview اسمه `sumu` في `.claude/launch.json` (Laravel على 8000 + Vite). شوف الأول لو شغال: `Get-NetTCPConnection -LocalPort 8000 -State Listen`.
-- داخل `web/`: `php artisan migrate:fresh --seed` · `php artisan test` (224 اختبار، لازم كلها خضرا) · `npm run build`. من جذر الريبو: `node tools/check-i18n.js` (0 missing).
+- داخل `web/`: `php artisan migrate:fresh --seed` · `php artisan test` (225 اختبار، لازم كلها خضرا) · `npm run build`. من جذر الريبو: `node tools/check-i18n.js` (0 missing).
 - `npx tsc --noEmit` فيه غلطة قديمة في `pages/auth/reset-password.tsx` من الـ starter kit — مش مننا، تجاهلها.
 - محليًا SQLite (الاستضافة MySQL). أدمن تجريبي: admin@sumu.test / password. حساب صاحب المشروع من `OWNER_*` في `.env` بس.
 - **worktree تاني:** `D:\Work\sumu-site` على برانش `site-review` (preview اسمه `sumu-site`، بورت 8100) — اتدمج كله في master (2026-11-28). شريط فصول إصدار اتشال بقرار صاحب المشروع، وبقى فيه سهم "ارجعي لفوق".

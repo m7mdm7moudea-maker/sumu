@@ -102,7 +102,13 @@ export default function RolesIndex({ roles, permission_groups }: { roles: Role[]
     const [openId, setOpenId] = useState<number | null>(null);
 
     return (
-        <AdminLayout title="الأدوار والصلاحيات">
+        <AdminLayout
+            title="الأدوار والصلاحيات"
+            breadcrumbs={[
+                { title: 'المستخدمين', href: route('admin.users.index', {}, false) },
+                { title: 'الأدوار والصلاحيات', href: '#' },
+            ]}
+        >
             <Link href={route('admin.users.index')} className="text-muted-foreground flex items-center gap-1 text-sm">
                 <ArrowRight className="size-4" />
                 المستخدمين
