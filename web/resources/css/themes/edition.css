@@ -13,6 +13,15 @@ html[data-store][data-theme='edition'] {
     --ed-camel: #b9895a;
     --ed-gold: #c9a45c;
     --ed-line: rgb(201 164 92 / 0.35);
+    /* fixed deep-plum values + tokens that flip in dark mode */
+    --ed-deep: #170a1b; /* ink that sits ON gold / the night chapter base (never flips) */
+    --ed-night-top: #2c1234;
+    --ed-card: #ffffff; /* polaroid frames (colour fan, review shots) */
+    --ed-chip: #170a1b; /* active chapter chip */
+    --ed-chip-ink: #f5efe6;
+    --ed-grain-hi: rgb(255 255 255 / 0.55);
+    --ed-grain-warm: rgb(185 137 90 / 0.12);
+    --ed-grain-line: rgb(23 10 27 / 0.018);
 
     /* shared pages (product, checkout…) read as warm paper + night plum */
     --background: var(--ed-paper);
@@ -25,6 +34,42 @@ html[data-store][data-theme='edition'] {
     scroll-behavior: smooth;
 }
 
+/* ── Dark mode: paper chapters become deep-plum "night paper"; night chapters go deeper so the bands stay distinct ── */
+html[data-store][data-theme='edition'][data-mode='dark'] {
+    --ed-ink: #f5f1e8; /* ivory ink on night paper */
+    --ed-paper: #2a1334;
+    --ed-paper-2: #331a3f;
+    --ed-camel: #d2a373; /* lighter camel keeps 12px kickers >= 4.5:1 */
+    --ed-gold: #d4b16a;
+    --ed-line: rgb(212 177 106 / 0.4);
+    --ed-deep: #12061a;
+    --ed-night-top: #1f0d27;
+    --ed-card: #3b1d47;
+    --ed-chip: #c9a45c;
+    --ed-chip-ink: #1a0a21;
+    --ed-grain-hi: rgb(150 90 170 / 0.16);
+    --ed-grain-warm: rgb(201 164 92 / 0.07);
+    --ed-grain-line: rgb(245 241 232 / 0.022);
+
+    /* shared pages (product, checkout...) — noir's night tokens, lifted onto the paper */
+    --background: var(--ed-paper);
+    --card: #36193f;
+    --border: #4a2b56;
+    --input: #5a3668;
+    --color-ivory: var(--ed-paper);
+    --color-cream: var(--ed-paper-2);
+}
+/* dimmed ink on night paper: keep the dim steps >= 4.5:1 */
+html[data-store][data-theme='edition'][data-mode='dark'] .text-\[var\(--ed-ink\)\]\/40 {
+    color: color-mix(in oklab, var(--ed-ink) 62%, transparent);
+}
+html[data-store][data-theme='edition'][data-mode='dark'] .text-\[var\(--ed-ink\)\]\/50 {
+    color: color-mix(in oklab, var(--ed-ink) 66%, transparent);
+}
+html[data-store][data-theme='edition'][data-mode='dark'] .ed-fan-card {
+    box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(212 177 106 / 0.25);
+}
+
 html[data-store][data-theme='edition'] body {
     background: var(--ed-paper);
 }
@@ -33,13 +78,13 @@ html[data-store][data-theme='edition'] body {
 html[data-store][data-theme='edition'] .ed-paper {
     background-color: var(--ed-paper);
     background-image:
-        radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.55), transparent 40%),
-        radial-gradient(circle at 80% 90%, rgb(185 137 90 / 0.12), transparent 45%),
-        repeating-linear-gradient(0deg, rgb(23 10 27 / 0.018) 0 1px, transparent 1px 3px);
+        radial-gradient(circle at 20% 10%, var(--ed-grain-hi), transparent 40%),
+        radial-gradient(circle at 80% 90%, var(--ed-grain-warm), transparent 45%),
+        repeating-linear-gradient(0deg, var(--ed-grain-line) 0 1px, transparent 1px 3px);
 }
 
 html[data-store][data-theme='edition'] .ed-night {
-    background: radial-gradient(120% 80% at 50% 0%, #2c1234 0%, var(--ed-ink) 60%) var(--ed-ink);
+    background: radial-gradient(120% 80% at 50% 0%, var(--ed-night-top) 0%, var(--ed-deep) 60%) var(--ed-deep);
     color: #f5efe6;
 }
 

@@ -130,7 +130,7 @@ function ChapterNav({ props }: { props: NavProps }) {
                             key={c.id}
                             href={`#${c.id}`}
                             data-ch={c.id}
-                            className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition', c.id === active ? 'bg-[var(--ed-ink)] text-[#f5efe6]' : 'text-[var(--ed-ink)]/60')}
+                            className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-semibold transition', c.id === active ? 'bg-[var(--ed-chip)] text-[var(--ed-chip-ink)]' : 'text-[var(--ed-ink)]/60')}
                         >
                             <span className="ed-num">{pad(i + 1)}</span>
                             {c.label}
@@ -215,7 +215,7 @@ function FeatureProduct({ product, n, cta }: { product: ProductCardData; n: numb
                     <span className="text-sm text-white/60">{t(':count لون', { count: product.colors.length })}</span>
                 </div>
                 <ColorDots colors={product.colors} max={9} className="mt-4 [&_span]:ring-[#1f0d25]" />
-                <Link href={route('product', product.slug)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ed-gold)] px-6 text-sm font-bold text-[var(--ed-ink)] transition active:scale-95">
+                <Link href={route('product', product.slug)} className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ed-gold)] px-6 text-sm font-bold text-[var(--ed-deep)] transition active:scale-95">
                     {cta} <ArrowLeft className="size-4 ltr:rotate-180" />
                 </Link>
             </Reveal>
@@ -324,7 +324,7 @@ function ColourDeck({ p, palette }: { p: ColorsProps; palette: HomeProps['palett
                                 key={c.color}
                                 onClick={() => setOpen(i)}
                                 aria-label={t('افتحي لون :color', { color: c.color })}
-                                className="ed-fan-card absolute top-1/2 left-1/2 w-[38vw] max-w-[210px] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-white p-1.5 text-start"
+                                className="ed-fan-card absolute top-1/2 left-1/2 w-[38vw] max-w-[210px] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-[var(--ed-card)] p-1.5 text-start"
                                 style={
                                     {
                                         '--o': o,
@@ -607,7 +607,7 @@ const reviews: SectionDef<ReviewsProps> = {
                     {p.shots.map((s, i) => (
                         <Reveal key={i} delay={(i % 3) * 0.1} className={cn('w-[68vw] shrink-0 snap-center md:w-auto', TILT[i % TILT.length])}>
                             <button type="button" onClick={() => setOpen(i)} className="block w-full cursor-zoom-in transition hover:-translate-y-1" aria-label={t('تكبير الصورة')}>
-                                <img src={s.image} alt={tr(p.alt)} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
+                                <img src={s.image} alt={tr(p.alt)} loading="lazy" decoding="async" className="w-full rounded-2xl bg-[var(--ed-card)] p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
                             </button>
                         </Reveal>
                     ))}
@@ -693,7 +693,7 @@ const end: SectionDef<EndProps> = {
                     {tr(p.cta) && (
                         <a
                             {...linkProps(p.ctaHref)}
-                            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ed-gold)] px-7 text-[15px] font-bold text-[var(--ed-ink)] shadow-[0_10px_30px_-12px_rgba(201,164,92,.7)] transition hover:brightness-105 active:scale-95"
+                            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ed-gold)] px-7 text-[15px] font-bold text-[var(--ed-deep)] shadow-[0_10px_30px_-12px_rgba(201,164,92,.7)] transition hover:brightness-105 active:scale-95"
                         >
                             {tr(p.cta)} <ArrowLeft className="size-5 ltr:rotate-180" />
                         </a>

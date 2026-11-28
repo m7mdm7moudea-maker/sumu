@@ -12,7 +12,7 @@ export function NoirProductCard({ product, eager, className }: { product: Produc
 
     return (
         <Link href={route('product', product.slug)} prefetch className={cn('group block outline-none', className)}>
-            <div className="bg-card relative aspect-[4/5] overflow-hidden rounded-[4px] ring-1 ring-[rgb(201_164_92/0.14)] transition group-hover:ring-[#C9A45C] group-focus-visible:ring-2 group-focus-visible:ring-[#C9A45C]">
+            <div className="bg-card relative aspect-[4/5] overflow-hidden rounded-[4px] ring-1 ring-[var(--nx-line-faint)] transition group-hover:ring-[var(--nx-gold)] group-focus-visible:ring-2 group-focus-visible:ring-[var(--nx-gold)]">
                 <ProductVisual
                     image={product.image}
                     hex={product.colors[0]?.hex}
@@ -35,11 +35,11 @@ export function NoirProductCard({ product, eager, className }: { product: Produc
                 {!product.available && <span className="absolute inset-0 grid place-items-center bg-[#1A0A21]/65 text-sm font-semibold text-[#F5F1E8]">{t('نفدت الكمية')}</span>}
             </div>
             <div className="pt-3">
-                <h3 className="font-display text-[16px] leading-snug font-semibold text-[#F5F1E8] md:text-[18px]">{product.name}</h3>
+                <h3 className="font-display text-[16px] leading-snug font-semibold text-[var(--nx-ink)] md:text-[18px]">{product.name}</h3>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="text-[15px] font-semibold text-[#D9BC7E] [font-variant-numeric:lining-nums]">
+                    <span className="text-[15px] font-semibold text-[var(--nx-price)] [font-variant-numeric:lining-nums]">
                         {money(product.price)}
-                        {product.compare_at_price && <span className="ms-2 text-xs font-normal text-[#BCAAC2] line-through">{money(product.compare_at_price)}</span>}
+                        {product.compare_at_price && <span className="ms-2 text-xs font-normal text-[var(--nx-muted)] line-through">{money(product.compare_at_price)}</span>}
                     </span>
                     <ColorDots colors={product.colors} max={4} />
                 </div>

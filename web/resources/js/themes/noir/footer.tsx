@@ -16,7 +16,7 @@ export default function NoirFooter({ store }: ChromeProps) {
     const chip = 'grid size-10 place-items-center rounded-[4px] border border-[#C9A45C]/40 text-[#E8D3A6]';
 
     return (
-        <footer className="mt-24 bg-[#1A0A21] text-[#BCAAC2]">
+        <footer className="noir-night mt-24 bg-[#1A0A21] text-[#BCAAC2]">
             <div className="noir-hairline" />
             <div className="mx-auto max-w-4xl px-6 pt-14 pb-8">
                 <div className="flex flex-col items-center text-center">

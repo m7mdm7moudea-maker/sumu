@@ -53,6 +53,70 @@ html[data-store][data-mode="dark"] {
 
 /* Night keeps its square-ish corners in both modes */
 html[data-store][data-theme="noir"] { --radius: 0.25rem; }
+
+/* ── Night palette variables ──
+   Components on the PAGE use var(--nx-*) so Night works in both modes (dark = the original night look).
+   Anything over a photo, plus the footer, the hero, the marquee, and the header while it floats over the hero,
+   is wrapped in .noir-night, which pins the dark values (light text on deep plum) in both modes. */
+html[data-store][data-theme="noir"],
+html[data-store][data-theme="noir"] .noir-night {
+    --nx-bg: #1A0A21;
+    --nx-surface: #24102C;
+    --nx-band: #0F0F10;
+    --nx-ink: #F5F1E8;
+    --nx-ink-soft: #C9C4BA;
+    --nx-muted: #BCAAC2;
+    --nx-gold: #C9A45C;
+    --nx-gold-text: #C9A45C;
+    --nx-gold-soft: #E8D3A6;
+    --nx-price: #D9BC7E;
+    --nx-line: rgb(201 164 92 / 0.2);
+    --nx-line-mid: rgb(201 164 92 / 0.3);
+    --nx-line-faint: rgb(201 164 92 / 0.14);
+    --nx-rule: rgb(255 255 255 / 0.05);
+    --nx-press: rgb(255 255 255 / 0.1);
+    --nx-grain-dot: rgb(255 255 255 / 0.035);
+}
+/* Night by day: ivory paper, deep plum ink, gold hairlines. Gold TEXT darkens to gold-700 for contrast on ivory. */
+html[data-store][data-theme="noir"][data-mode="light"] {
+    --nx-bg: #FBF8F3;
+    --nx-surface: #F5EFE6;
+    --nx-band: #F3ECE0;
+    --nx-ink: #2A0E31;
+    --nx-ink-soft: #4A3351;
+    --nx-muted: #6B5470;
+    --nx-gold: #B08A45;
+    --nx-gold-text: #8A6A2A;
+    --nx-gold-soft: #7A5C20;
+    --nx-price: #8A6A2A;
+    --nx-line: rgb(138 106 42 / 0.28);
+    --nx-line-mid: rgb(138 106 42 / 0.36);
+    --nx-line-faint: rgb(138 106 42 / 0.2);
+    --nx-rule: rgb(42 14 49 / 0.08);
+    --nx-press: rgb(42 14 49 / 0.07);
+    --nx-grain-dot: rgb(42 14 49 / 0.035);
+}
+/* gradient gold text (Night headings, wordmark, numbers) → deeper gold on ivory; photo/plum scopes keep the bright one */
+html[data-store][data-theme="noir"][data-mode="light"] .text-gold-gradient {
+    background-image: linear-gradient(100deg, #7A5C20 0%, #9A7630 45%, #B08A45 60%, #7A5C20 100%);
+}
+html[data-store][data-theme="noir"][data-mode="light"] .noir-night .text-gold-gradient {
+    background-image: linear-gradient(100deg, #E8D3A6 0%, #C9A45C 45%, #F1DFB4 60%, #B8914A 100%);
+}
+/* primary actions in light: gold fill + deep plum text, same as dark */
+html[data-store][data-theme="noir"][data-mode="light"] .bg-plum-700.text-white,
+html[data-store][data-theme="noir"][data-mode="light"] .bg-primary.text-primary-foreground {
+    color: #1A0A21;
+}
+html[data-store][data-theme="noir"][data-mode="light"] .bg-plum-700 {
+    background-image: linear-gradient(100deg, #D9BC7E 0%, #C9A45C 50%, #B08A45 100%);
+}
+html[data-store][data-theme="noir"][data-mode="light"] .bg-plum-700:disabled { background-image: none; background-color: #E5DDD0; color: #6B5470; }
+html[data-store][data-theme="noir"][data-mode="light"] a:focus-visible,
+html[data-store][data-theme="noir"][data-mode="light"] button:focus-visible,
+html[data-store][data-theme="noir"][data-mode="light"] [role="button"]:focus-visible { outline: 2px solid #B08A45; outline-offset: 3px; }
+html[data-store][data-theme="noir"][data-mode="light"] ::selection { background: #C9A45C; color: #1A0A21; }
+
 /* ── Typography ── */
 [data-store][data-theme="noir"] h1,
 [data-store][data-theme="noir"] h2,
@@ -147,7 +211,7 @@ html[data-store][data-theme="noir"] { --radius: 0.25rem; }
 [data-store][data-theme="noir"] .noir-grain {
     background-image:
         radial-gradient(ellipse at 50% 0%, rgb(201 164 92 / 0.10), transparent 60%),
-        radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.035) 1px, transparent 0);
+        radial-gradient(circle at 1px 1px, var(--nx-grain-dot, rgb(255 255 255 / 0.035)) 1px, transparent 0);
     background-size: auto, 4px 4px;
 }
 [data-store][data-theme="noir"] .noir-vignette {
@@ -155,7 +219,7 @@ html[data-store][data-theme="noir"] { --radius: 0.25rem; }
 }
 [data-store][data-theme="noir"] .noir-hairline {
     height: 1px;
-    background: linear-gradient(90deg, transparent, #C9A45C 50%, transparent);
+    background: linear-gradient(90deg, transparent, var(--nx-gold, #C9A45C) 50%, transparent);
     opacity: 0.55;
 }
 [data-store][data-theme="noir"] .noir-link {

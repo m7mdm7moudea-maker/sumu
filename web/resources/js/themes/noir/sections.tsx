@@ -37,8 +37,8 @@ function SmartLink({ href, className, children }: { href: string; className?: st
 
 function Eyebrow({ children }: { children: ReactNode }) {
     return (
-        <span className="noir-caps inline-flex items-center gap-3 text-[12px] font-semibold text-[#C9A45C]">
-            <span className="h-px w-8 bg-[#C9A45C]/70" />
+        <span className="noir-caps inline-flex items-center gap-3 text-[12px] font-semibold text-[var(--nx-gold-text)]">
+            <span className="h-px w-8 bg-[var(--nx-gold)]/70" />
             {children}
         </span>
     );
@@ -54,10 +54,10 @@ function SectionHead({ eyebrow, title, href, center }: { eyebrow: string; title:
         <div className={`mb-8 flex items-end justify-between gap-4 ${center ? 'flex-col items-center text-center' : ''}`}>
             <div className={center ? 'flex flex-col items-center' : ''}>
                 {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-                <h2 className="font-display mt-3 text-[34px] leading-[1.1] font-bold text-[#F5F1E8] md:text-[52px]">{title}</h2>
+                <h2 className="font-display mt-3 text-[34px] leading-[1.1] font-bold text-[var(--nx-ink)] md:text-[52px]">{title}</h2>
             </div>
             {href && (
-                <Link href={href} className="noir-link inline-flex shrink-0 items-center gap-1.5 pb-1 text-sm font-semibold text-[#E8D3A6]">
+                <Link href={href} className="noir-link inline-flex shrink-0 items-center gap-1.5 pb-1 text-sm font-semibold text-[var(--nx-gold-soft)]">
                     {t('عرض الكل')} <ArrowLeft className="size-4 ltr:rotate-180" />
                 </Link>
             )}
@@ -122,7 +122,7 @@ const hero: SectionDef<HeroProps> = {
         const { isRtl } = useI18n();
         const img = photo(p.image, '100vw');
         return (
-            <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-[#1A0A21] text-[#F5F1E8]">
+            <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden bg-[#1A0A21] text-[#F5F1E8] noir-night">
                 {img.src && <img {...img} alt={tr(p.imageAlt)} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_20%] brightness-[0.62] contrast-[1.05]" />}
                 <div className="noir-vignette absolute inset-0 -z-10" />
                 <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#1A0A21] via-[#1A0A21]/45 to-[#1A0A21]/40" />
@@ -185,7 +185,7 @@ const marquee: SectionDef<{ items: { text: Bi }[] }> = {
         const m = p.items.map((x) => tr(x.text)).filter(Boolean);
         if (m.length === 0) return null;
         return (
-            <div id="marquee" className="noir-marquee overflow-hidden border-y border-[rgb(201_164_92/0.35)] bg-[#1A0A21] py-3.5" aria-label={m.join(' · ')}>
+            <div id="marquee" className="noir-marquee noir-night overflow-hidden border-y border-[rgb(201_164_92/0.35)] bg-[#1A0A21] py-3.5" aria-label={m.join(' · ')}>
                 <div className="animate-marquee flex w-max gap-10 whitespace-nowrap ltr:[animation-direction:reverse]" aria-hidden>
                     {[...m, ...m, ...m, ...m].map((x, i) => (
                         <span key={i} className="font-display flex items-center gap-10 text-[15px] font-semibold text-[#C9A45C]">
@@ -245,11 +245,11 @@ const products: SectionDef<ProductsProps> = {
                 {p.showLinks && (
                     <div className="mb-8 -mt-3 flex flex-wrap gap-x-6 gap-y-2">
                         {data.categories.map((c) => (
-                            <Link key={c.slug} href={route('category', c.slug)} className="noir-link text-[14px] font-semibold text-[#E8D3A6]">
+                            <Link key={c.slug} href={route('category', c.slug)} className="noir-link text-[14px] font-semibold text-[var(--nx-gold-soft)]">
                                 {c.name}
                             </Link>
                         ))}
-                        <Link href={route('offers')} className="noir-link text-[14px] font-semibold text-[#E8D3A6]">
+                        <Link href={route('offers')} className="noir-link text-[14px] font-semibold text-[var(--nx-gold-soft)]">
                             {t('العروض')}
                         </Link>
                     </div>
@@ -286,13 +286,13 @@ const colors: SectionDef<{ eyebrow: Bi; title: Bi }> = {
                         <Link
                             key={c.color}
                             href={route('product', { product: c.product, color: c.variant })}
-                            className="group relative aspect-[3/4.4] w-[72%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[rgb(201_164_92/0.2)] transition hover:ring-[#C9A45C] focus-visible:ring-2 focus-visible:ring-[#C9A45C] sm:w-72"
+                            className="group relative aspect-[3/4.4] w-[72%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[var(--nx-line)] transition hover:ring-[var(--nx-gold)] focus-visible:ring-2 focus-visible:ring-[var(--nx-gold)] sm:w-72"
                         >
                             <img src={c.image} alt={c.color} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-105" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#1A0A21] via-[#1A0A21]/10 to-transparent" />
                             <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
                                 <span className="font-display text-[26px] leading-none font-bold text-[#F5F1E8]">{c.color}</span>
-                                <span className="mb-0.5 size-5 shrink-0 rounded-full ring-1 ring-[#E8D3A6]/80 ring-offset-2 ring-offset-black" style={{ backgroundColor: c.hex ?? '#ccc' }} />
+                                <span className="mb-0.5 size-5 shrink-0 rounded-full ring-1 ring-[#E8D3A6]/80 ring-offset-2 ring-offset-[#1A0A21]" style={{ backgroundColor: c.hex ?? '#ccc' }} />
                             </span>
                         </Link>
                     ))}
@@ -338,19 +338,19 @@ const fabric: SectionDef<FabricProps> = {
         const img = photo(p.image, '(min-width: 768px) 50vw, 100vw');
         return (
             <section className="mx-auto max-w-6xl px-5 pt-24">
-                <div className="grid overflow-hidden rounded-[4px] border border-[rgb(201_164_92/0.3)] bg-[#24102C] md:grid-cols-2">
+                <div className="grid overflow-hidden rounded-[4px] border border-[var(--nx-line-mid)] bg-[var(--nx-surface)] md:grid-cols-2">
                     {img.src && <img {...img} alt={tr(p.imageAlt)} loading="lazy" className="h-80 w-full object-cover md:h-full md:min-h-[520px]" />}
                     <div className={`noir-grain relative p-7 md:p-12 ${img.src ? '' : 'md:col-span-2'}`}>
                         {tr(p.eyebrow) && <Eyebrow>{tr(p.eyebrow)}</Eyebrow>}
-                        <h2 className="font-ruqaa mt-4 text-[48px] leading-tight text-[#F5F1E8] md:text-[64px]">
+                        <h2 className="font-ruqaa mt-4 text-[48px] leading-tight text-[var(--nx-ink)] md:text-[64px]">
                             <Gold text={tr(p.title)} />
                         </h2>
-                        {tr(p.body) && <p className="mt-4 leading-relaxed text-[#C9C4BA]">{tr(p.body)}</p>}
-                        <ol className="mt-8 divide-y divide-[rgb(201_164_92/0.2)] border-t border-[rgb(201_164_92/0.2)]">
+                        {tr(p.body) && <p className="mt-4 leading-relaxed text-[var(--nx-ink-soft)]">{tr(p.body)}</p>}
+                        <ol className="mt-8 divide-y divide-[var(--nx-line)] border-t border-[var(--nx-line)]">
                             {p.features.map((f, i) => (
                                 <li key={i} className="flex items-center gap-5 py-4">
                                     <span className="noir-num text-gold-gradient w-10 shrink-0 text-[28px] leading-none font-semibold">{String(i + 1).padStart(2, '0')}</span>
-                                    <span className="text-[16px] text-[#F5F1E8]">{tr(f.text)}</span>
+                                    <span className="text-[16px] text-[var(--nx-ink)]">{tr(f.text)}</span>
                                 </li>
                             ))}
                         </ol>
@@ -429,7 +429,7 @@ const lookbook: SectionDef<LookbookProps> = {
         const tr = useTr();
         const items = p.items.filter((x) => x.image);
         if (items.length === 0) return null;
-        const cls = 'group relative aspect-[2/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[rgb(201_164_92/0.2)] focus-visible:ring-2 focus-visible:ring-[#C9A45C] sm:w-[44%] lg:w-[30%]';
+        const cls = 'group relative aspect-[2/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[4px] ring-1 ring-[var(--nx-line)] focus-visible:ring-2 focus-visible:ring-[var(--nx-gold)] sm:w-[44%] lg:w-[30%]';
         return (
             <section className="pt-24">
                 <div className="mx-auto max-w-6xl px-5">
@@ -489,13 +489,13 @@ const reviews: SectionDef<{ eyebrow: Bi; title: Bi; images: { image: string }[] 
         if (imgs.length === 0) return null;
         const alt = t('رأي عميلة من سمو');
         return (
-            <section className="noir-grain mt-24 border-y border-[rgb(201_164_92/0.2)] bg-[#0F0F10] py-16">
+            <section className="noir-grain mt-24 border-y border-[var(--nx-line)] bg-[var(--nx-band)] py-16">
                 <div className="mx-auto max-w-6xl px-5">
                     <SectionHead eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
                 </div>
                 <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
                     {imgs.map((x, i) => (
-                        <div key={i} className="w-[72%] shrink-0 snap-center rounded-[4px] border border-[#C9A45C]/50 p-1.5 sm:w-72">
+                        <div key={i} className="w-[72%] shrink-0 snap-center rounded-[4px] border border-[var(--nx-gold)]/50 p-1.5 sm:w-72">
                             <button type="button" onClick={() => setOpen(i)} className="block w-full cursor-zoom-in" aria-label={t('تكبير الصورة')}>
                                 <img {...imgAttrs(x.image, '(min-width: 640px) 18rem, 72vw')} alt={alt} loading="lazy" decoding="async" className="w-full rounded-[2px]" />
                             </button>
@@ -553,18 +553,18 @@ const steps: SectionDef<StepsProps> = {
         return (
             <section className="mx-auto max-w-6xl px-5 pt-24">
                 <SectionHead center eyebrow={tr(p.eyebrow)} title={tr(p.title)} />
-                <ol className="grid gap-px overflow-hidden rounded-[4px] border border-[rgb(201_164_92/0.3)] bg-[rgb(201_164_92/0.3)] md:grid-cols-3">
+                <ol className="grid gap-px overflow-hidden rounded-[4px] border border-[var(--nx-line-mid)] bg-[var(--nx-line-mid)] md:grid-cols-3">
                     {p.steps.map((s, i) => (
-                        <li key={i} className="flex items-center gap-5 bg-[#1A0A21] p-6 md:flex-col md:items-start md:gap-4 md:p-8">
+                        <li key={i} className="flex items-center gap-5 bg-[var(--nx-bg)] p-6 md:flex-col md:items-start md:gap-4 md:p-8">
                             <span className="noir-num text-gold-gradient text-[64px] leading-none font-semibold md:text-[88px]">{i + 1}</span>
                             <div>
-                                <p className="font-display text-[20px] font-semibold text-[#F5F1E8]">{tr(s.title)}</p>
-                                <p className="mt-1 text-sm leading-relaxed text-[#BCAAC2]">{tr(s.body)}</p>
+                                <p className="font-display text-[20px] font-semibold text-[var(--nx-ink)]">{tr(s.title)}</p>
+                                <p className="mt-1 text-sm leading-relaxed text-[var(--nx-muted)]">{tr(s.body)}</p>
                             </div>
                         </li>
                     ))}
                 </ol>
-                {tr(p.note) && <p className="mt-6 text-center text-sm font-semibold text-[#E8D3A6]">✦ {tr(p.note)} ✦</p>}
+                {tr(p.note) && <p className="mt-6 text-center text-sm font-semibold text-[var(--nx-gold-soft)]">✦ {tr(p.note)} ✦</p>}
             </section>
         );
     },

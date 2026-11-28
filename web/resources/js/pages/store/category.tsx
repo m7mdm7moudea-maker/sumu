@@ -3,18 +3,41 @@ import StoreLayout from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { ProductCardData } from '@/types/store';
-import { Head, Link } from '@inertiajs/react';
-import { ChevronLeft } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { ChevronDown, ChevronLeft } from 'lucide-react';
+import { useMemo } from 'react';
 
 interface Props {
     category: { slug: string; name: string };
     products: ProductCardData[];
+    sort: string;
 }
 
-export default function Category({ category, products }: Props) {
+const SORTS = ['featured', 'popular', 'price_asc', 'price_desc', 'newest'] as const;
+
+export default function Category({ category, products, sort }: Props) {
     const { t } = useI18n();
-    const [color, setColor] = useState<string | null>(null);
+    const { url } = usePage();
+    // colour lives in the URL (?color=) next to ?sort= so the view is shareable and Back works
+    const color = new URLSearchParams(url.split('?')[1] ?? '').get('color');
+
+    const labels: Record<(typeof SORTS)[number], string> = {
+        featured: t('المميّز'),
+        popular: t('الأكثر طلبًا'),
+        price_asc: t('السعر: من الأقل'),
+        price_desc: t('السعر: من الأعلى'),
+        newest: t('الأحدث'),
+    };
+
+    const go = (next: { color?: string | null; sort?: string }) => {
+        const c = next.color === undefined ? color : next.color;
+        const s = next.sort ?? sort;
+        const query: Record<string, string> = {};
+        if (s !== 'featured') query.sort = s;
+        if (c) query.color = c;
+        router.get(url.split('?')[0], query, { preserveScroll: true, preserveState: true, only: ['products', 'sort'] });
+    };
+    const setColor = (c: string | null) => go({ color: c });
 
     const colors = useMemo(() => {
         const map = new Map<string, string | null>();
@@ -37,8 +60,24 @@ export default function Category({ category, products }: Props) {
                 <h1 className="mt-2 text-3xl font-bold text-plum-900">{category.name}</h1>
                 <p className="text-muted-foreground mt-1 text-sm">{t(':count موديل', { count: shown.length })}</p>
 
+                <div className="mt-4 flex items-center gap-2">
+                    <label className="relative shrink-0">
+                        <span className="sr-only">{t('ترتيب المنتجات')}</span>
+                        <select
+                            value={sort}
+                            onChange={(e) => go({ sort: e.target.value })}
+                            className="border-border bg-card h-10 cursor-pointer appearance-none rounded-full border ps-4 pe-9 text-sm font-medium text-plum-900 focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:outline-none"
+                        >
+                            {SORTS.map((k) => (
+                                <option key={k} value={k}>
+                                    {k === 'featured' ? `${t('ترتيب')}: ${labels[k]}` : labels[k]}
+                                </option>
+                            ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-plum-700" />
+                    </label>
                 {colors.length > 1 && (
-                    <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('فلتر اللون')}>
+                    <div className="no-scrollbar -me-4 flex min-w-0 flex-1 gap-2 overflow-x-auto pe-4 pb-1" role="group" aria-label={t('فلتر اللون')}>
                         <button
                             onClick={() => setColor(null)}
                             className={cn(
@@ -64,6 +103,7 @@ export default function Category({ category, products }: Props) {
                         ))}
                     </div>
                 )}
+                </div>
 
                 {shown.length > 0 ? (
                     <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
