@@ -206,7 +206,7 @@ class ProductController extends Controller
 
     public function edit(Request $request, Product $product): Response
     {
-        $product->load(['variants', 'images']);
+        $product->load(['variants', 'allImages']);
         $isOwner = $request->user()->can('finance.costs');
 
         return Inertia::render('admin/products/edit', [
@@ -235,11 +235,12 @@ class ProductController extends Controller
                     'stock' => $v->stock,
                     'is_active' => $v->is_active,
                 ]),
-                'images' => $product->images->map(fn ($i) => [
+                'images' => $product->allImages->map(fn ($i) => [
                     'id' => $i->id,
                     'url' => $i->url,
                     'sort' => $i->sort,
                     'product_variant_id' => $i->product_variant_id,
+                    'is_active' => $i->is_active,
                 ]),
             ],
             'can_see_cost' => $isOwner,
@@ -319,6 +320,14 @@ class ProductController extends Controller
         $image->update($request->validated());
 
         return back()->with('success', 'تم تحديث الصورة.');
+    }
+
+    public function toggleImage(Request $request, ProductImage $image)
+    {
+        $on = $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+        $image->update(['is_active' => (bool) $on]);
+
+        return back()->with('success', $on ? 'الصورة بقت ظاهرة في المتجر.' : 'الصورة اتخفت من المتجر.');
     }
 
     public function destroyImage(ProductImage $image)

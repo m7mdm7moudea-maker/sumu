@@ -166,6 +166,7 @@ class StoreController extends Controller
     {
         abort_unless($product->is_active, 404);
         $product->load(['category', 'images', 'variants' => fn ($q) => $q->where('is_active', true)->orderBy('sku')]);
+        abort_if($product->category && ! $product->category->is_active, 404); // a hidden category hides its products too
 
         $card = CatalogPresenter::card($product);
 

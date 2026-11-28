@@ -38,20 +38,69 @@ export function WhatsAppIcon({ className }: { className?: string }) {
     );
 }
 
-/** Announcement bar text comes from the dashboard (empty list = bar is off). */
+const ANNOUNCE_MS = 4200;
+
+/**
+ * Announcement bar (text from the dashboard; empty list = bar is off).
+ * One calm message at a time that cross-fades to the next, with a row of dots where the current
+ * one lights up in gold and two twinkling stars framing the text. No sideways scrolling.
+ * Tap = next message. Stays exactly 33px tall (the overlay header is offset by that).
+ */
 export function Announcement() {
     const items = usePage<{ store: StoreShared }>().props.store.announcement;
-    if (!items.length) return null;
+    const [active, setActive] = useState(0);
+    const count = items.length;
+
+    useEffect(() => {
+        if (count < 2) return;
+        const id = window.setInterval(() => {
+            if (document.visibilityState === 'visible') setActive((i) => (i + 1) % count);
+        }, ANNOUNCE_MS);
+        return () => window.clearInterval(id);
+    }, [count, active]); // `active` restarts the timer after a tap
+
+    if (!count) return null;
+    const current = active % count;
+
     return (
-        <div className="bg-plum-950 text-gold-300 overflow-hidden py-2 text-[12px] font-medium" aria-label={items.join(' · ')}>
-            <div className="animate-marquee flex w-max gap-10 whitespace-nowrap ltr:[animation-direction:reverse]" aria-hidden>
-                {[...items, ...items, ...items, ...items].map((m, i) => (
-                    <span key={i} className="flex items-center gap-10">
+        <div
+            className="announce bg-plum-950 text-gold-300 relative flex h-[33px] cursor-default items-center justify-center overflow-hidden px-10 text-[12px] font-medium select-none"
+            aria-label={items.join(' · ')}
+            role="note"
+            onClick={() => count > 1 && setActive((i) => (i + 1) % count)}
+        >
+            <span className="announce-star text-gold-500 me-3 text-[10px]" aria-hidden>
+                ✦
+            </span>
+            <span className="relative grid min-w-0 flex-none place-items-center" aria-hidden>
+                {items.map((m, i) => (
+                    <span
+                        key={i}
+                        className={cn(
+                            'col-start-1 row-start-1 truncate whitespace-nowrap transition-[opacity,transform,filter] duration-700 ease-out motion-reduce:transition-none',
+                            i === current ? 'opacity-100 blur-0' : 'pointer-events-none translate-y-1.5 opacity-0 blur-[2px]',
+                        )}
+                    >
                         {m}
-                        <span className="text-gold-500/60">✦</span>
                     </span>
                 ))}
-            </div>
+            </span>
+            <span className="announce-star text-gold-500 ms-3 text-[10px] [animation-delay:1.2s]" aria-hidden>
+                ✦
+            </span>
+            {count > 1 && (
+                <span className="absolute end-3 flex items-center gap-1" aria-hidden>
+                    {items.map((_, i) => (
+                        <span
+                            key={i}
+                            className={cn(
+                                'size-[5px] rounded-full transition-all duration-700 motion-reduce:transition-none',
+                                i === current ? 'bg-gold-300 shadow-[0_0_6px_1px_rgb(232_201_130/0.75)]' : 'bg-gold-500/25',
+                            )}
+                        />
+                    ))}
+                </span>
+            )}
         </div>
     );
 }

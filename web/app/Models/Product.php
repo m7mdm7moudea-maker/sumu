@@ -23,7 +23,14 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    /** Images the storefront shows (switched-off ones are kept but hidden). */
     public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->where('is_active', true)->orderBy('sort');
+    }
+
+    /** Every image, for the dashboard. */
+    public function allImages(): HasMany
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort');
     }

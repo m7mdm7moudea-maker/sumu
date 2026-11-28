@@ -38,6 +38,7 @@ class UserController extends Controller
                 'email' => $u->email,
                 'roles' => $u->roles->map(fn ($r) => RoleController::label($r->name))->values(),
                 'is_self' => $u->is(auth()->user()),
+                'is_active' => $u->is_active,
             ]),
             'filters' => ['q' => $q, 'role' => $role],
             'sort' => $sort,
@@ -115,6 +116,28 @@ class UserController extends Controller
         $user->delete();
 
         return to_route('admin.users.index')->with('success', 'تم حذف المستخدم.');
+    }
+
+    /** Switch a staff account off (can't sign in, signed out at once) or back on. Never yourself or the last active owner. */
+    public function toggle(Request $request, User $user): RedirectResponse
+    {
+        $this->guardDeveloper($user);
+        $on = (bool) $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+
+        if (! $on && $user->is($request->user())) {
+            return back()->withErrors(['general' => 'مينفعش توقفي حسابك.']);
+        }
+        if (! $on && $user->hasRole('owner') && User::visible()->role('owner')->where('is_active', true)->count() <= 1) {
+            return back()->withErrors(['general' => 'لازم يفضل صاحب براند واحد على الأقل شغّال.']);
+        }
+
+        $user->forceFill(['is_active' => $on])->save();
+        if (! $on && config('session.driver') === 'database') {
+            // end their open sessions now; with other drivers EnsureUserIsActive signs them out on their next request
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
+
+        return back()->with('success', $on ? "حساب {$user->name} اتفعّل." : "حساب {$user->name} اتوقف.");
     }
 
     /** The developer account does not exist as far as the team is concerned. */

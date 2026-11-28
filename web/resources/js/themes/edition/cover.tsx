@@ -3,16 +3,52 @@ import type { Bi } from '@/content/types';
 import type { StoreShared } from '@/types/store';
 import { usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 type Css = CSSProperties & Record<`--${string}`, string | number>;
 
 /**
  * Pointed (keel) arch — the mihrab silhouette that frames the brand, drawn as two gold hairlines.
- * Coordinates live in a 400×640 box so the arch scales with the phone height.
+ * The cap keeps its shape in a 400-wide box; only the straight legs grow, so the arch always runs
+ * from just under the header to the bottom of the screen whatever the phone's height.
  */
-const ARCH_OUTER = 'M48 640 V300 C48 196 120 128 200 44 C280 128 352 196 352 300 V640';
-const ARCH_INNER = 'M64 640 V304 C64 206 132 144 200 66 C268 144 336 206 336 304 V640';
+const archPaths = (h: number) => ({
+    outer: `M48 ${h} V270 C48 166 120 98 200 14 C280 98 352 166 352 270 V${h}`,
+    inner: `M64 ${h} V274 C64 176 132 114 200 36 C268 114 336 176 336 274 V${h}`,
+});
+const ARCH_DEFAULT_H = 640;
+
+/** Sparks inside the arch: [x %, y %, size px, first-light delay s] — kept off the logo and the text. */
+const SPARKS: [number, number, number, number][] = [
+    [50, 5, 3, 3.2],
+    [33, 13, 2, 4.4],
+    [66, 15, 3, 5.6],
+    [22, 30, 2, 3.8],
+    [79, 34, 2, 6.2],
+    [18, 52, 3, 5.0],
+    [83, 56, 3, 3.5],
+    [24, 76, 2, 6.8],
+    [76, 82, 2, 4.1],
+];
+
+/** Height of the arch box in viewBox units (box width = 400), measured from the element. */
+function useArchHeight() {
+    const ref = useRef<SVGSVGElement>(null);
+    const [h, setH] = useState(ARCH_DEFAULT_H);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const measure = () => {
+            const r = el.getBoundingClientRect();
+            if (r.width > 0) setH(Math.max(420, Math.round((400 * r.height) / r.width)));
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+    return [ref, h] as const;
+}
 
 /** Eight-point star lattice (khatam) used as a whisper-quiet fabric texture. */
 function StarLattice() {
@@ -57,33 +93,43 @@ export function Cover({ season, title, subtitle, cta, ctaHref, logoImage, brand,
     const t = useTr();
     const { store } = usePage<{ store: StoreShared }>().props;
     const logo = logoImage || store?.logos?.header || '/media/logo-gold.png';
+    const [archRef, archH] = useArchHeight();
+    const arch = archPaths(archH);
     return (
-        <section className="ed-night ed-cover relative isolate flex min-h-[100svh] flex-col items-center justify-end overflow-hidden px-6 pt-24 pb-14">
+        <section className="ed-night ed-cover relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pt-28 pb-12">
             <StarLattice />
             {/* warm light pooling inside the arch, like light on silk */}
-            <div className="ed-glow absolute top-[18%] left-1/2 -z-10 size-[120vw] max-h-[720px] max-w-[720px] -translate-x-1/2 rounded-full" aria-hidden />
+            <div className="ed-glow absolute top-[22%] left-1/2 -z-10 size-[120vw] max-h-[720px] max-w-[720px] -translate-x-1/2 rounded-full" aria-hidden />
 
-            {/* the mihrab arch */}
+            {/* the mihrab arch: apex just under the header, legs to the bottom edge */}
             <svg
-                className="ed-arch absolute inset-x-0 bottom-0 -z-10 mx-auto h-[92%] w-auto max-w-full text-[var(--ed-gold)]"
-                viewBox="0 0 400 640"
-                preserveAspectRatio="xMidYMax meet"
+                ref={archRef}
+                className="ed-arch absolute inset-x-0 top-[5.5rem] -z-10 mx-auto h-[calc(100%-5.5rem)] w-full max-w-[460px] overflow-visible text-[var(--ed-gold)]"
+                viewBox={`0 0 400 ${archH}`}
+                preserveAspectRatio="xMidYMin meet"
                 fill="none"
                 stroke="currentColor"
                 aria-hidden
             >
-                <path pathLength={1} d={ARCH_OUTER} strokeWidth="0.9" opacity="0.75" />
-                <path pathLength={1} d={ARCH_INNER} strokeWidth="0.5" opacity="0.45" />
+                <path pathLength={1} d={arch.outer} strokeWidth="0.9" opacity="0.75" />
+                <path pathLength={1} d={arch.inner} strokeWidth="0.5" opacity="0.45" />
                 {/* keystone ornament at the apex */}
-                <path pathLength={1} d="M200 30 l6 8 -6 8 -6 -8z" strokeWidth="0.7" opacity="0.8" />
+                <path pathLength={1} d="M200 0 l6 8 -6 8 -6 -8z" strokeWidth="0.7" opacity="0.8" />
             </svg>
+
+            {/* gold sparks inside the arch, lighting up one after another */}
+            <div className="pointer-events-none absolute inset-x-0 top-[5.5rem] bottom-0 -z-10 mx-auto w-full max-w-[460px]" aria-hidden>
+                {SPARKS.map(([x, y, size, delay], i) => (
+                    <span key={i} className="ed-spark" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, '--d': `${delay}s` } as Css} />
+                ))}
+            </div>
 
             <div className="relative flex w-full max-w-sm flex-col items-center text-center">
                 {/* the brand mark fills with gold from the bottom, then a single sheen passes */}
                 {showSignature && (
                     <>
                         <div className="ed-mark relative" style={{ '--ed-logo': `url("${logo}")` } as Css} aria-hidden>
-                            <img src={logo} alt="" className="ed-mark-ink h-36 w-auto md:h-44" />
+                            <img src={logo} alt="" className="ed-mark-ink h-36 w-auto md:h-44 [@media(max-height:720px)]:h-24" />
                         </div>
                         {brand && (
                             <span className="ed-fade-up font-brand mt-5 text-[17px] font-semibold tracking-[0.55em] text-[var(--ed-gold)]" dir="ltr" style={{ '--d': '1.9s' } as Css}>
@@ -106,11 +152,11 @@ export function Cover({ season, title, subtitle, cta, ctaHref, logoImage, brand,
                 </p>
                 <a
                     {...linkProps(ctaHref)}
-                    className="ed-fade-up mt-8 inline-flex items-center gap-2 border-b border-[var(--ed-gold)]/70 pb-1 text-sm font-semibold text-[var(--ed-gold)]"
+                    className="ed-fade-up ed-cta mt-8 inline-flex items-center gap-2 border-b border-[var(--ed-gold)]/70 pb-1 text-sm font-semibold text-[var(--ed-gold)]"
                     style={{ '--d': '2.7s' } as Css}
                 >
                     {t(cta)}
-                    <ArrowLeft className="ed-bob size-4 -rotate-90" />
+                    <ArrowLeft className="size-4 -rotate-90" />
                 </a>
             </div>
         </section>

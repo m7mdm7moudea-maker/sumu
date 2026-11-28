@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["--prefix", "web", "concurrently", "-k", "php web/artisan serve --port=8000", "npm --prefix web run dev"],
       "port": 8000
+    },
+    {
+      "name": "sumu-site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--prefix", "D:/Work/sumu-site/web", "concurrently", "-k", "php D:/Work/sumu-site/web/artisan serve --port=8100", "npm --prefix D:/Work/sumu-site/web run dev -- --config vite.site.config.js --port 5174 --strictPort"],
+      "port": 8100
     }
   ]
 }

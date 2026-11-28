@@ -1,5 +1,7 @@
+import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import AdminLayout from '@/layouts/admin-layout';
 import { Link, router, useForm } from '@inertiajs/react';
@@ -24,6 +26,7 @@ interface Image {
     url: string;
     sort: number;
     product_variant_id: number | null;
+    is_active: boolean;
 }
 
 interface Props {
@@ -322,8 +325,8 @@ function ImageRow({ image, variants }: { image: Image; variants: Variant[] }) {
     };
 
     return (
-        <li className="flex gap-3 rounded-lg border p-2">
-            <img src={image.url} alt="" className="size-20 shrink-0 rounded-md object-cover" />
+        <li className={cn('flex gap-3 rounded-lg border p-2', !image.is_active && 'bg-muted/50')}>
+            <img src={image.url} alt="" className={cn('size-20 shrink-0 rounded-md object-cover', !image.is_active && 'opacity-40 grayscale')} />
             <div className="grid min-w-0 flex-1 gap-2">
                 <select value={variant} onChange={(e) => setVariant(e.target.value)} className={nativeSelectClass} aria-label="اللون">
                     <option value="">عامة</option>
@@ -341,7 +344,8 @@ function ImageRow({ image, variants }: { image: Image; variants: Variant[] }) {
                             حفظ
                         </Button>
                     )}
-                    <Button type="button" size="icon" variant="ghost" onClick={remove} className="text-destructive ms-auto" aria-label="حذف الصورة">
+                    <ActiveSwitch value={image.is_active} url={route('admin.products.images.active', image.id)} showLabel={false} name="الصورة" className="ms-auto" />
+                    <Button type="button" size="icon" variant="ghost" onClick={remove} className="text-destructive" aria-label="حذف الصورة">
                         <Trash2 />
                     </Button>
                 </div>

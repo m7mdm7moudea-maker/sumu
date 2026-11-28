@@ -62,6 +62,9 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
+    /** New accounts are active (mirrors the column default, so a fresh instance isn't read as switched off). */
+    protected $attributes = ['is_active' => true];
+
     protected $hidden = [
         'password',
         'remember_token',
@@ -77,6 +80,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 }

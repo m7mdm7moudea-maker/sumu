@@ -23,7 +23,7 @@ Route::get('/order/{order}/thanks', [CheckoutController::class, 'thanks'])->midd
 Route::get('/t/{order}', [TrackingController::class, 'show'])->middleware('signed')->whereNumber('order')->name('order.track');
 
 // Admin dashboard (phase 2). Each area lives in routes/admin/<area>.php and guards itself with `can:` permissions.
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', \App\Http\Middleware\EnsureUserIsActive::class])->group(function () {
     Route::redirect('dashboard', '/admin')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {

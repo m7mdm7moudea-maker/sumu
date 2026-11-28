@@ -1,3 +1,4 @@
+import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { BulkBar, DataTable, ListToolbar, Pagination, SortSelect, useListQuery, type Paginated, type SortState } from '@/components/admin/table';
 import { Badge } from '@/components/ui/badge';
@@ -56,7 +57,6 @@ function Badges({ r }: { r: Review }) {
     return (
         <span className="flex flex-wrap gap-1.5 [&>*]:whitespace-nowrap">
             <Badge variant="outline">{r.kind === 'screenshot' ? 'صورة رسالة' : 'رأي مكتوب'}</Badge>
-            {!r.is_published && <Badge variant="secondary">مخفي</Badge>}
             {r.is_featured && (
                 <Badge>
                     <Star className="size-3" /> في الرئيسية
@@ -96,6 +96,18 @@ export default function ReviewsIndex({ reviews, filters, sort, products, home_li
     const remove = (r: Review) => {
         if (confirm('حذف الرأي ده نهائيًا؟')) router.delete(route('admin.reviews.destroy', r.id), { preserveScroll: true });
     };
+
+    const publishSwitch = (r: Review, showLabel = true) => (
+        <ActiveSwitch
+            value={r.is_published}
+            url={route('admin.reviews.bulk')}
+            body={(on) => ({ ids: [r.id], action: on ? 'publish' : 'hide' })}
+            onLabel="منشور"
+            offLabel="مخفي"
+            showLabel={showLabel}
+            name={r.name ?? 'صورة رسالة'}
+        />
+    );
 
     const actions = (r: Review) => (
         <span className="flex shrink-0 items-center">
@@ -242,7 +254,16 @@ export default function ReviewsIndex({ reviews, filters, sort, products, home_li
                     },
                     { key: 'rating', header: 'التقييم', sort: 'rating', cell: (r) => (r.rating ? <RatingStars value={r.rating} size="sm" /> : '—') },
                     { key: 'product', header: 'المنتج', cell: (r) => r.product ?? '—' },
-                    { key: 'status', header: 'الحالة', cell: (r) => <Badges r={r} /> },
+                    {
+                        key: 'status',
+                        header: 'الحالة',
+                        cell: (r) => (
+                            <span className="flex flex-wrap items-center gap-1.5">
+                                {publishSwitch(r)}
+                                <Badges r={r} />
+                            </span>
+                        ),
+                    },
                     { key: 'actions', header: '', cell: actions, className: 'w-px' },
                 ]}
                 card={(r) => (
@@ -263,7 +284,10 @@ export default function ReviewsIndex({ reviews, filters, sort, products, home_li
                             </div>
                             <ChevronLeft className="text-muted-foreground mt-1 size-5 shrink-0" />
                         </Link>
-                        <div className="-me-2 flex flex-col [&>span]:flex-col">{actions(r)}</div>
+                        <div className="-me-2 flex flex-col items-center [&>span]:flex-col">
+                            {publishSwitch(r, false)}
+                            {actions(r)}
+                        </div>
                     </div>
                 )}
             />

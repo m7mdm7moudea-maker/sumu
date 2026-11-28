@@ -321,3 +321,16 @@
 .editor-ui textarea::placeholder {
     color: #a3a3a3;
 }
+
+/* announcement bar: the two framing stars twinkle softly (static for reduced motion) */
+@keyframes twinkle {
+    0%, 100% { opacity: 0.35; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); text-shadow: 0 0 8px rgb(232 201 130 / 0.8); }
+}
+.announce-star {
+    display: inline-block;
+    animation: twinkle 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .announce-star { animation: none; }
+}

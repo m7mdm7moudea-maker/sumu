@@ -17,6 +17,8 @@ Route::middleware('can:products.manage')->group(function () {
     Route::delete('product-variants/{variant}', [ProductController::class, 'destroyVariant'])->name('products.variants.destroy');
     Route::post('products/{product}/images', [ProductController::class, 'storeImages'])->name('products.images.store');
     Route::patch('product-images/{image}', [ProductController::class, 'updateImage'])->name('products.images.update');
+    Route::patch('product-images/{image}/active', [ProductController::class, 'toggleImage'])->name('products.images.active');
+    Route::patch('categories/{category}/active', [CategoryController::class, 'toggle'])->name('categories.active');
     Route::delete('product-images/{image}', [ProductController::class, 'destroyImage'])->name('products.images.destroy');
 
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');

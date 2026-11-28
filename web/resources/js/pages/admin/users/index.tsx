@@ -1,10 +1,11 @@
+import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { DataTable, ListToolbar, Pagination, SortSelect, useListQuery, type Paginated, type SortState } from '@/components/admin/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { Link, router, usePage } from '@inertiajs/react';
-import { ChevronLeft, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
+import { ShieldCheck, Trash2, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 
 interface User {
@@ -13,6 +14,7 @@ interface User {
     email: string;
     roles: string[];
     is_self: boolean;
+    is_active: boolean;
 }
 
 interface Props {
@@ -117,6 +119,11 @@ export default function UsersIndex({ users, filters, sort, roles }: Props) {
                     },
                     { key: 'roles', header: 'الدور', cell: (u) => <RoleBadges u={u} /> },
                     {
+                        key: 'active',
+                        header: 'الحساب',
+                        cell: (u) => <ActiveSwitch value={u.is_active} url={route('admin.users.active', u.id)} onLabel="شغّال" offLabel="متوقف" disabled={u.is_self} name={u.name} />,
+                    },
+                    {
                         key: 'actions',
                         header: '',
                         className: 'w-12',
@@ -142,8 +149,8 @@ export default function UsersIndex({ users, filters, sort, roles }: Props) {
                                     <RoleBadges u={u} />
                                 </div>
                             </div>
-                            <ChevronLeft className="text-muted-foreground size-5 shrink-0" />
                         </Link>
+                        <ActiveSwitch value={u.is_active} url={route('admin.users.active', u.id)} onLabel="شغّال" offLabel="متوقف" disabled={u.is_self} showLabel={false} name={u.name} />
                         {!u.is_self && (
                             <Button variant="ghost" size="icon" onClick={() => remove(u)} aria-label={`حذف ${u.name}`}>
                                 <Trash2 className="text-destructive size-4" />

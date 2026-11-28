@@ -1,7 +1,7 @@
 import { useCan } from '@/lib/permissions';
 import StoreLayout from '@/layouts/store-layout';
 import type { HomeProps, Theme } from '@/themes/types';
-import { Loader2, Settings2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { lazy, ReactNode, Suspense, useState } from 'react';
 import { defaultSections, PageRenderer } from './renderer';
 
@@ -13,8 +13,8 @@ function DefaultShell({ children }: { children: ReactNode }) {
 const Editor = lazy(() => import('./editor/editor'));
 
 /**
- * Renders the theme's editable page. Staff with content.manage get a small floating gear;
- * tapping it loads the editor, which takes over the same page in place.
+ * Renders the theme's editable page. Staff with content.manage who arrive with ?edit (from the dashboard)
+ * get the editor, which takes over the same page in place.
  */
 export function ContentRoot({ theme, data }: { theme: Theme; data: HomeProps }) {
     const { can } = useCan();
@@ -42,21 +42,11 @@ export function ContentRoot({ theme, data }: { theme: Theme; data: HomeProps }) 
         );
     }
 
+    // no floating edit button on the storefront (owner decision): staff open the editor from
+    // Dashboard → محتوى الموقع → تعديل, which lands here with ?edit
     return (
         <Shell>
             <PageRenderer theme={theme} sections={published} data={data} />
-            {canEdit && (
-                <button
-                    type="button"
-                    onClick={() => setEditing(true)}
-                    className="bg-plum-900 text-gold-300 fixed start-4 bottom-24 z-50 grid size-12 place-items-center rounded-full shadow-lg ring-2 ring-white/70 transition hover:scale-105 active:scale-95 md:bottom-6"
-                    aria-label="تعديل محتوى الصفحة"
-                    title="تعديل محتوى الصفحة"
-                >
-                    <Settings2 className="size-5" />
-                    {content?.editor?.draft && <span className="bg-gold-500 absolute -top-0.5 -end-0.5 size-3 rounded-full ring-2 ring-white" aria-hidden />}
-                </button>
-            )}
         </Shell>
     );
 }

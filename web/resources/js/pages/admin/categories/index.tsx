@@ -1,3 +1,4 @@
+import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field } from '@/components/admin/field';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -112,6 +113,7 @@ export default function CategoriesIndex({ categories, code_mode }: { categories:
                         </div>
                         {canManage && (
                             <div className="flex shrink-0 items-center">
+                                <ActiveSwitch value={c.is_active} url={route('admin.categories.active', c.id)} name={`قسم ${c.name}`} showLabel={false} />
                                 <Button type="button" size="icon" variant="ghost" onClick={() => setEditing(c)} aria-label="تعديل القسم">
                                     <Pencil />
                                 </Button>

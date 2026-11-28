@@ -113,10 +113,56 @@ html[data-store][data-theme='edition'] .ed-glow {
     background: radial-gradient(closest-side, rgb(201 164 92 / 0.16), rgb(122 69 133 / 0.1) 55%, transparent 75%);
     animation: ed-breathe 7s ease-in-out infinite;
 }
+/* opacity only: the element is centred with Tailwind's `translate` property, so any transform here
+   would stack on it and make the glow slide sideways (the old "shake") */
 @keyframes ed-breathe {
     50% {
-        opacity: 0.7;
-        transform: translateX(-50%) scale(1.06);
+        opacity: 0.65;
+    }
+}
+
+/* gold sparks inside the arch: each lights up and fades on its own beat (positions set inline) */
+html[data-store][data-theme='edition'] .ed-spark {
+    position: absolute;
+    border-radius: 9999px;
+    background: #f3dca0;
+    box-shadow: 0 0 6px 1px rgb(232 201 130 / 0.7), 0 0 14px 2px rgb(201 164 92 / 0.25);
+    opacity: 0;
+    animation: ed-spark 5.2s ease-in-out infinite;
+    animation-delay: var(--d, 3s);
+}
+@keyframes ed-spark {
+    0%, 100% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+    45%, 55% {
+        opacity: 0.95;
+        transform: scale(1);
+    }
+}
+
+/* cover CTA: a soft light runs along its underline now and then; nothing moves */
+html[data-store][data-theme='edition'] .ed-cta {
+    position: relative;
+    overflow: hidden;
+}
+html[data-store][data-theme='edition'] .ed-cta::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -45%;
+    width: 45%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #fff4d6, transparent);
+    animation: ed-underline 4s ease-in-out 3.4s infinite;
+}
+@keyframes ed-underline {
+    0% {
+        left: -45%;
+    }
+    45%, 100% {
+        left: 100%;
     }
 }
 
@@ -167,15 +213,6 @@ html[data-store][data-theme='edition'] .ed-cover .ed-arch path:nth-child(2) {
 html[data-store][data-theme='edition'] .ed-cover .ed-arch path:nth-child(3) {
     animation-delay: 2.4s;
     animation-duration: 0.8s;
-}
-
-html[data-store][data-theme='edition'] .ed-bob {
-    animation: ed-bob 2.2s ease-in-out 3s infinite;
-}
-@keyframes ed-bob {
-    50% {
-        transform: rotate(-90deg) translateX(-4px);
-    }
 }
 
 html[data-store][data-theme='edition'] .ed-fade-up {
@@ -243,7 +280,6 @@ html[data-store][data-theme='edition'] .ed-num {
     html[data-store][data-theme='edition'] .ed-arch *,
     html[data-store][data-theme='edition'] .ed-mark-ink,
     html[data-store][data-theme='edition'] .ed-glow,
-    html[data-store][data-theme='edition'] .ed-bob,
     html[data-store][data-theme='edition'] .ed-fade-up {
         animation: none !important;
         opacity: 1 !important;
@@ -251,8 +287,14 @@ html[data-store][data-theme='edition'] .ed-num {
         stroke-dashoffset: 0 !important;
         clip-path: none !important;
     }
-    html[data-store][data-theme='edition'] .ed-mark::after {
+    html[data-store][data-theme='edition'] .ed-mark::after,
+    html[data-store][data-theme='edition'] .ed-cta::after {
         display: none;
+    }
+    html[data-store][data-theme='edition'] .ed-spark {
+        animation: none;
+        opacity: 0.45;
+        transform: none;
     }
     html[data-store][data-theme='edition'] .ed-reveal,
     html[data-store][data-theme='edition'] .ed-unveil {

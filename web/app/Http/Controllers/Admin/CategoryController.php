@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
 use App\Support\ProductCodes;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -72,6 +73,15 @@ class CategoryController extends Controller
         $category->update($fields);
 
         return back()->with('success', 'تم حفظ القسم.');
+    }
+
+    /** Show/hide a category on the storefront from the list (its products are hidden with it). */
+    public function toggle(Request $request, Category $category)
+    {
+        $on = (bool) $request->validate(['is_active' => ['required', 'boolean']])['is_active'];
+        $category->update(['is_active' => $on]);
+
+        return back()->with('success', $on ? "قسم «{$category->name}» بقى ظاهر." : "قسم «{$category->name}» اتخفى من المتجر.");
     }
 
     public function destroy(Category $category)

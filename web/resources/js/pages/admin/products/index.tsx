@@ -1,3 +1,4 @@
+import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { BulkBar, DataTable, ListToolbar, Pagination, SortSelect, useListQuery, type Paginated, type SortState } from '@/components/admin/table';
 import { Badge } from '@/components/ui/badge';
@@ -187,20 +188,25 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                         key: 'status',
                         header: 'الحالة',
                         cell: (p) => (
-                            <span className="flex flex-wrap gap-1.5">
-                                <Badge variant={p.is_active ? 'outline' : 'secondary'}>{p.is_active ? 'ظاهر' : 'مخفي'}</Badge>
+                            <span className="flex flex-wrap items-center gap-1.5">
+                                {canManage ? (
+                                    <ActiveSwitch value={p.is_active} url={route('admin.products.bulk-visibility')} extra={{ ids: [p.id] }} name={p.name} />
+                                ) : (
+                                    <Badge variant={p.is_active ? 'outline' : 'secondary'}>{p.is_active ? 'ظاهر' : 'مخفي'}</Badge>
+                                )}
                                 {p.is_offer && <Badge>عرض</Badge>}
                             </span>
                         ),
                     },
                 ]}
                 card={(p) => (
-                    <Link href={route('admin.products.edit', p.id)} className="flex items-center gap-3">
+                    <div className="flex items-center gap-3">
+                    <Link href={route('admin.products.edit', p.id)} className="flex min-w-0 flex-1 items-center gap-3">
                         <Thumb p={p} size="size-16" />
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                                 <p className="truncate font-semibold">{p.name}</p>
-                                {!p.is_active && <Badge variant="secondary">مخفي</Badge>}
+                                {!canManage && !p.is_active && <Badge variant="secondary">مخفي</Badge>}
                                 {p.is_offer && <Badge>عرض</Badge>}
                             </div>
                             <p className="text-muted-foreground text-xs">
@@ -216,8 +222,13 @@ export default function ProductsIndex({ products, filters, sort, categories, low
                                 <Dots p={p} />
                             </div>
                         </div>
-                        <ChevronLeft className="text-muted-foreground size-5 shrink-0" />
                     </Link>
+                    {canManage ? (
+                        <ActiveSwitch value={p.is_active} url={route('admin.products.bulk-visibility')} extra={{ ids: [p.id] }} name={p.name} showLabel={false} />
+                    ) : (
+                        <ChevronLeft className="text-muted-foreground size-5 shrink-0" />
+                    )}
+                    </div>
                 )}
             />
 
