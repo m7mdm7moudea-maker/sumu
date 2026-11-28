@@ -31,7 +31,7 @@ class RoleController extends Controller
     public function index(): Response
     {
         return Inertia::render('admin/roles/index', [
-            'roles' => Role::with('permissions:id,name')->withCount('users')->orderBy('id')->get()->map(fn (Role $r) => [
+            'roles' => Role::with('permissions:id,name')->withCount(['users' => fn ($q) => $q->visible()])->orderBy('id')->get()->map(fn (Role $r) => [
                 'id' => $r->id,
                 'name' => $r->name,
                 'label' => self::label($r->name),

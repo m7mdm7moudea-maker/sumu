@@ -37,7 +37,7 @@ class ContentController extends Controller
     {
         $active = StoreSettings::theme();
         $layouts = PageLayout::where(['site' => PageContent::SITE, 'page' => 'home'])->get()->keyBy('theme');
-        $editors = User::whereIn('id', $layouts->pluck('updated_by')->filter())->pluck('name', 'id');
+        $editors = User::displayNames($layouts->pluck('updated_by'));
 
         $themes = collect(SetTheme::selectable())->map(function (string $theme) use ($active, $layouts, $editors) {
             /** @var PageLayout|null $l */

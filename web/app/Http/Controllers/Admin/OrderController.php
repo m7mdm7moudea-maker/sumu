@@ -233,7 +233,7 @@ class OrderController extends Controller
         $logs = $order->statusLogs()->reorder('id', 'desc')->get();
         $canCosts = $request->user()->can('finance.costs');
 
-        $userNames = User::whereIn('id', $logs->pluck('user_id')->filter())->pluck('name', 'id');
+        $userNames = User::displayNames($logs->pluck('user_id'));
 
         // first time each status was reached (logs are newest-first)
         $reached = [];

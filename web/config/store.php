@@ -14,6 +14,9 @@ return [
     'max_qty' => 10,
     // Storefront design: royal | edition | noir — picked in the dashboard. The visitor switcher is off
     // unless the owner turns it on from the dashboard (settings → design).
+    // The developer / project owner account (OWNER_EMAIL in .env): full access, invisible inside the dashboard.
+    'developer_email' => env('OWNER_EMAIL'),
+
     'theme' => env('STORE_THEME', 'edition'),
     'theme_switcher' => (bool) env('STORE_THEME_SWITCHER', false),
 ];

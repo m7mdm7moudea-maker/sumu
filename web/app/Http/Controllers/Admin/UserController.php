@@ -22,7 +22,7 @@ class UserController extends Controller
         $q = trim((string) $request->query('q', ''));
         $role = (string) $request->query('role', '');
 
-        $query = User::with('roles:id,name')
+        $query = User::visible()->with('roles:id,name')
             ->when($q !== '', function ($query) use ($q) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like));
@@ -62,6 +62,8 @@ class UserController extends Controller
 
     public function edit(User $user): Response
     {
+        $this->guardDeveloper($user);
+
         return Inertia::render('admin/users/form', [
             'user' => [
                 'id' => $user->id,
@@ -76,6 +78,7 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user): RedirectResponse
     {
+        $this->guardDeveloper($user);
         $roles = $request->input('roles', []);
         $perms = $request->input('permissions', []);
 
@@ -102,6 +105,7 @@ class UserController extends Controller
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
+        $this->guardDeveloper($user);
         if ($user->is($request->user())) {
             return back()->withErrors(['general' => 'مينفعش تمسحي حسابك.']);
         }
@@ -113,9 +117,15 @@ class UserController extends Controller
         return to_route('admin.users.index')->with('success', 'تم حذف المستخدم.');
     }
 
+    /** The developer account does not exist as far as the team is concerned. */
+    private function guardDeveloper(User $user): void
+    {
+        abort_if($user->isDeveloper() && ! $user->is(auth()->user()), 404);
+    }
+
     private function ownerCount(): int
     {
-        return User::role('owner')->count();
+        return User::visible()->role('owner')->count(); // the brand must always keep a real owner
     }
 
     private function keepsUserManagement(array $roles, array $perms): bool
