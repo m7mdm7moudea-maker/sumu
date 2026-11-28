@@ -1,3 +1,4 @@
+import type { ContentProp, SectionDef, SectionInstance } from '@/content/types';
 import type { ProductCardData, StoreShared } from '@/types/store';
 import type { ComponentType, ReactNode } from 'react';
 
@@ -9,6 +10,8 @@ export interface HomeProps {
     offers: ProductCardData[];
     products: ProductCardData[];
     palette: { color: string; hex: string | null; image: string; product: string; variant: number }[];
+    /** editable sections (visual editor) */
+    content?: ContentProp;
 }
 
 export interface ChromeProps {
@@ -33,7 +36,14 @@ export interface Theme {
     description: string;
     /** Swatches previewing the palette in the switcher. */
     swatches: string[];
+    /** Legacy fixed home page (themes not yet moved to editable sections). */
     Home?: ComponentType<HomeProps>;
+    /** Editable home: the theme's own section types (type "<theme>.<name>"), see resources/js/content/types.ts. */
+    sections?: SectionDef[];
+    /** The theme's built-in section list, shown until the owner publishes changes. */
+    defaultLayout?: () => SectionInstance[];
+    /** Wraps the sections (StoreLayout with the theme's header mode, preloads…). */
+    HomeShell?: ComponentType<{ children: ReactNode }>;
     Header?: ComponentType<ChromeProps>;
     Footer?: ComponentType<ChromeProps>;
     ProductCard?: ComponentType<{ product: ProductCardData; eager?: boolean; className?: string }>;

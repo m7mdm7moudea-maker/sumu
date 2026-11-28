@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\Localized;
+use App\Support\PageContent;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,7 +44,30 @@ class StoreController extends Controller
                     'variant' => $v->id,
                 ]))
                 ->unique('color')->values()->take(14),
+            'content' => $this->content('home'),
         ]);
+    }
+
+    /**
+     * Editable sections for a page. Visitors get the published list (null = the theme's built-in default);
+     * staff with content.manage also get the draft so the editor can resume where they stopped.
+     */
+    private function content(string $page): array
+    {
+        $theme = app()->bound('store.theme') ? app('store.theme') : 'royal';
+        $layout = PageContent::layout($page, $theme);
+        $data = ['page' => $page, 'theme' => $theme, 'sections' => $layout?->published];
+
+        if (request()->user()?->can('content.manage')) {
+            $data['editor'] = [
+                'draft' => $layout?->draft,
+                'published_at' => $layout?->published_at?->toIso8601String(),
+                'can_revert' => (bool) $layout?->published,
+                'themes' => collect(PageContent::themes())->reject(fn ($t) => $t === $theme)->values(),
+            ];
+        }
+
+        return $data;
     }
 
     public function category(Category $category): Response

@@ -21,6 +21,7 @@ class Permissions
         'finance.costs' => ['الماليات', 'رؤية التكلفة والأرباح'],
         'finance.expenses' => ['الماليات', 'تسجيل المصروفات والإيرادات'],
         'reports.view' => ['التقارير', 'عرض التقارير والداشبورد'],
+        'content.manage' => ['المحتوى', 'تعديل محتوى وصور وأقسام المتجر (المحرر المرئي)'],
         'settings.manage' => ['الإعدادات', 'إعدادات المتجر والتصميم والشحن والدفع'],
         'users.manage' => ['الإعدادات', 'إدارة المستخدمين والصلاحيات'],
     ];
@@ -28,7 +29,7 @@ class Permissions
     /** role => [label, permissions] ; "owner" gets everything via Gate::before */
     public const ROLES = [
         'owner' => ['صاحبة البراند', ['*']],
-        'manager' => ['مديرة', ['orders.view', 'orders.create', 'orders.edit', 'orders.status', 'customers.view', 'products.view', 'products.manage', 'reports.view']],
+        'manager' => ['مديرة', ['orders.view', 'orders.create', 'orders.edit', 'orders.status', 'customers.view', 'products.view', 'products.manage', 'reports.view', 'content.manage']],
         'data_entry' => ['إدخال بيانات', ['orders.view', 'orders.create', 'customers.view', 'products.view']],
         'order_followup' => ['متابعة الطلبات', ['orders.view', 'orders.status', 'customers.view']],
     ];
