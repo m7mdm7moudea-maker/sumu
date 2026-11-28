@@ -63,17 +63,73 @@ html[data-theme='edition'] .ed-arch > *:nth-child(3n) {
     }
 }
 
-/* letter tiles fall into place (Max Mara game) */
-html[data-theme='edition'] .ed-tile {
-    opacity: 0;
-    transform: translateY(-40px) rotate(var(--r, -12deg));
-    animation: ed-tile 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.25) forwards;
-    animation-delay: calc(0.9s + var(--i) * 0.12s);
+/* gold light pooling inside the arch */
+html[data-theme='edition'] .ed-glow {
+    background: radial-gradient(closest-side, rgb(201 164 92 / 0.16), rgb(122 69 133 / 0.1) 55%, transparent 75%);
+    animation: ed-breathe 7s ease-in-out infinite;
 }
-@keyframes ed-tile {
+@keyframes ed-breathe {
+    50% {
+        opacity: 0.7;
+        transform: translateX(-50%) scale(1.06);
+    }
+}
+
+/* brand mark fills with gold from the bottom up, like ink rising through silk */
+html[data-theme='edition'] .ed-mark-ink {
+    clip-path: inset(100% 0 0 0);
+    filter: drop-shadow(0 0 0 rgb(201 164 92 / 0));
+    animation:
+        ed-ink 1.7s cubic-bezier(0.65, 0, 0.35, 1) 0.5s forwards,
+        ed-halo 2.4s ease-out 2s forwards;
+}
+@keyframes ed-ink {
     to {
-        opacity: 1;
-        transform: translateY(0) rotate(var(--rest, 0deg));
+        clip-path: inset(0 0 0 0);
+    }
+}
+@keyframes ed-halo {
+    to {
+        filter: drop-shadow(0 0 18px rgb(201 164 92 / 0.35));
+    }
+}
+/* one sheen sweeping across the mark (masked by the logo itself) */
+html[data-theme='edition'] .ed-mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 244 214 / 0.9) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-position: 120% 0;
+    -webkit-mask: url(/media/logo-gold.png) center / contain no-repeat;
+    mask: url(/media/logo-gold.png) center / contain no-repeat;
+    mix-blend-mode: screen;
+    animation: ed-sheen 1.4s ease-in-out 2.1s forwards;
+}
+@keyframes ed-sheen {
+    to {
+        background-position: -20% 0;
+    }
+}
+
+/* the arch draws slowly and calmly */
+html[data-theme='edition'] .ed-cover .ed-arch path {
+    animation-duration: 3.2s;
+}
+html[data-theme='edition'] .ed-cover .ed-arch path:nth-child(2) {
+    animation-delay: 0.35s;
+}
+html[data-theme='edition'] .ed-cover .ed-arch path:nth-child(3) {
+    animation-delay: 2.4s;
+    animation-duration: 0.8s;
+}
+
+html[data-theme='edition'] .ed-bob {
+    animation: ed-bob 2.2s ease-in-out 3s infinite;
+}
+@keyframes ed-bob {
+    50% {
+        transform: rotate(-90deg) translateX(-4px);
     }
 }
 
@@ -140,12 +196,18 @@ html[data-theme='edition'] .ed-num {
 
 @media (prefers-reduced-motion: reduce) {
     html[data-theme='edition'] .ed-arch *,
-    html[data-theme='edition'] .ed-tile,
+    html[data-theme='edition'] .ed-mark-ink,
+    html[data-theme='edition'] .ed-glow,
+    html[data-theme='edition'] .ed-bob,
     html[data-theme='edition'] .ed-fade-up {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
         stroke-dashoffset: 0 !important;
+        clip-path: none !important;
+    }
+    html[data-theme='edition'] .ed-mark::after {
+        display: none;
     }
     html[data-theme='edition'] .ed-reveal,
     html[data-theme='edition'] .ed-unveil {
@@ -169,4 +231,14 @@ html[data-theme='edition'] .ed-num {
     html[data-theme='edition'] .h-\[320svh\] {
         height: 320vh;
     }
+}
+
+/* On the cover the brand mark is the hero, so the header logo waits until you scroll past it.
+   (The transparent overlay header is `fixed` and gains `bg-ivory/90` once scrolled.) */
+html[data-theme='edition'] header.fixed > div > a[href] {
+    transition: opacity 0.5s ease;
+}
+html[data-theme='edition'] header.fixed:not([class*='bg-ivory']) > div > a[href] {
+    opacity: 0;
+    pointer-events: none;
 }

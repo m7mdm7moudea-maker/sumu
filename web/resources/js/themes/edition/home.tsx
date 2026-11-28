@@ -8,6 +8,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { LOOKS, media, type HomeProps } from '../types';
+import { Cover } from './cover';
 import { useReveal, useScrollVar } from './use-scroll-var';
 
 /* ───────────────────────── helpers ───────────────────────── */
@@ -45,58 +46,6 @@ function ChapterHead({ n, title, kicker, light }: { n: number; title: ReactNode;
             </div>
             <h2 className={cn('font-display mt-4 text-[40px] leading-[1.05] font-semibold md:text-[64px]', light ? 'text-[#f5efe6]' : 'text-[var(--ed-ink)]')}>{title}</h2>
         </Reveal>
-    );
-}
-
-/* ───────────────────────── 0 · cover ───────────────────────── */
-
-function Cover() {
-    const { t } = useI18n();
-    const letters = ['S', 'U', 'M', 'U'];
-    return (
-        <section className="ed-night relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden px-6 pt-24 pb-16">
-            {/* architectural arch grid that draws itself */}
-            <svg className="ed-arch absolute inset-0 -z-10 h-full w-full text-[var(--ed-gold)] opacity-60" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" strokeWidth="0.6" aria-hidden>
-                {[0, 1, 2, 3, 4].map((i) => (
-                    <path key={`a${i}`} pathLength={1} d={`M${40 + i * 80} 800 V${330 - (i % 2) * 30} a40 40 0 0 1 80 0 V800`} opacity={0.55} />
-                ))}
-                <path pathLength={1} d="M60 800 V300 a140 140 0 0 1 280 0 V800" />
-                <path pathLength={1} d="M100 800 V320 a100 100 0 0 1 200 0 V800" opacity={0.6} />
-                <line pathLength={1} x1="0" y1="560" x2="400" y2="560" opacity={0.4} />
-                <line pathLength={1} x1="0" y1="200" x2="400" y2="200" opacity={0.3} />
-                <line pathLength={1} x1="200" y1="0" x2="200" y2="800" opacity={0.25} />
-            </svg>
-
-            <div className="relative flex w-full max-w-[420px] flex-col items-center border border-[var(--ed-line)] px-6 py-12 text-center backdrop-blur-[1px]">
-                <span className="ed-fade-up text-[11px] font-semibold tracking-[0.25em] text-[var(--ed-gold)]" style={{ '--d': '0.6s' } as Css}>
-                    {t('إصدار شتاء 2026')}
-                </span>
-
-                {/* letter tiles fall into place */}
-                <div className="mt-8 flex gap-2" dir="ltr" aria-label="SUMU">
-                    {letters.map((l, i) => (
-                        <span
-                            key={i}
-                            className="ed-tile font-brand grid size-14 place-items-center rounded-md border border-[var(--ed-gold)]/60 bg-[#f3ece1] text-2xl font-semibold text-[var(--ed-ink)] shadow-[0_8px_20px_-8px_rgba(0,0,0,.6)]"
-                            style={{ '--i': i, '--r': `${(i % 2 ? 1 : -1) * (10 + i * 4)}deg`, '--rest': `${(i % 2 ? 1 : -1) * 2}deg` } as Css}
-                        >
-                            {l}
-                        </span>
-                    ))}
-                </div>
-
-                <h1 className="ed-fade-up font-ruqaa text-gold-gradient mt-8 text-[54px] leading-none md:text-[72px]" style={{ '--d': '1.5s' } as Css}>
-                    {t('إصدار الأناقة')}
-                </h1>
-                <p className="ed-fade-up mt-4 max-w-xs text-[15px] leading-relaxed text-white/70" style={{ '--d': '1.8s' } as Css}>
-                    {t('رحلة في 6 محطات: من الخيط… لحد ما الخمار يوصل لبابك.')}
-                </p>
-                <a href="#ch-collection" className="ed-fade-up mt-8 inline-flex items-center gap-2 border-b border-[var(--ed-gold)] pb-1 text-sm font-semibold text-[var(--ed-gold)]" style={{ '--d': '2.1s' } as Css}>
-                    {t('ابدئي الرحلة')}
-                    <ArrowLeft className="size-4 -rotate-90" />
-                </a>
-            </div>
-        </section>
     );
 }
 
@@ -434,17 +383,11 @@ function TheEnd() {
             </Reveal>
             <p className="mt-8 text-center text-sm text-white/50">{t('الدفع عند الاستلام لكل محافظات مصر')}</p>
 
-            {/* "THE END" tiles, echoing the cover */}
-            <div className="mt-16 flex justify-center gap-1.5" dir="ltr" aria-hidden>
-                {['T', 'H', 'E', ' ', 'E', 'N', 'D'].map((l, i) =>
-                    l === ' ' ? (
-                        <span key={i} className="w-3" />
-                    ) : (
-                        <span key={i} className="font-brand grid size-9 place-items-center rounded border border-[var(--ed-gold)]/50 bg-[#f3ece1] text-sm font-semibold text-[var(--ed-ink)]" style={{ transform: `rotate(${(i % 2 ? 1 : -1) * 3}deg)` }}>
-                            {l}
-                        </span>
-                    ),
-                )}
+            {/* closing signature: the brand mark under a hairline, echoing the cover arch */}
+            <div className="mt-20 flex flex-col items-center gap-4" aria-hidden>
+                <span className="h-12 w-px bg-gradient-to-b from-transparent to-[var(--ed-gold)]/70" />
+                <img src="/media/logo-gold.png" alt="" loading="lazy" className="h-14 w-auto opacity-90" />
+                <span className="font-brand text-[11px] tracking-[0.55em] text-[var(--ed-gold)]/80" dir="ltr">SUMU</span>
             </div>
         </section>
     );
