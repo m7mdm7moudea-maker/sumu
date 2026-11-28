@@ -1,5 +1,18 @@
 import type { Theme } from '../types';
+import AtelierHome from './home';
 
-// Placeholder — replaced by the atelier theme implementation.
-const theme: Theme = { name: 'atelier', label: 'أتيليه', description: 'حكاية القماش كلعبة تفاعلية بروح Max Mara', swatches: ['#F1E6D6', '#B9895A', '#3A2A1E'] };
+/**
+ * "Atelier": Sumu's story from thread to khimar told as a board of chapters, inspired by Max Mara's
+ * camel-fabric microsite. Open the box, follow the gold thread across six stations (thread → weave →
+ * colour → cut → khimar → your door), each with a real photo and an editorial benefit block.
+ * Warm camel paper base with plum/gold brand accents; header/footer reuse the defaults.
+ */
+const theme: Theme = {
+    name: 'atelier',
+    label: 'أتيليه',
+    description: 'حكاية القماش من الخيط للخمار بروح Max Mara',
+    swatches: ['#F1E6D6', '#B9895A', '#4B1D56'],
+    Home: AtelierHome,
+};
+
 export default theme;

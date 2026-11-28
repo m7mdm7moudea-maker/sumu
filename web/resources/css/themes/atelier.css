@@ -1,1 +1,529 @@
-/* atelier theme: html[data-theme="atelier"] { ... } */
+/* ─────────────────────────────────────────────────────────────
+   "Atelier" theme — Sumu's thread-to-khimar story as a board of chapters
+   (inspired by Max Mara's camel-fabric microsite): a box whose lid
+   lifts to reveal the board, six chapters behind arch doors, each
+   with a real photo and a benefit block. Camel paper base, plum/gold
+   brand accents. No libraries; transforms driven by --p from one
+   shared rAF loop; everything collapses gracefully for reduced motion.
+   ───────────────────────────────────────────────────────────── */
+
+html[data-theme='atelier'] {
+    --at-paper: #f1e6d6;
+    --at-paper-2: #e8d9c3;
+    --at-card: #fbf6ee;
+    --at-camel: #b9895a;
+    --at-camel-d: #8f6239;
+    --at-ink: #3a2a1e;
+    --at-plum: #2a0e31;
+    --at-plum-2: #4b1d56;
+    --at-gold: #c9a45c;
+    --at-gold-l: #e8d3a6;
+
+    /* shared pages (category, product, checkout…) read as warm camel paper */
+    --background: var(--at-paper);
+    --card: var(--at-card);
+    --border: #e2d1b9;
+    --input: #d6c0a0;
+    --color-ivory: var(--at-paper);
+    --color-cream: #eadcc6;
+    --radius: 0.75rem;
+    scroll-behavior: smooth;
+}
+
+html[data-theme='atelier'] body {
+    background: var(--at-paper);
+}
+
+/* ── tones ── */
+html[data-theme='atelier'] .at-tone-paper {
+    background-color: var(--at-paper);
+    background-image:
+        radial-gradient(circle at 15% 8%, rgb(255 255 255 / 0.5), transparent 40%),
+        repeating-linear-gradient(0deg, rgb(58 42 30 / 0.018) 0 1px, transparent 1px 3px);
+}
+html[data-theme='atelier'] .at-tone-linen {
+    background-color: var(--at-paper-2);
+    background-image:
+        repeating-linear-gradient(90deg, rgb(58 42 30 / 0.025) 0 1px, transparent 1px 4px),
+        repeating-linear-gradient(0deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 4px);
+}
+html[data-theme='atelier'] .at-tone-night {
+    background: radial-gradient(120% 70% at 50% 0%, #4b1d56 0%, var(--at-plum) 55%, #1a0820 100%) var(--at-plum);
+    color: #f6eee2;
+}
+html[data-theme='atelier'] .at-station {
+    overflow-x: hidden;
+    overflow-x: clip;
+}
+
+/* ── type ── */
+html[data-theme='atelier'] .at-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+}
+html[data-theme='atelier'] .text-gold-gradient-deep {
+    background: linear-gradient(100deg, #7a5a22 0%, #b8914a 40%, #d9bc7e 55%, #8a6a2a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* ── the mihrab arch clip (defined once in <ArchDefs/>) ── */
+html[data-theme='atelier'] .at-arch {
+    clip-path: url(#at-arch);
+}
+
+/* ── buttons: sensible heights, never stretched ── */
+html[data-theme='atelier'] .at-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 3rem;
+    padding-inline: 1.6rem;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+html[data-theme='atelier'] .at-btn:active {
+    transform: scale(0.97);
+}
+html[data-theme='atelier'] .at-btn-plum {
+    background: var(--at-plum-2);
+    color: var(--at-gold-l);
+    box-shadow: 0 12px 28px -14px rgb(42 14 49 / 0.8);
+}
+html[data-theme='atelier'] .at-btn-gold {
+    background: linear-gradient(100deg, #e8d3a6, #c9a45c 60%);
+    color: var(--at-plum);
+    box-shadow: 0 12px 30px -12px rgb(201 164 92 / 0.65);
+}
+html[data-theme='atelier'] .at-btn-outline {
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    font-size: 14px;
+    border: 1px solid rgb(75 29 86 / 0.35);
+    color: var(--at-plum-2);
+}
+html[data-theme='atelier'] .at-btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.25);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-btn:hover {
+        transform: translateY(-2px);
+    }
+    html[data-theme='atelier'] .at-btn-plum:hover {
+        background: var(--at-plum);
+    }
+    html[data-theme='atelier'] .at-btn-outline:hover {
+        background: var(--at-plum-2);
+        color: var(--at-card);
+        border-color: var(--at-plum-2);
+    }
+    html[data-theme='atelier'] .at-btn-ghost:hover {
+        border-color: rgb(255 255 255 / 0.55);
+    }
+    html[data-theme='atelier'] .at-link:hover svg {
+        transform: translateX(-3px);
+    }
+    html[data-theme='atelier'][dir='ltr'] .at-link:hover svg {
+        transform: rotate(180deg) translateX(-3px);
+    }
+}
+html[data-theme='atelier'] .at-link svg {
+    transition: transform 0.25s ease;
+}
+
+/* ── one-shot reveal ── */
+html[data-theme='atelier'] .at-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity 0.8s ease,
+        transform 0.8s cubic-bezier(0.2, 0.7, 0.1, 1);
+    transition-delay: var(--d, 0s);
+}
+html[data-theme='atelier'] .at-reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ═════════════ START: the box ═════════════ */
+html[data-theme='atelier'] .at-box {
+    background:
+        radial-gradient(90% 60% at 50% 45%, rgb(255 255 255 / 0.45), transparent 70%),
+        repeating-linear-gradient(0deg, rgb(58 42 30 / 0.02) 0 1px, transparent 1px 3px),
+        var(--at-paper);
+}
+html[data-theme='atelier'] .at-stage {
+    width: min(84vw, 380px, (100vh - 250px) * 0.75);
+    width: min(84vw, 380px, (100svh - 250px) * 0.75);
+}
+html[data-theme='atelier'] .at-lid {
+    background:
+        radial-gradient(120% 90% at 30% 10%, rgb(255 255 255 / 0.7), transparent 60%),
+        repeating-linear-gradient(90deg, rgb(58 42 30 / 0.025) 0 1px, transparent 1px 3px),
+        #f6eedf;
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.8) inset,
+        0 calc(30px + var(--p, 0) * 40px) 60px -28px rgb(58 42 30 / 0.55);
+    transform: translateY(calc(var(--p, 0) * -125%)) rotate(calc(var(--p, 0) * -9deg));
+    transform-origin: 15% 100%;
+    will-change: transform;
+    z-index: 2;
+    cursor: pointer;
+}
+html[data-theme='atelier'] .at-lid-frame {
+    border: 3px double rgb(185 137 90 / 0.55);
+}
+html[data-theme='atelier'] .at-window {
+    filter: drop-shadow(0 14px 18px rgb(42 14 49 / 0.35));
+}
+html[data-theme='atelier'] .at-board {
+    background:
+        radial-gradient(100% 70% at 50% 30%, rgb(255 255 255 / 0.18), transparent 70%),
+        repeating-linear-gradient(90deg, rgb(58 42 30 / 0.05) 0 1px, transparent 1px 4px),
+        linear-gradient(160deg, #c9a074, #b9895a 55%, #a87a4c);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.25),
+        inset 0 0 40px rgb(58 42 30 / 0.25),
+        0 30px 50px -30px rgb(58 42 30 / 0.7);
+    opacity: calc(0.3 + var(--p, 0) * 0.7);
+    transform: scale(calc(0.93 + var(--p, 0) * 0.07));
+}
+html[data-theme='atelier'] .at-tile {
+    width: 25%;
+    height: 18.75%;
+    color: var(--at-ink);
+    background: var(--at-card);
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.5) inset,
+        0 8px 14px -8px rgb(58 42 30 / 0.7);
+    transition:
+        scale 0.25s ease,
+        box-shadow 0.25s ease;
+}
+html[data-theme='atelier'] .at-tile-start,
+html[data-theme='atelier'] .at-tile-5 {
+    background: var(--at-plum);
+    color: var(--at-gold-l);
+}
+html[data-theme='atelier'] .at-tile-2 {
+    background: #f6eedf;
+    color: var(--at-camel-d);
+}
+html[data-theme='atelier'] .at-tile-3 {
+    background: var(--at-plum-2);
+    color: var(--at-gold-l);
+}
+html[data-theme='atelier'] .at-tile-4 {
+    background: #8b6b4e;
+    color: var(--at-card);
+}
+html[data-theme='atelier'] .at-tile-6 {
+    background: linear-gradient(140deg, #e8d3a6, #c9a45c);
+    color: var(--at-plum);
+}
+html[data-theme='atelier'] .at-tile-end {
+    width: 46%;
+    background: var(--at-ink);
+    color: var(--at-gold-l);
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-tile:hover {
+        scale: 1.07;
+        box-shadow: 0 14px 22px -10px rgb(58 42 30 / 0.8);
+        z-index: 5;
+    }
+    html[data-theme='atelier'] .at-lid:hover .at-window {
+        filter: drop-shadow(0 18px 22px rgb(42 14 49 / 0.45));
+    }
+}
+html[data-theme='atelier'] .at-pawn {
+    transition:
+        left 0.7s cubic-bezier(0.3, 1.4, 0.5, 1),
+        top 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+    filter: drop-shadow(0 6px 5px rgb(58 42 30 / 0.55));
+}
+html[data-theme='atelier'] .at-pawn svg {
+    animation: at-hop 1.8s ease-in-out infinite;
+}
+@keyframes at-hop {
+    50% {
+        transform: translateY(-5px) rotate(22deg);
+    }
+}
+html[data-theme='atelier'] .at-hint-a {
+    opacity: calc(1 - var(--p, 0) * 3);
+}
+html[data-theme='atelier'] .at-hint-b {
+    opacity: calc(var(--p, 0) * 3 - 1.4);
+}
+html[data-theme='atelier'] .at-bob {
+    animation: at-bob 2s ease-in-out infinite;
+}
+@keyframes at-bob {
+    50% {
+        transform: translateY(6px) rotate(45deg);
+    }
+}
+
+/* the header logo waits while the lid (which carries the brand lockup) is on screen,
+   and the transparent header's icons turn ink-coloured over the light paper */
+html[data-theme='atelier'] header.fixed > div > a[href] {
+    transition: opacity 0.4s ease;
+}
+html[data-theme='atelier'].at-lid-on header.fixed > div > a[href] {
+    opacity: 0;
+    pointer-events: none;
+}
+html[data-theme='atelier'] header.fixed:not([class*='bg-ivory']) .text-white {
+    color: var(--at-ink);
+}
+
+/* ═════════════ the arch door ═════════════ */
+html[data-theme='atelier'] .at-door .at-arch {
+    box-shadow: inset 0 0 0 1px rgb(185 137 90 / 0.4);
+}
+html[data-theme='atelier'] .at-leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.5%;
+    z-index: 3;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='none' stroke='%23C9A45C' stroke-opacity='.4' stroke-width='.8'%3E%3Crect x='8' y='8' width='12' height='12'/%3E%3Crect x='8' y='8' width='12' height='12' transform='rotate(45 14 14)'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, #4b1d56, #2a0e31);
+    transition:
+        transform 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.2s,
+        opacity 0.5s ease 1.25s;
+}
+html[data-theme='atelier'] .at-leaf-l {
+    left: 0;
+    transform-origin: 0 50%;
+    box-shadow: inset -1px 0 0 rgb(201 164 92 / 0.6);
+}
+html[data-theme='atelier'] .at-leaf-r {
+    right: 0;
+    transform-origin: 100% 50%;
+    box-shadow: inset 1px 0 0 rgb(201 164 92 / 0.6);
+}
+html[data-theme='atelier'] .at-leaf::after {
+    content: '';
+    position: absolute;
+    top: 58%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--at-gold);
+}
+html[data-theme='atelier'] .at-leaf-l::after {
+    right: 10px;
+}
+html[data-theme='atelier'] .at-leaf-r::after {
+    left: 10px;
+}
+html[data-theme='atelier'] .at-door.is-in .at-leaf {
+    pointer-events: none;
+    opacity: 0;
+}
+html[data-theme='atelier'] .at-door.is-in .at-leaf-l {
+    transform: perspective(700px) rotateY(80deg);
+}
+html[data-theme='atelier'] .at-door.is-in .at-leaf-r {
+    transform: perspective(700px) rotateY(-80deg);
+}
+
+html[data-theme='atelier'] .at-fade-in {
+    animation: at-fade 0.6s ease both;
+}
+@keyframes at-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ── tilted polaroids (looks, reviews) ── */
+html[data-theme='atelier'] .at-tilt-a {
+    rotate: -3deg;
+}
+html[data-theme='atelier'] .at-tilt-b {
+    rotate: 2.5deg;
+}
+
+/* ── real photos: the chapter photo settles as you scroll; detail photos lift on hover ── */
+html[data-theme='atelier'] .at-door-photo img {
+    transform: scale(calc(1.16 - var(--p, 0.6) * 0.16));
+    will-change: transform;
+}
+html[data-theme='atelier'] .at-detail {
+    box-shadow: 0 20px 34px -22px rgb(58 42 30 / 0.7);
+    transition: translate 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-detail:hover {
+        translate: 0 -6px;
+    }
+}
+
+/* ═════════════ station content ═════════════ */
+html[data-theme='atelier'] .at-space {
+    background: var(--at-card);
+    color: var(--at-camel-d);
+    box-shadow:
+        inset 0 0 0 1px rgb(185 137 90 / 0.45),
+        0 8px 14px -10px rgb(58 42 30 / 0.6);
+}
+html[data-theme='atelier'] .at-space-night {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--at-gold-l);
+    box-shadow: inset 0 0 0 1px rgb(201 164 92 / 0.5);
+}
+html[data-theme='atelier'] .at-stitch {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    z-index: 4;
+    width: 2px;
+    height: 60px;
+    translate: -50% 0;
+    background: repeating-linear-gradient(180deg, var(--at-gold) 0 7px, transparent 7px 12px);
+}
+html[data-theme='atelier'] .at-pot {
+    -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-pot:hover {
+        border-color: var(--at-plum-2);
+    }
+}
+html[data-theme='atelier'] .at-polaroid {
+    background: var(--at-card);
+    padding: 8px 8px 10px;
+    border-radius: 6px;
+    box-shadow: 0 24px 40px -24px rgb(58 42 30 / 0.65);
+    transition:
+        translate 0.3s ease,
+        box-shadow 0.3s ease;
+}
+html[data-theme='atelier'] .at-polaroid-night {
+    box-shadow: 0 26px 44px -22px rgb(0 0 0 / 0.75);
+}
+html[data-theme='atelier'] .at-layer {
+    transform: translateX(-50%) translateX(calc(var(--i) * var(--p, 0.6) * min(20vw, 150px))) rotate(calc(var(--i) * var(--p, 0.6) * 10deg));
+    transform-origin: 50% 100%;
+    filter: drop-shadow(0 18px 22px rgb(58 42 30 / 0.35));
+    transition: translate 0.3s ease;
+}
+html[data-theme='atelier'] .at-gamecard {
+    background: var(--at-card);
+    border-radius: 10px;
+    box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.8);
+    transition:
+        translate 0.35s ease,
+        box-shadow 0.35s ease;
+}
+html[data-theme='atelier'] .at-gamecard-frame {
+    border: 3px double rgb(185 137 90 / 0.45);
+}
+html[data-theme='atelier'] .at-cat {
+    transition: translate 0.35s ease;
+}
+html[data-theme='atelier'] .at-step {
+    background: var(--at-card);
+    box-shadow:
+        inset 0 0 0 1px rgb(185 137 90 / 0.3),
+        0 18px 30px -24px rgb(58 42 30 / 0.5);
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-polaroid:hover,
+    html[data-theme='atelier'] .at-cat:hover,
+    html[data-theme='atelier'] .at-layer:hover {
+        translate: 0 -8px;
+    }
+    html[data-theme='atelier'] .at-gamecard:hover {
+        translate: 0 -6px;
+        box-shadow: 0 40px 60px -30px rgb(0 0 0 / 0.9);
+    }
+}
+
+/* ═════════════ chapter navigation capsule ═════════════ */
+html[data-theme='atelier'] .at-hud {
+    background: rgb(42 14 49 / 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow:
+        inset 0 0 0 1px rgb(201 164 92 / 0.3),
+        0 16px 30px -14px rgb(26 8 32 / 0.7);
+}
+html[data-theme='atelier'] .at-hud-slot {
+    color: rgb(232 211 166 / 0.7);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+html[data-theme='atelier'] .at-hud-slot.is-here {
+    background: var(--at-gold);
+    color: var(--at-plum);
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='atelier'] .at-hud-slot:not(.is-here):hover {
+        background: rgb(255 255 255 / 0.1);
+        color: #fff;
+    }
+}
+
+/* ═════════════ reduced motion ═════════════ */
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme='atelier'] {
+        scroll-behavior: auto;
+    }
+    html[data-theme='atelier'] .at-box {
+        height: auto;
+    }
+    html[data-theme='atelier'] .at-box-stage {
+        position: relative;
+    }
+    html[data-theme='atelier'] .at-board,
+    html[data-theme='atelier'] .at-hint-a,
+    html[data-theme='atelier'] .at-leaf {
+        display: none;
+    }
+    html[data-theme='atelier'] .at-hint-b {
+        opacity: 1;
+    }
+    html[data-theme='atelier'] .at-lid {
+        transform: none;
+    }
+    html[data-theme='atelier'] .at-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    html[data-theme='atelier'] *,
+    html[data-theme='atelier'] *::before,
+    html[data-theme='atelier'] *::after {
+        animation: none !important;
+    }
+}
+
+/* Older in-app browsers (Facebook/Instagram webviews on old phones) without svh units */
+@supports not (height: 100svh) {
+    html[data-theme='atelier'] .h-\[100svh\] {
+        height: 100vh;
+    }
+    html[data-theme='atelier'] .h-\[165svh\] {
+        height: 165vh;
+    }
+}
