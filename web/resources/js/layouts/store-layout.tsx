@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import type { StoreShared } from '@/types/store';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft, Clock, Facebook, Globe, Instagram, Mail, MapPin, Menu, Moon, Phone, ShoppingBag, Sun, UserRound } from 'lucide-react';
+import { BackToTop } from '@/components/store/back-to-top';
 import { ThemeSwitcher } from '@/components/store/theme-switcher';
 import { useTheme } from '@/themes';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -333,6 +334,8 @@ export default function StoreLayout({
 
             <ThemeSwitcher />
             {theme.extras?.()}
+            {/* pages that hide WhatsApp have their own fixed bottom bar (product, checkout) */}
+            <BackToTop raised={hideWhatsApp} />
 
             {!hideWhatsApp && store.whatsapp && (
                 <a
