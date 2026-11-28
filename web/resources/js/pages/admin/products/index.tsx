@@ -55,7 +55,7 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                                             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${v.is_active ? '' : 'opacity-40'}`}
                                         >
                                             <span className="size-3 rounded-full border" style={{ backgroundColor: v.color_hex ?? '#ccc' }} />
-                                            {v.stock === null ? '∞' : v.stock.toLocaleString('ar-EG')}
+                                            {v.stock === null ? '∞' : v.stock.toLocaleString('ar-EG-u-nu-latn')}
                                         </span>
                                     ))}
                                 </div>

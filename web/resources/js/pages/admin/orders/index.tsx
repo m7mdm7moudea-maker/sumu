@@ -71,7 +71,7 @@ export default function OrdersIndex({ orders, filters, statuses, counts }: Props
                             filters.status === key ? 'border-plum-700 bg-plum-700 text-white' : 'bg-background text-foreground',
                         )}
                     >
-                        {label} <span className="opacity-70">({count.toLocaleString('ar-EG')})</span>
+                        {label} <span className="opacity-70">({count.toLocaleString('ar-EG-u-nu-latn')})</span>
                     </button>
                 ))}
             </div>

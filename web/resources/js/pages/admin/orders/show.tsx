@@ -115,7 +115,7 @@ export default function OrderShow({ order, statuses }: Props) {
                             <div className="text-end whitespace-nowrap">
                                 <p>{money(i.unit_price * i.qty)}</p>
                                 <p className="text-muted-foreground text-xs">
-                                    {i.qty.toLocaleString('ar-EG')} × {money(i.unit_price)}
+                                    {i.qty.toLocaleString('ar-EG-u-nu-latn')} × {money(i.unit_price)}
                                 </p>
                             </div>
                         </li>

@@ -1,7 +1,7 @@
-export const money = (n: number) => `${n.toLocaleString('ar-EG')} ج.م`;
+export const money = (n: number) => `${n.toLocaleString('ar-EG-u-nu-latn')} ج.م`;
 
 export const cairoDate = (iso: string) =>
-    new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(
+    new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(
         new Date(iso),
     );
 
