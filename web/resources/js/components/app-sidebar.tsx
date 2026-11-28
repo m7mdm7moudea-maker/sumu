@@ -5,7 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { hasRoute, useCan } from '@/lib/permissions';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Contact, ExternalLink, LayoutDashboard, Package, Settings2, ShoppingBag, Users } from 'lucide-react';
+import { Contact, ExternalLink, Layers, LayoutDashboard, Package, Settings2, ShoppingBag, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 type Candidate = [route: string, permission: string | string[], item: Omit<NavItem, 'url'>];
@@ -27,7 +27,13 @@ export function AppSidebar() {
                 ['admin.customers.index', 'customers.view', { title: 'العملاء', icon: Contact }],
             ],
         ],
-        ['الكتالوج', [['admin.products.index', 'products.view', { title: 'المنتجات', icon: Package }]]],
+        [
+            'الكتالوج',
+            [
+                ['admin.products.index', 'products.view', { title: 'المنتجات', icon: Package }],
+                ['admin.categories.index', 'products.view', { title: 'الأقسام', icon: Layers }],
+            ],
+        ],
         [
             'الإدارة',
             [

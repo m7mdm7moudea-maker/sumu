@@ -4,6 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreProductImagesRequest;
+use App\Http\Requests\Admin\StoreProductRequest;
+use App\Http\Requests\Admin\StoreVariantRequest;
+use App\Models\OrderItem;
+use App\Models\ProductVariant;
+use Illuminate\Support\Str;
 use App\Http\Requests\Admin\UpdateProductImageRequest;
 use App\Http\Requests\Admin\UpdateProductRequest;
 use App\Models\Category;
@@ -91,15 +96,112 @@ class ProductController extends Controller
         return back()->with('success', $data['is_active'] ? "تم إظهار {$count} منتج." : "تم إخفاء {$count} منتج.");
     }
 
+    public function create(Request $request): Response
+    {
+        return Inertia::render('admin/products/create', [
+            'categories' => Category::orderBy('sort')->orderBy('id')->get(['id', 'name']),
+            'can_see_cost' => $request->user()->can('finance.costs'),
+        ]);
+    }
+
+    public function store(StoreProductRequest $request)
+    {
+        $data = $request->validated();
+        $isOwner = $request->user()->can('finance.costs');
+
+        $product = DB::transaction(function () use ($data, $isOwner) {
+            $slug = $this->uniqueSlug(Str::slug((string) ($data['name_en'] ?? '')));
+
+            $product = Product::create(collect($data)->except('variants')->all() + [
+                'slug' => $slug ?? 'p-'.Str::random(12), // placeholder when there is no English name; replaced with p-<id> below
+                'sort' => (int) Product::where('category_id', $data['category_id'])->max('sort') + 1,
+                'is_offer' => (bool) ($data['is_offer'] ?? false),
+                'is_active' => (bool) ($data['is_active'] ?? false),
+            ]);
+            if ($slug === null) {
+                $product->update(['slug' => 'p-'.$product->id]);
+            }
+
+            foreach ($data['variants'] as $v) {
+                $this->createVariant($product, $v, $isOwner);
+            }
+
+            return $product;
+        });
+
+        return redirect()->route('admin.products.edit', $product)->with('success', 'تم إنشاء المنتج. ارفعي الصور وفعّليه لما يبقى جاهز.');
+    }
+
+    public function storeVariant(StoreVariantRequest $request, Product $product)
+    {
+        $this->createVariant($product, $request->validated(), $request->user()->can('finance.costs'));
+
+        return back()->with('success', 'تمت إضافة اللون.');
+    }
+
+    public function destroyVariant(ProductVariant $variant)
+    {
+        if (OrderItem::where('product_variant_id', $variant->id)->exists()) {
+            return back()->withErrors(['variant' => 'اللون ده موجود في طلبات سابقة ومينفعش يتحذف. عطّليه (متاح = لا) بدل الحذف.']);
+        }
+        if ($variant->product->variants()->count() <= 1) {
+            return back()->withErrors(['variant' => 'المنتج لازم يفضل فيه لون واحد على الأقل.']);
+        }
+
+        DB::transaction(function () use ($variant) {
+            ProductImage::where('product_variant_id', $variant->id)->update(['product_variant_id' => null]);
+            $variant->delete();
+        });
+
+        return back()->with('success', 'تم حذف اللون.');
+    }
+
+    /** A free slug derived from $base, or null when $base is empty. */
+    private function uniqueSlug(string $base): ?string
+    {
+        if ($base === '') {
+            return null;
+        }
+        $slug = $base;
+        for ($n = 2; Product::where('slug', $slug)->exists(); $n++) {
+            $slug = $base.'-'.$n;
+        }
+
+        return $slug;
+    }
+
+    private function createVariant(Product $product, array $v, bool $isOwner): ProductVariant
+    {
+        $prefix = $product->code_prefix ?: 'P'.$product->id;
+        $n = $product->variants()->count();
+        do {
+            $sku = sprintf('%s-%03d', $prefix, ++$n);
+        } while (ProductVariant::where('sku', $sku)->exists());
+
+        return $product->variants()->create([
+            'sku' => $sku,
+            'color' => $v['color'],
+            'color_en' => $v['color_en'] ?? null,
+            'color_hex' => $v['color_hex'] ?? null,
+            'price' => $v['price'] ?? $product->price,
+            'cost' => $isOwner ? ($v['cost'] ?? 0) : 0,
+            'stock' => $v['stock'] ?? null,
+            'is_active' => (bool) ($v['is_active'] ?? true),
+        ]);
+    }
+
     public function edit(Request $request, Product $product): Response
     {
         $product->load(['variants', 'images']);
         $isOwner = $request->user()->can('finance.costs');
 
         return Inertia::render('admin/products/edit', [
+            'categories' => Category::orderBy('sort')->orderBy('id')->get(['id', 'name']),
             'product' => [
                 'id' => $product->id,
+                'category_id' => $product->category_id,
                 'name' => $product->name,
+                'name_en' => $product->name_en,
                 'description' => $product->description,
                 'material' => $product->material,
                 'price' => $product->price,
@@ -110,6 +212,7 @@ class ProductController extends Controller
                     'id' => $v->id,
                     'sku' => $v->sku,
                     'color' => $v->color,
+                    'color_en' => $v->color_en,
                     'color_hex' => $v->color_hex,
                     'price' => $v->price,
                     'cost' => $isOwner ? $v->cost : null,
@@ -138,6 +241,7 @@ class ProductController extends Controller
             foreach ($data['variants'] ?? [] as $v) {
                 $fields = [
                     'color' => $v['color'],
+                    'color_en' => $v['color_en'] ?? null,
                     'color_hex' => $v['color_hex'] ?? null,
                     'price' => $v['price'],
                     'stock' => $v['stock'] ?? null,

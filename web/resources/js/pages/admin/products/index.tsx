@@ -6,7 +6,7 @@ import AdminLayout from '@/layouts/admin-layout';
 import { money } from '@/lib/admin';
 import { useCan } from '@/lib/permissions';
 import { Link, router } from '@inertiajs/react';
-import { ChevronLeft, Eye, EyeOff, ImageOff } from 'lucide-react';
+import { ChevronLeft, Eye, EyeOff, ImageOff, Plus } from 'lucide-react';
 import { useState } from 'react';
 
 interface Variant {
@@ -94,7 +94,16 @@ export default function ProductsIndex({ products, filters, sort, categories, low
 
     return (
         <AdminLayout title="المنتجات" wide>
-            <h1 className="text-xl font-bold">المنتجات</h1>
+            <div className="flex items-center justify-between gap-3">
+                <h1 className="text-xl font-bold">المنتجات</h1>
+                {canManage && (
+                    <Button asChild className="bg-plum-700 hover:bg-plum-800 text-white">
+                        <Link href={route('admin.products.create')}>
+                            <Plus /> منتج جديد
+                        </Link>
+                    </Button>
+                )}
+            </div>
 
             <ListToolbar
                 q={filters.q}

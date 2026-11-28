@@ -80,7 +80,7 @@ class StoreController extends Controller
             'categories' => Category::where('is_active', true)->whereHas('products', fn ($q) => $q->active())->orderBy('sort')
                 ->withCount(['products' => fn ($q) => $q->active()])->get()
                 ->map(fn (Category $c) => [
-                    'slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => $c->image, 'count' => $c->products_count,
+                    'slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => $c->image_url, 'count' => $c->products_count,
                 ]),
             'offers' => $products->where('is_offer', true)->values()->map(CatalogPresenter::card(...)),
             'products' => $products->map(CatalogPresenter::card(...)),

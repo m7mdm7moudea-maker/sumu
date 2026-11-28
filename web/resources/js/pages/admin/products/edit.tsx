@@ -3,13 +3,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AdminLayout from '@/layouts/admin-layout';
 import { Link, router, useForm } from '@inertiajs/react';
-import { ArrowRight, Trash2, Upload } from 'lucide-react';
+import { ArrowRight, Plus, Trash2, Upload } from 'lucide-react';
 import { FormEvent, useState } from 'react';
+import { Card, Check, emptyVariant, s, textareaClass, VariantFields } from './variant-fields';
 
 interface Variant {
     id: number;
     sku: string;
     color: string;
+    color_en: string | null;
     color_hex: string | null;
     price: number;
     cost: number | null;
@@ -27,7 +29,9 @@ interface Image {
 interface Props {
     product: {
         id: number;
+        category_id: number;
         name: string;
+        name_en: string | null;
         description: string | null;
         material: string | null;
         price: number;
@@ -38,27 +42,14 @@ interface Props {
         images: Image[];
     };
     can_see_cost: boolean;
+    categories: { id: number; name: string }[];
 }
 
-const Check = ({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) => (
-    <label className="flex min-h-10 items-center gap-2 text-sm">
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-plum-700 size-5" />
-        {label}
-    </label>
-);
-
-const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <section className="bg-card rounded-xl border p-4 shadow-xs">
-        <h2 className="mb-3 font-semibold">{title}</h2>
-        {children}
-    </section>
-);
-
-const s = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(v));
-
-export default function ProductEdit({ product, can_see_cost }: Props) {
+export default function ProductEdit({ product, can_see_cost, categories }: Props) {
     const form = useForm({
+        category_id: String(product.category_id),
         name: product.name,
+        name_en: product.name_en ?? '',
         description: product.description ?? '',
         material: product.material ?? '',
         price: s(product.price),
@@ -68,6 +59,7 @@ export default function ProductEdit({ product, can_see_cost }: Props) {
         variants: product.variants.map((v) => ({
             id: v.id,
             color: v.color,
+            color_en: v.color_en ?? '',
             color_hex: v.color_hex ?? '',
             price: s(v.price),
             cost: s(v.cost),
@@ -82,6 +74,16 @@ export default function ProductEdit({ product, can_see_cost }: Props) {
             'variants',
             form.data.variants.map((v, idx) => (idx === i ? { ...v, ...patch } : v)),
         );
+
+    const [removeError, setRemoveError] = useState<string | null>(null);
+    const removeVariant = (v: Variant) => {
+        if (!confirm(`حذف اللون "${v.color}"؟ الصور المرتبطة بيه هتبقى صور عامة.`)) return;
+        router.delete(route('admin.products.variants.destroy', v.id), {
+            preserveScroll: true,
+            onSuccess: () => setRemoveError(null),
+            onError: (e) => setRemoveError(Object.values(e)[0] ?? null),
+        });
+    };
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -108,15 +110,27 @@ export default function ProductEdit({ product, can_see_cost }: Props) {
             <form onSubmit={submit} className="grid gap-4">
                 <Card title="بيانات المنتج">
                     <div className="grid gap-3">
+                        <Field label="القسم" error={err.category_id}>
+                            <select value={form.data.category_id} onChange={(e) => form.setData('category_id', e.target.value)} className={`${nativeSelectClass} h-11`}>
+                                {categories.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </Field>
                         <Field label="الاسم" error={err.name}>
                             <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className="h-11" />
+                        </Field>
+                        <Field label="الاسم بالإنجليزي" error={err.name_en}>
+                            <Input dir="ltr" value={form.data.name_en} onChange={(e) => form.setData('name_en', e.target.value)} className="h-11" />
                         </Field>
                         <Field label="الوصف" error={err.description}>
                             <textarea
                                 value={form.data.description}
                                 onChange={(e) => form.setData('description', e.target.value)}
                                 rows={4}
-                                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border p-3 text-sm focus-visible:ring-2 focus-visible:outline-hidden"
+                                className={textareaClass}
                             />
                         </Field>
                         <Field label="الخامة" error={err.material}>
@@ -152,65 +166,71 @@ export default function ProductEdit({ product, can_see_cost }: Props) {
                                     <span className="text-muted-foreground text-xs" dir="ltr">
                                         {product.variants[i].sku}
                                     </span>
-                                    <Check label="متاح" checked={v.is_active} onChange={(c) => setVariant(i, { is_active: c })} />
+                                    <div className="flex items-center gap-1">
+                                        <Check label="متاح" checked={v.is_active} onChange={(c) => setVariant(i, { is_active: c })} />
+                                        <Button type="button" size="icon" variant="ghost" className="text-destructive" aria-label="حذف اللون" onClick={() => removeVariant(product.variants[i])}>
+                                            <Trash2 />
+                                        </Button>
+                                    </div>
                                 </div>
-                                <div className="grid grid-cols-[1fr_auto] gap-3">
-                                    <Field label="اللون" error={err[`variants.${i}.color`]}>
-                                        <Input value={v.color} onChange={(e) => setVariant(i, { color: e.target.value })} className="h-11" />
-                                    </Field>
-                                    <Field label="كود اللون" error={err[`variants.${i}.color_hex`]}>
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="color"
-                                                value={/^#[0-9a-f]{6}$/i.test(v.color_hex) ? v.color_hex : '#cccccc'}
-                                                onChange={(e) => setVariant(i, { color_hex: e.target.value })}
-                                                className="h-11 w-12 rounded-md border"
-                                                aria-label="اختيار اللون"
-                                            />
-                                            <Input
-                                                dir="ltr"
-                                                value={v.color_hex}
-                                                onChange={(e) => setVariant(i, { color_hex: e.target.value })}
-                                                placeholder="#RRGGBB"
-                                                className="h-11 w-28"
-                                            />
-                                        </div>
-                                    </Field>
-                                </div>
-                                <div className={`grid gap-3 ${can_see_cost ? 'grid-cols-3' : 'grid-cols-2'}`}>
-                                    <Field label="السعر" error={err[`variants.${i}.price`]}>
-                                        <Input type="number" inputMode="numeric" min={0} value={v.price} onChange={(e) => setVariant(i, { price: e.target.value })} className="h-11" />
-                                    </Field>
-                                    {can_see_cost && (
-                                        <Field label="التكلفة" error={err[`variants.${i}.cost`]}>
-                                            <Input type="number" inputMode="numeric" min={0} value={v.cost} onChange={(e) => setVariant(i, { cost: e.target.value })} className="h-11" />
-                                        </Field>
-                                    )}
-                                    <Field label="المخزون" error={err[`variants.${i}.stock`]}>
-                                        <Input
-                                            type="number"
-                                            inputMode="numeric"
-                                            min={0}
-                                            value={v.stock}
-                                            placeholder="غير محدد"
-                                            onChange={(e) => setVariant(i, { stock: e.target.value })}
-                                            className="h-11"
-                                        />
-                                    </Field>
-                                </div>
+                                <VariantFields
+                                    value={v}
+                                    onChange={(patch) => setVariant(i, patch)}
+                                    canSeeCost={can_see_cost}
+                                    errors={{
+                                        color: err[`variants.${i}.color`],
+                                        color_en: err[`variants.${i}.color_en`],
+                                        color_hex: err[`variants.${i}.color_hex`],
+                                        price: err[`variants.${i}.price`],
+                                        cost: err[`variants.${i}.cost`],
+                                        stock: err[`variants.${i}.stock`],
+                                    }}
+                                />
                             </div>
                         ))}
                     </div>
                     <p className="text-muted-foreground mt-2 text-xs">اترك المخزون فارغًا لو مش بتتابعيه.</p>
                 </Card>
 
+                {removeError && (
+                    <p role="alert" className="text-destructive bg-destructive/10 rounded-lg px-3 py-2 text-sm">
+                        {removeError}
+                    </p>
+                )}
+
                 <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-base text-white">
                     {form.processing ? 'جاري الحفظ…' : 'حفظ التعديلات'}
                 </Button>
             </form>
 
+            <AddVariantSection product={product} canSeeCost={can_see_cost} />
+
             <ImagesSection product={product} />
         </AdminLayout>
+    );
+}
+
+function AddVariantSection({ product, canSeeCost }: { product: Props['product']; canSeeCost: boolean }) {
+    const form = useForm(emptyVariant(s(product.price)));
+    const err = form.errors as Record<string, string>;
+
+    const add = (e: FormEvent) => {
+        e.preventDefault();
+        form.post(route('admin.products.variants.store', product.id), { preserveScroll: true, onSuccess: () => form.reset() });
+    };
+
+    return (
+        <form onSubmit={add}>
+            <Card title="إضافة لون">
+                <div className="grid gap-3">
+                    <VariantFields value={form.data} onChange={(patch) => form.setData({ ...form.data, ...patch })} errors={err} canSeeCost={canSeeCost} pricePlaceholder={s(product.price)} />
+                    <Check label="متاح" checked={form.data.is_active} onChange={(c) => form.setData('is_active', c)} />
+                    <Button type="submit" variant="outline" disabled={form.processing} className="h-11">
+                        <Plus /> {form.processing ? 'جاري الإضافة…' : 'إضافة اللون'}
+                    </Button>
+                </div>
+            </Card>
+        </form>
     );
 }
 
