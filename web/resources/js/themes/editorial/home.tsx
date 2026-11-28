@@ -38,7 +38,7 @@ export default function EditorialHome({ categories, offers, products, palette }:
     const looks = [LOOKS[0], LOOKS[5], LOOKS[2]];
 
     return (
-        <StoreLayout overlayHeader>
+        <StoreLayout>
             <Head title="">
                 <link rel="preload" as="image" href={media('hero', 700)} />
             </Head>
