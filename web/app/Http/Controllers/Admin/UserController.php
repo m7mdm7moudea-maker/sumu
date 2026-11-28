@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Users\UserRequest;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+/** Blocked actions come back as a `general` validation error (the shared flash only carries `success`). */
+class UserController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('admin/users/index', [
+            'users' => User::with('roles:id,name')->orderBy('name')->get()->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'roles' => $u->roles->map(fn ($r) => RoleController::label($r->name))->values(),
+                'is_self' => $u->is(auth()->user()),
+            ]),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('admin/users/form', ['user' => null] + $this->options());
+    }
+
+    public function store(UserRequest $request): RedirectResponse
+    {
+        $user = new User($request->only('name', 'email', 'password'));
+        $user->save();
+        $user->syncRoles($request->input('roles', []));
+        $user->syncPermissions($request->input('permissions', []));
+
+        return to_route('admin.users.index')->with('success', 'تم إضافة المستخدم.');
+    }
+
+    public function edit(User $user): Response
+    {
+        return Inertia::render('admin/users/form', [
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'roles' => $user->roles->pluck('name')->values(),
+                'permissions' => $user->getDirectPermissions()->pluck('name')->values(),
+                'is_self' => $user->is(auth()->user()),
+            ],
+        ] + $this->options());
+    }
+
+    public function update(UserRequest $request, User $user): RedirectResponse
+    {
+        $roles = $request->input('roles', []);
+        $perms = $request->input('permissions', []);
+
+        // never remove the last owner, nor your own ability to manage users
+        if ($user->hasRole('owner') && ! in_array('owner', $roles) && $this->ownerCount() <= 1) {
+            return back()->withErrors(['general' => 'لازم يفضل صاحب براند واحد على الأقل.']);
+        }
+        if ($user->is($request->user()) && ! $this->keepsUserManagement($roles, $perms)) {
+            return back()->withErrors(['general' => 'مينفعش تشيلي صلاحية إدارة المستخدمين من نفسك.']);
+        }
+
+        DB::transaction(function () use ($request, $user, $roles, $perms) {
+            $user->fill($request->only('name', 'email'));
+            if ($request->filled('password')) {
+                $user->password = $request->input('password');
+            }
+            $user->save();
+            $user->syncRoles($roles);
+            $user->syncPermissions($perms);
+        });
+
+        return to_route('admin.users.index')->with('success', 'تم حفظ المستخدم.');
+    }
+
+    public function destroy(Request $request, User $user): RedirectResponse
+    {
+        if ($user->is($request->user())) {
+            return back()->withErrors(['general' => 'مينفعش تمسحي حسابك.']);
+        }
+        if ($user->hasRole('owner') && $this->ownerCount() <= 1) {
+            return back()->withErrors(['general' => 'مينفعش تمسحي آخر صاحب براند.']);
+        }
+        $user->delete();
+
+        return to_route('admin.users.index')->with('success', 'تم حذف المستخدم.');
+    }
+
+    private function ownerCount(): int
+    {
+        return User::role('owner')->count();
+    }
+
+    private function keepsUserManagement(array $roles, array $perms): bool
+    {
+        if (in_array('owner', $roles) || in_array('users.manage', $perms)) {
+            return true;
+        }
+
+        return Role::whereIn('name', $roles)->get()->contains(fn (Role $r) => $r->hasPermissionTo('users.manage'));
+    }
+
+    private function options(): array
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return [
+            'roles' => Role::orderBy('id')->get()->map(fn ($r) => ['name' => $r->name, 'label' => RoleController::label($r->name)]),
+            'permission_groups' => RoleController::groups(),
+        ];
+    }
+}
