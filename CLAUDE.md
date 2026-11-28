@@ -3,11 +3,14 @@
 Arabic (RTL) storefront + admin for the Sumu hijab brand (Egypt). **Always reply to the user in Egyptian Arabic — every message, no exceptions** (code/commands stay English).
 
 ## Where things are
-- `web/` — Laravel 12 + Inertia + React (TypeScript) + Tailwind + shadcn/ui. MySQL (XAMPP locally).
-- `docs/HANDOFF.md` — **read first** (owner preferences, status, roadmap).
-- `docs/PROGRESS.md` — **then this**: checklist + the exact next step. Update it and commit after every step.
-- `docs/DECISIONS.md` — decisions and why.
-- `docs/BRAND.md` — brand & design system (colours, fonts, motifs, components, how to build a new section).
+- `web/` — Laravel 12 + Inertia + React (TypeScript) + Tailwind + shadcn/ui. SQLite locally, MySQL on the shared host.
+- `docs/NOW.md` — **read this first and only this** at session start: next step, ordered plan, owner rules, how to run, and a table of where every detail lives. Update it and commit after every step.
+- Everything else is on-demand — open only the section you need, never whole files up front:
+  - `docs/HANDOFF.md` — detailed reference (tech, permissions, dashboard, specs of upcoming items).
+  - `docs/DECISIONS.md` — decisions and why.
+  - `docs/BRAND.md` — brand & design system (read before design work).
+  - `docs/archive/` — finished-work history; `Grep` it, don't read it.
+- Find code with `Grep`/`Glob` in `web/`; don't read whole folders.
 - `Customer Data - Ver. 1.9.xlsx` — source data. Contains real customer PII: never commit, never send anywhere.
 - `sumu.pdf` — original proposal (scope reference).
 
