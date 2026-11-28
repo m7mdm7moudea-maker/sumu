@@ -182,6 +182,10 @@ class OrderDiscountsAndWhatsAppTest extends TestCase
         $this->get(str_replace('/t/'.($order->id + 1), '/t/'.$order->id, $other))->assertForbidden();
 
         $this->get(MessageTemplates::trackingUrl($order))->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+
+        // Facebook/WhatsApp in-app browsers append tracking params; the customer may switch language
+        $this->get(MessageTemplates::trackingUrl($order).'&fbclid=IwAR0abc&lang=en')->assertOk();
+        $this->get(MessageTemplates::trackingUrl($order).'&order=999')->assertForbidden();
     }
 
     public function test_tracking_page_shows_timeline_data_and_hides_internal_fields(): void

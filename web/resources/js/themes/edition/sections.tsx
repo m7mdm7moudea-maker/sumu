@@ -315,7 +315,7 @@ function ColourDeck({ p, palette }: { p: ColorsProps; palette: HomeProps['palett
                         </>
                     }
                 />
-                <div className="relative mx-auto mt-6 w-full max-w-5xl flex-1">
+                <div className="relative mx-auto mt-2 w-full max-w-5xl flex-1">
                     {cards.map((c, i) => {
                         const o = i - mid;
                         return (
@@ -324,7 +324,7 @@ function ColourDeck({ p, palette }: { p: ColorsProps; palette: HomeProps['palett
                                 key={c.color}
                                 onClick={() => setOpen(i)}
                                 aria-label={t('افتحي لون :color', { color: c.color })}
-                                className="ed-fan-card absolute top-1/2 left-1/2 w-[38vw] max-w-[210px] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-[var(--ed-card)] p-1.5 text-start"
+                                className="ed-fan-card absolute top-1/2 left-1/2 w-[min(54vw,240px)] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-[var(--ed-card)] p-1.5 text-start"
                                 style={
                                     {
                                         '--o': o,
