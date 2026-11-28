@@ -77,7 +77,7 @@ class StoreController extends Controller
         $products = $this->catalog()->get();
 
         return Inertia::render('store/home', [
-            'categories' => Category::where('is_active', true)->orderBy('sort')
+            'categories' => Category::where('is_active', true)->whereHas('products', fn ($q) => $q->active())->orderBy('sort')
                 ->withCount(['products' => fn ($q) => $q->active()])->get()
                 ->map(fn (Category $c) => [
                     'slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => $c->image, 'count' => $c->products_count,

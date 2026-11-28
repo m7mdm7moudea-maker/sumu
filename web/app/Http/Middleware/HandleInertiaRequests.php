@@ -52,7 +52,8 @@ class HandleInertiaRequests extends Middleware
                 'instagram' => StoreSettings::get('instagram'),
                 'pixel' => (bool) StoreSettings::get('pixel_id'),
                 'max_qty' => config('store.max_qty'),
-                'categories' => Category::where('is_active', true)->orderBy('sort')->get()
+                // only sections that have something to buy (an empty section appears once its first product is added)
+                'categories' => Category::where('is_active', true)->whereHas('products', fn ($q) => $q->active())->orderBy('sort')->get()
                     ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name')]),
             ],
             'locale' => app()->getLocale(),
