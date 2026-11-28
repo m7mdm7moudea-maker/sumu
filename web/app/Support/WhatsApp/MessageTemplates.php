@@ -42,6 +42,62 @@ class MessageTemplates
         ];
     }
 
+    /** @return array<string, string> what each placeholder means (shown as chips in the settings screen) */
+    public static function placeholderLabels(): array
+    {
+        return [
+            'name' => 'اسم العميلة',
+            'invoice' => 'رقم الفاتورة',
+            'total' => 'إجمالي الطلب',
+            'due' => 'المطلوب عند الاستلام',
+            'link' => 'لينك التتبع',
+            'store' => 'لينك المتجر',
+            'company' => 'شركة الشحن',
+            'password' => 'كلمة السر المؤقتة',
+            'code' => 'كود التأكيد',
+        ];
+    }
+
+    /** @return list<string> placeholders that make sense for a template key */
+    public static function placeholdersFor(string $key): array
+    {
+        return match ($key) {
+            'account_password' => ['name', 'password', 'link', 'store'],
+            'account_verify' => ['name', 'code', 'store'],
+            default => ['name', 'invoice', 'total', 'due', 'link', 'store', 'company'],
+        };
+    }
+
+    /** @return array<string, string> example values for the live preview */
+    public static function samples(): array
+    {
+        return [
+            'name' => 'سلمى',
+            'invoice' => '166',
+            'total' => '1,250',
+            'due' => '1,150',
+            'link' => url('/t/1'),
+            'store' => url('/'),
+            'company' => 'مع بوسطة',
+            'password' => 'K7p2xQ',
+            'code' => '48213',
+        ];
+    }
+
+    /** Saves the owner's edits. Blank or unchanged-from-default entries are dropped so future default improvements still apply. */
+    public static function save(array $templates): void
+    {
+        $defaults = self::defaults();
+        $keep = [];
+        foreach ($defaults as $key => $default) {
+            $text = trim(str_replace("\r\n", "\n", (string) ($templates[$key] ?? '')));
+            if ($text !== '' && $text !== $default) {
+                $keep[$key] = $text;
+            }
+        }
+        Setting::put('whatsapp_templates', $keep);
+    }
+
     /** @return array<string, string> current text for every key (saved value or default) */
     public static function all(): array
     {
@@ -60,7 +116,9 @@ class MessageTemplates
         // tidy lines left empty by a missing value (e.g. no shipping company)
         $text = strtr($text, $replace);
 
-        return trim(preg_replace("/[ \t]+\n/u", "\n", $text));
+        $text = preg_replace(["/[ \t]+\n/u", "/\n{3,}/"], ["\n", "\n\n"], $text);
+
+        return trim($text);
     }
 
     /** Message for an order in its current (or given) status. */

@@ -16,6 +16,7 @@ interface Invoice {
     notes: string | null;
     subtotal: number;
     discount: number;
+    discount_reason: string | null;
     shipping_fee: number;
     total: number;
     deposit: number;
@@ -88,7 +89,15 @@ export default function OrderInvoice({ orders, brand }: { orders: Invoice[]; bra
                                     <tr key={i.id} className="border-b border-dashed align-top">
                                         <td className="py-1.5">
                                             {i.product_name}
-                                            <span className="block text-xs text-neutral-600">{i.color}</span>
+                                            <span className="block text-xs text-neutral-600">
+                                                {i.color}
+                                                {i.sku && (
+                                                    <>
+                                                        {' · '}
+                                                        <bdi dir="ltr">{i.sku}</bdi>
+                                                    </>
+                                                )}
+                                            </span>
                                         </td>
                                         <td className="py-1.5 text-center tabular-nums">{i.qty}</td>
                                         <td className="py-1.5 text-end whitespace-nowrap tabular-nums">{money(i.unit_price * i.qty)}</td>
@@ -99,7 +108,7 @@ export default function OrderInvoice({ orders, brand }: { orders: Invoice[]; bra
 
                         <dl className="mt-2 grid gap-0.5">
                             <Line label="المجموع" value={money(o.subtotal)} />
-                            {o.discount > 0 && <Line label="الخصم" value={`− ${money(o.discount)}`} />}
+                            {o.discount > 0 && <Line label={o.discount_reason ? `الخصم (${o.discount_reason})` : 'الخصم'} value={`− ${money(o.discount)}`} />}
                             <Line label="الشحن" value={money(o.shipping_fee)} />
                             <Line label="الإجمالي" value={money(o.total)} bold />
                             {o.deposit > 0 && <Line label="العربون المدفوع" value={`− ${money(o.deposit)}`} />}

@@ -8,4 +8,5 @@ Route::middleware('can:settings.manage')->prefix('settings')->name('settings.')-
     Route::put('theme', [SettingsController::class, 'updateTheme'])->name('theme');
     Route::put('info', [SettingsController::class, 'updateInfo'])->name('info');
     Route::put('shipping', [SettingsController::class, 'updateShipping'])->name('shipping');
+    Route::put('whatsapp', [SettingsController::class, 'updateWhatsApp'])->name('whatsapp');
 });

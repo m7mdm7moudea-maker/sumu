@@ -7,9 +7,11 @@ use App\Http\Middleware\SetTheme;
 use App\Http\Requests\Admin\Settings\UpdateShippingRequest;
 use App\Http\Requests\Admin\Settings\UpdateStoreInfoRequest;
 use App\Http\Requests\Admin\Settings\UpdateThemeRequest;
+use App\Http\Requests\Admin\Settings\UpdateWhatsAppTemplatesRequest;
 use App\Models\Governorate;
 use App\Models\Setting;
 use App\Support\StoreSettings;
+use App\Support\WhatsApp\MessageTemplates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -27,6 +29,14 @@ class SettingsController extends Controller
             ],
             'themes' => SetTheme::selectable(),
             'governorates' => Governorate::orderBy('sort')->orderBy('id')->get(['id', 'name', 'shipping_fee', 'is_active']),
+            'whatsapp' => [
+                'labels' => MessageTemplates::labels(),
+                'templates' => MessageTemplates::all(),
+                'defaults' => MessageTemplates::defaults(),
+                'placeholders' => MessageTemplates::placeholderLabels(),
+                'allowed' => collect(array_keys(MessageTemplates::defaults()))->mapWithKeys(fn ($k) => [$k => MessageTemplates::placeholdersFor($k)]),
+                'samples' => MessageTemplates::samples(),
+            ],
         ]);
     }
 
@@ -56,5 +66,12 @@ class SettingsController extends Controller
         });
 
         return back()->with('success', 'تم حفظ أسعار الشحن.');
+    }
+
+    public function updateWhatsApp(UpdateWhatsAppTemplatesRequest $request): RedirectResponse
+    {
+        MessageTemplates::save($request->validated('templates'));
+
+        return back()->with('success', 'تم حفظ رسائل واتساب.');
     }
 }

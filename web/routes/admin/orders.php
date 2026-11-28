@@ -9,6 +9,7 @@ Route::get('orders', [OrderController::class, 'index'])->middleware('can:orders.
 Route::get('orders/export', [OrderController::class, 'export'])->middleware('can:orders.view')->name('orders.export');
 Route::get('orders/print', [OrderController::class, 'bulkInvoice'])->middleware('can:orders.view')->name('orders.print');
 Route::patch('orders/bulk-status', [OrderController::class, 'bulkStatus'])->middleware('can:orders.status')->name('orders.bulk-status');
+Route::patch('orders/bulk-discount', [OrderController::class, 'bulkDiscount'])->middleware('can:orders.edit')->name('orders.bulk-discount');
 
 Route::middleware('can:orders.create')->group(function () {
     Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');

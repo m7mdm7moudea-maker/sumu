@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Actions\Admin\CustomerInsights;
 use App\Actions\Admin\SaveOrder;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Orders\BulkDiscountRequest;
 use App\Http\Requests\Admin\Orders\BulkStatusRequest;
 use App\Http\Requests\Admin\Orders\ItemStatusRequest;
 use App\Http\Requests\Admin\Orders\StoreOrderRequest;
@@ -19,6 +20,8 @@ use App\Models\OrderStatusLog;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Support\TableSort;
+use App\Support\WhatsApp\MessageTemplates;
+use App\Support\WhatsApp\WhatsAppSender;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -83,6 +86,8 @@ class OrderController extends Controller
             'governorates' => Governorate::orderBy('sort')->orderBy('name')->get(['id', 'name']),
             'companies' => $this->companies(),
             'show_costs' => $canCosts,
+            // set by bulkStatus: [{id, invoice_no, name, url}] — one wa.me button per changed order
+            'whatsapp_queue' => $request->session()->get('whatsapp_queue', []),
         ]);
     }
 
@@ -113,7 +118,7 @@ class OrderController extends Controller
                         $o->address,
                         self::SOURCES[$o->source] ?? $o->source,
                         Order::STATUSES[$o->status] ?? $o->status,
-                        $o->items->map(fn ($i) => "{$i->product_name} - {$i->color} ×{$i->qty}")->implode(' + '),
+                        $o->items->map(fn ($i) => "{$i->product_name} - {$i->color} [{$i->sku}] ×{$i->qty}")->implode(' + '),
                         $o->subtotal,
                         $o->discount,
                         $o->shipping_fee,
@@ -166,6 +171,7 @@ class OrderController extends Controller
                 'notes' => $order->notes ?? '',
                 'payment_method' => $order->payment_method,
                 'discount' => $order->discount,
+                'discount_reason' => $order->discount_reason ?? '',
                 'deposit' => $order->deposit,
                 'shipping_fee' => $order->shipping_fee,
                 'shipping_company' => $order->shipping_company ?? '',
@@ -220,7 +226,7 @@ class OrderController extends Controller
 
     // ───────────────────────── show / status ─────────────────────────
 
-    public function show(Request $request, Order $order): Response
+    public function show(Request $request, Order $order, WhatsAppSender $whatsapp): Response
     {
         $order->load(['items', 'governorate:id,name']);
         $logs = $order->statusLogs()->reorder('id', 'desc')->get();
@@ -255,6 +261,7 @@ class OrderController extends Controller
                 'notes' => $order->notes,
                 'subtotal' => $order->subtotal,
                 'discount' => $order->discount,
+                'discount_reason' => $order->discount_reason,
                 'shipping_fee' => $order->shipping_fee,
                 'total' => $order->total,
                 'payment_method' => $order->payment_method,
@@ -291,30 +298,65 @@ class OrderController extends Controller
                 'returns_count' => $returns,
                 'risky' => CustomerInsights::isRisky($returns),
             ],
+            // ready message for the order's CURRENT status (the button is always available, also right after a status change)
+            'whatsapp' => [
+                ...$this->whatsappFor($order, $whatsapp),
+                'tracking_url' => MessageTemplates::trackingUrl($order),
+            ],
             'statuses' => Order::STATUSES,
             'item_statuses' => ItemStatusRequest::STATUSES,
             'sources' => self::SOURCES,
         ]);
     }
 
-    public function updateStatus(UpdateOrderStatusRequest $request, Order $order)
+    public function updateStatus(UpdateOrderStatusRequest $request, Order $order, WhatsAppSender $whatsapp)
     {
         $data = $request->validated();
-        $this->changeStatus($order, $data['status'], ($data['note'] ?? null) ?: null, $request->user()->id);
+        $changed = $this->changeStatus($order, $data['status'], ($data['note'] ?? null) ?: null, $request->user()->id);
 
-        return back()->with('success', 'تم تحديث الطلب.');
+        // with a Business-API driver the message goes out by itself; with the link driver the page shows the button
+        $sent = $changed && $whatsapp->sendsAutomatically() && $whatsapp->send($order->phone, MessageTemplates::forOrder($order));
+
+        return back()->with('success', $sent ? 'تم تحديث الطلب وبعتنا رسالة واتساب للعميلة.' : 'تم تحديث الطلب.');
     }
 
-    public function bulkStatus(BulkStatusRequest $request)
+    public function bulkStatus(BulkStatusRequest $request, WhatsAppSender $whatsapp)
     {
         $data = $request->validated();
         $note = ($data['note'] ?? null) ?: null;
+        $queue = []; // orders whose message still needs a tap (no automatic sending)
+        $sent = 0;
 
-        DB::transaction(function () use ($data, $note, $request) {
-            Order::whereIn('id', $data['ids'])->each(fn (Order $o) => $this->changeStatus($o, $data['status'], $note, $request->user()->id));
+        DB::transaction(function () use ($data, $note, $request, $whatsapp, &$queue, &$sent) {
+            Order::whereIn('id', $data['ids'])->orderBy('id')->each(function (Order $o) use ($data, $note, $request, $whatsapp, &$queue, &$sent) {
+                if (! $this->changeStatus($o, $data['status'], $note, $request->user()->id)) {
+                    return;
+                }
+                if ($whatsapp->sendsAutomatically() && $whatsapp->send($o->phone, MessageTemplates::forOrder($o))) {
+                    $sent++;
+
+                    return;
+                }
+                $queue[] = ['id' => $o->id, 'invoice_no' => $o->invoice_no, 'name' => $o->customer_name, ...$this->whatsappFor($o, $whatsapp)];
+            });
         });
 
-        return back()->with('success', 'تم تحديث '.count($data['ids']).' طلب إلى «'.Order::STATUSES[$data['status']].'».');
+        $message = 'تم تحديث '.count($data['ids']).' طلب إلى «'.Order::STATUSES[$data['status']].'».'.($sent ? " وبعتنا $sent رسالة واتساب." : '');
+
+        return back()->with('success', $message)->with('whatsapp_queue', $queue);
+    }
+
+    public function bulkDiscount(BulkDiscountRequest $request, SaveOrder $save)
+    {
+        $data = $request->validated();
+        $result = $save->applyDiscountToMany($data['ids'], $data['type'], (int) $data['value'], $data['reason'] ?? null, $request->user()->id);
+
+        $message = "تم تطبيق الخصم على {$result['applied']} طلب.";
+        if ($result['skipped'] > 0) {
+            $message .= " اتخطّينا {$result['skipped']} طلب (متحصّل أو ملغي أو مرتجع وصل المخزن).";
+        }
+
+        return back()->with('success', $message);
     }
 
     public function updateItemStatus(ItemStatusRequest $request, Order $order, OrderItem $item)
@@ -374,6 +416,7 @@ class OrderController extends Controller
                 'notes' => $o->notes,
                 'subtotal' => $o->subtotal,
                 'discount' => $o->discount,
+                'discount_reason' => $o->discount_reason,
                 'shipping_fee' => $o->shipping_fee,
                 'total' => $o->total,
                 'deposit' => $o->deposit,
@@ -386,7 +429,8 @@ class OrderController extends Controller
 
     // ───────────────────────── helpers ─────────────────────────
 
-    private function changeStatus(Order $order, string $status, ?string $note, int $userId): void
+    /** @return bool true when the status actually changed */
+    private function changeStatus(Order $order, string $status, ?string $note, int $userId): bool
     {
         $changed = $status !== $order->status;
         if ($changed || $note) {
@@ -401,6 +445,16 @@ class OrderController extends Controller
         if ($changed) {
             $order->update(['status' => $status]);
         }
+
+        return $changed;
+    }
+
+    /** @return array{url: string, message: string} the order's ready WhatsApp message (current status) and its wa.me button */
+    private function whatsappFor(Order $order, WhatsAppSender $whatsapp): array
+    {
+        $message = MessageTemplates::forOrder($order);
+
+        return ['url' => $whatsapp->link($order->phone, $message), 'message' => $message];
     }
 
     private function formProps(?Order $order = null): array

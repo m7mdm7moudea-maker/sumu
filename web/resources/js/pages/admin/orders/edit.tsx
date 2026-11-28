@@ -3,7 +3,7 @@ import { VariantOption } from '@/components/admin/order-variant-picker';
 import AdminLayout from '@/layouts/admin-layout';
 
 interface Props {
-    order: Omit<OrderFormValues, 'source' | 'items' | 'discount' | 'deposit' | 'shipping_fee'> & {
+    order: Omit<OrderFormValues, 'source' | 'items' | 'discount' | 'discount_type' | 'deposit' | 'shipping_fee'> & {
         id: number;
         invoice_no: number;
         discount: number;
@@ -27,6 +27,8 @@ export default function OrderEdit({ order, governorates, variants, companies }: 
         payment_method: order.payment_method,
         source: 'messenger',
         discount: String(order.discount),
+        discount_type: 'amount',
+        discount_reason: order.discount_reason,
         deposit: String(order.deposit),
         shipping_fee: String(order.shipping_fee),
         shipping_company: order.shipping_company,

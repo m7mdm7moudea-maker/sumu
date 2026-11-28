@@ -13,6 +13,8 @@ export default function OrderCreate({ governorates, variants }: { governorates: 
         payment_method: 'cod',
         source: 'messenger',
         discount: '',
+        discount_type: 'amount',
+        discount_reason: '',
         deposit: '',
         shipping_fee: '',
         shipping_company: '',

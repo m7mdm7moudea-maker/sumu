@@ -1,3 +1,4 @@
+import { DiscountTypeToggle } from '@/components/admin/discount-type-toggle';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { VariantPicker, VariantOption } from '@/components/admin/order-variant-picker';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,8 @@ export type OrderFormValues = {
     payment_method: 'cod' | 'deposit';
     source: 'messenger' | 'phone';
     discount: string;
+    discount_type: 'amount' | 'percent';
+    discount_reason: string;
     deposit: string;
     shipping_fee: string;
     shipping_company: string;
@@ -81,7 +84,9 @@ export function OrderForm({
     const lastLookup = useRef('');
 
     const subtotal = data.items.reduce((s, l) => s + (l.variant_id ? l.price * l.qty : 0), 0);
-    const discount = Math.min(num(data.discount), subtotal);
+    // same rule as the server (SaveOrder::discountAmount): a % is rounded to whole pounds, never above the subtotal
+    const discountInput = data.discount_type === 'percent' ? Math.min(num(data.discount), 100) : num(data.discount);
+    const discount = Math.min(data.discount_type === 'percent' ? Math.round((subtotal * discountInput) / 100) : discountInput, subtotal);
     const shipping = num(data.shipping_fee);
     const total = subtotal - discount + shipping;
     const deposit = Math.min(num(data.deposit), total);
@@ -224,10 +229,20 @@ export function OrderForm({
 
             <section className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
                 <h2 className="text-sm font-semibold">الدفع والشحن</h2>
-                <div className="grid grid-cols-2 gap-3">
-                    <Field label="الخصم (ج.م)" error={errors.discount}>
+                <div className="grid gap-2 rounded-lg border border-dashed p-3">
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-medium">الخصم</span>
+                        <DiscountTypeToggle value={data.discount_type} onChange={(v) => setData('discount_type', v)} />
+                    </div>
+                    <Field label={data.discount_type === 'percent' ? 'نسبة الخصم (من 0 لـ 100)' : 'قيمة الخصم (ج.م)'} error={errors.discount}>
                         <Input inputMode="numeric" value={data.discount} onChange={(e) => setData('discount', digits(e.target.value))} className="h-11" />
                     </Field>
+                    {data.discount_type === 'percent' && discountInput > 0 && <p className="text-muted-foreground -mt-1 text-xs">= {money(discount)} من {money(subtotal)}</p>}
+                    <Field label="سبب الخصم (اختياري)" error={errors.discount_reason}>
+                        <Input value={data.discount_reason} onChange={(e) => setData('discount_reason', e.target.value)} maxLength={150} placeholder="مثال: عميلة قديمة، عرض الجمعة" className="h-11" />
+                    </Field>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                     <Field label="العربون (ج.م)" error={errors.deposit}>
                         <Input inputMode="numeric" value={data.deposit} onChange={(e) => setData('deposit', digits(e.target.value))} className="h-11" />
                     </Field>

@@ -1,5 +1,7 @@
+import { BulkDiscountDialog } from '@/components/admin/bulk-discount-dialog';
 import { Field, nativeSelectClass } from '@/components/admin/field';
 import { StatusBadge } from '@/components/admin/status-badge';
+import { WhatsAppQueue, WhatsAppQueueItem } from '@/components/admin/whatsapp-queue';
 import { BulkBar, Chip, ChipRow, Column, DataTable, ListToolbar, Pagination, Paginated, SortSelect, SortState, cleanQuery, useListQuery } from '@/components/admin/table';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,7 +10,7 @@ import { cairoDate, money, waLink } from '@/lib/admin';
 import { useCan } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { Link, router } from '@inertiajs/react';
-import { Download, MessageCircle, Phone, Printer } from 'lucide-react';
+import { BadgePercent, Download, MessageCircle, Phone, Printer } from 'lucide-react';
 import { useState } from 'react';
 
 interface OrderRow {
@@ -48,16 +50,21 @@ interface Props {
     governorates: { id: number; name: string }[];
     companies: string[];
     show_costs: boolean;
+    /** Set right after a bulk status change: a ready WhatsApp message per changed order. */
+    whatsapp_queue: WhatsAppQueueItem[];
 }
 
 const n = (v: number) => v.toLocaleString('ar-EG-u-nu-latn');
 const SORT_OPTIONS = { created_at: 'التاريخ', total: 'الإجمالي', invoice_no: 'رقم الفاتورة', customer_name: 'الاسم' };
 const DEFAULTS = { status: 'new', sort: 'created_at', dir: 'desc' };
 
-export default function OrdersIndex({ orders, filters, sort, statuses, sources, counts, governorates, companies, show_costs }: Props) {
+export default function OrdersIndex({ orders, filters, sort, statuses, sources, counts, governorates, companies, show_costs, whatsapp_queue }: Props) {
     const { can } = useCan();
     const [selected, setSelected] = useState<number[]>([]);
     const [bulkStatus, setBulkStatus] = useState('');
+    const [discountOpen, setDiscountOpen] = useState(false);
+    const queueKey = whatsapp_queue.map((q) => q.id).join(',');
+    const [hiddenQueue, setHiddenQueue] = useState('');
     const [draft, setDraft] = useState({ governorate_id: filters.governorate_id, company: filters.company, source: filters.source, from: filters.from, to: filters.to });
     const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
 
@@ -237,6 +244,8 @@ export default function OrdersIndex({ orders, filters, sort, statuses, sources, 
                 }
             />
 
+            {whatsapp_queue.length > 0 && queueKey !== hiddenQueue && <WhatsAppQueue key={queueKey} items={whatsapp_queue} onDismiss={() => setHiddenQueue(queueKey)} />}
+
             <ChipRow>
                 {(
                     [
@@ -290,12 +299,29 @@ export default function OrdersIndex({ orders, filters, sort, statuses, sources, 
                         </Button>
                     </>
                 )}
+                {can('orders.edit') && (
+                    <Button type="button" variant="outline" className="h-11" onClick={() => setDiscountOpen(true)}>
+                        <BadgePercent /> خصم
+                    </Button>
+                )}
                 <Button asChild variant="outline" className="h-11">
                     <a href={route('admin.orders.print', { ids: selected.join(',') })} target="_blank" rel="noopener noreferrer">
                         <Printer /> طباعة
                     </a>
                 </Button>
             </BulkBar>
+
+            {can('orders.edit') && (
+                <BulkDiscountDialog
+                    open={discountOpen}
+                    onOpenChange={setDiscountOpen}
+                    ids={selected}
+                    onDone={() => {
+                        setDiscountOpen(false);
+                        setSelected([]);
+                    }}
+                />
+            )}
         </AdminLayout>
     );
 }

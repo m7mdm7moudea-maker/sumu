@@ -8,8 +8,8 @@ import { cairoDate, money, waLink } from '@/lib/admin';
 import { useCan } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { Link, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, ArrowRight, MessageCircle, Pencil, Phone, Printer, Trash2, UserRound } from 'lucide-react';
-import { FormEvent, useEffect } from 'react';
+import { AlertTriangle, ArrowRight, Check, Copy, MessageCircle, Pencil, Phone, Printer, Send, Trash2, UserRound } from 'lucide-react';
+import { FormEvent, useEffect, useState } from 'react';
 
 interface Props {
     order: {
@@ -26,6 +26,7 @@ interface Props {
         notes: string | null;
         subtotal: number;
         discount: number;
+        discount_reason: string | null;
         shipping_fee: number;
         total: number;
         payment_method: string;
@@ -46,6 +47,8 @@ interface Props {
         returns_count: number;
         risky: boolean;
     };
+    /** Ready WhatsApp message for the order's current status (+ its wa.me link and the public tracking URL). */
+    whatsapp: { url: string; message: string; tracking_url: string };
     statuses: Record<string, string>;
     item_statuses: Record<string, string>;
     sources: Record<string, string>;
@@ -67,8 +70,9 @@ const Row = ({ label, value, bold }: { label: string; value: React.ReactNode; bo
     </div>
 );
 
-export default function OrderShow({ order, warnings, statuses, item_statuses, sources }: Props) {
+export default function OrderShow({ order, warnings, whatsapp, statuses, item_statuses, sources }: Props) {
     const { can } = useCan();
+    const [copied, setCopied] = useState(false);
     const form = useForm({ status: order.status, note: '' });
 
     useEffect(() => {
@@ -90,6 +94,17 @@ export default function OrderShow({ order, warnings, statuses, item_statuses, so
         if (confirm(`حذف الطلب #${order.invoice_no} نهائيًا؟ هيرجع المخزون للمنتجات اللي بتتابع المخزون، ومينفعش التراجع.`)) {
             router.delete(route('admin.orders.destroy', order.id));
         }
+    };
+
+    const copyTracking = async () => {
+        try {
+            await navigator.clipboard.writeText(whatsapp.tracking_url);
+        } catch {
+            // clipboard blocked (http / old webview): fall back to a prompt the admin can copy from
+            window.prompt('انسخي اللينك', whatsapp.tracking_url);
+        }
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
     };
 
     const label = (s: string | null) => (s ? (statuses[s] ?? s) : '—');
@@ -171,6 +186,21 @@ export default function OrderShow({ order, warnings, statuses, item_statuses, so
                     )}
                 </div>
             )}
+
+            <Section title={`رسالة حالة الطلب (${label(order.status)})`}>
+                <p className="bg-muted/60 line-clamp-4 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-line">{whatsapp.message}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button asChild className="h-11 bg-[#25D366] text-white hover:bg-[#1fb957]">
+                        <a href={whatsapp.url} target="_blank" rel="noopener noreferrer">
+                            <Send /> ابعتي رسالة الحالة
+                        </a>
+                    </Button>
+                    <Button type="button" variant="outline" className="h-11" onClick={copyTracking}>
+                        {copied ? <Check /> : <Copy />} {copied ? 'اتنسخ' : 'نسخ لينك التتبع'}
+                    </Button>
+                </div>
+                <p className="text-muted-foreground mt-2 text-xs">بتفتح واتساب برسالة جاهزة للعميلة. تقدري تعدّلي نص الرسائل من الإعدادات.</p>
+            </Section>
 
             <Section title="مسار الطلب">
                 <OrderSteps status={order.status} reached={order.reached} statuses={statuses} />
@@ -277,7 +307,17 @@ export default function OrderShow({ order, warnings, statuses, item_statuses, so
                 </ul>
                 <div className="mt-2 border-t pt-2">
                     <Row label="المجموع" value={money(order.subtotal)} />
-                    {order.discount > 0 && <Row label="الخصم" value={`− ${money(order.discount)}`} />}
+                    {order.discount > 0 && (
+                        <Row
+                            label="الخصم"
+                            value={
+                                <>
+                                    − {money(order.discount)}
+                                    {order.discount_reason && <span className="text-muted-foreground block text-xs">{order.discount_reason}</span>}
+                                </>
+                            }
+                        />
+                    )}
                     <Row label="الشحن" value={money(order.shipping_fee)} />
                     <Row label="الإجمالي" value={money(order.total)} bold />
                     {order.returned_value > 0 && <Row label="قيمة القطع المرتجعة" value={money(order.returned_value)} />}

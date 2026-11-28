@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils';
 import { THEMES } from '@/themes';
 import type { ThemeName } from '@/themes/types';
 import { router, useForm } from '@inertiajs/react';
-import { Check, Eye } from 'lucide-react';
-import { FormEvent, useState } from 'react';
+import { Check, Eye, RotateCcw } from 'lucide-react';
+import { FormEvent, useRef, useState } from 'react';
 
 interface Info {
     whatsapp: string | null;
@@ -27,16 +27,27 @@ interface Governorate {
     is_active: boolean;
 }
 
+interface WhatsAppSettings {
+    labels: Record<string, string>;
+    templates: Record<string, string>;
+    defaults: Record<string, string>;
+    placeholders: Record<string, string>;
+    allowed: Record<string, string[]>;
+    samples: Record<string, string>;
+}
+
 interface Props {
     settings: { store_theme: ThemeName; theme_switcher: boolean; info: Info };
     themes: ThemeName[];
     governorates: Governorate[];
+    whatsapp: WhatsAppSettings;
 }
 
 const TABS = [
     { key: 'design', label: 'التصميم' },
     { key: 'info', label: 'بيانات المتجر' },
     { key: 'shipping', label: 'الشحن' },
+    { key: 'whatsapp', label: 'رسائل واتساب' },
 ] as const;
 
 const Card = ({ title, children }: { title?: string; children: React.ReactNode }) => (
@@ -52,14 +63,14 @@ const SaveButton = ({ processing }: { processing: boolean }) => (
     </Button>
 );
 
-export default function SettingsIndex({ settings, themes, governorates }: Props) {
+export default function SettingsIndex({ settings, themes, governorates, whatsapp }: Props) {
     const [tab, setTab] = useState<(typeof TABS)[number]['key']>('design');
 
     return (
         <AdminLayout title="إعدادات المتجر" breadcrumbs={[{ title: 'إعدادات المتجر', href: '#' }]}>
             <h1 className="text-xl font-bold">إعدادات المتجر</h1>
 
-            <div role="tablist" className="bg-muted grid grid-cols-3 gap-1 rounded-xl p-1">
+            <div role="tablist" className="bg-muted grid grid-cols-4 gap-1 rounded-xl p-1">
                 {TABS.map((t) => (
                     <button
                         key={t.key}
@@ -67,7 +78,7 @@ export default function SettingsIndex({ settings, themes, governorates }: Props)
                         role="tab"
                         aria-selected={tab === t.key}
                         onClick={() => setTab(t.key)}
-                        className={cn('h-10 rounded-lg text-sm font-medium transition', tab === t.key ? 'bg-background shadow-xs' : 'text-muted-foreground')}
+                        className={cn('h-10 rounded-lg px-1 text-[13px] font-medium transition sm:text-sm', tab === t.key ? 'bg-background shadow-xs' : 'text-muted-foreground')}
                     >
                         {t.label}
                     </button>
@@ -77,6 +88,7 @@ export default function SettingsIndex({ settings, themes, governorates }: Props)
             {tab === 'design' && <DesignTab active={settings.store_theme} switcher={settings.theme_switcher} themes={themes} />}
             {tab === 'info' && <InfoTab info={settings.info} />}
             {tab === 'shipping' && <ShippingTab governorates={governorates} />}
+            {tab === 'whatsapp' && <WhatsAppTab data={whatsapp} />}
         </AdminLayout>
     );
 }
@@ -269,6 +281,87 @@ function ShippingTab({ governorates }: { governorates: Governorate[] }) {
                     })}
                 </ul>
             </Card>
+            <SaveButton processing={form.processing} />
+        </form>
+    );
+}
+
+function WhatsAppTab({ data }: { data: WhatsAppSettings }) {
+    const form = useForm({ templates: data.templates });
+    const err = form.errors as Record<string, string | undefined>;
+    const areas = useRef<Record<string, HTMLTextAreaElement | null>>({});
+    const set = (key: string, text: string) => form.setData('templates', { ...form.data.templates, [key]: text });
+
+    // insert {placeholder} where the cursor is, then put the cursor right after it
+    const insert = (key: string, name: string) => {
+        const el = areas.current[key];
+        const text = form.data.templates[key] ?? '';
+        const token = `{${name}}`;
+        const start = el?.selectionStart ?? text.length;
+        const end = el?.selectionEnd ?? text.length;
+        set(key, text.slice(0, start) + token + text.slice(end));
+        requestAnimationFrame(() => {
+            el?.focus();
+            el?.setSelectionRange(start + token.length, start + token.length);
+        });
+    };
+
+    const preview = (text: string) => text.replace(/\{(\w+)\}/g, (m, name: string) => data.samples[name] ?? m).replace(/[ \t]+\n/g, '\n').trim();
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        form.put(route('admin.settings.whatsapp'), { preserveScroll: true });
+    };
+
+    return (
+        <form onSubmit={submit} className="grid gap-4">
+            <p className="text-muted-foreground text-sm leading-relaxed">
+                دي الرسائل الجاهزة اللي بتفتح على واتساب العميلة من صفحة الطلب. اضغطي على أي كلمة بين الأقواس عشان تتحط في مكان المؤشر، والبيانات بتتبدّل تلقائي لكل طلب.
+            </p>
+            {Object.entries(data.labels).map(([key, label]) => {
+                const text = form.data.templates[key] ?? '';
+                const changed = text !== data.defaults[key];
+                return (
+                    <Card key={key} title={label}>
+                        <div className="grid gap-3">
+                            <div className="flex flex-wrap gap-1.5" aria-label="الكلمات المتاحة">
+                                {(data.allowed[key] ?? []).map((name) => (
+                                    <button
+                                        key={name}
+                                        type="button"
+                                        onClick={() => insert(key, name)}
+                                        className="bg-plum-100 text-plum-900 hover:bg-plum-300/60 inline-flex h-8 items-center rounded-full px-3 text-xs font-medium"
+                                    >
+                                        {data.placeholders[name] ?? name}
+                                    </button>
+                                ))}
+                            </div>
+                            <textarea
+                                ref={(el) => {
+                                    areas.current[key] = el;
+                                }}
+                                value={text}
+                                onChange={(e) => set(key, e.target.value)}
+                                rows={5}
+                                maxLength={1000}
+                                aria-label={label}
+                                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-hidden md:text-sm"
+                            />
+                            {err[`templates.${key}`] && <p className="text-destructive text-xs">{err[`templates.${key}`]}</p>}
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-muted-foreground text-xs tabular-nums">{text.length.toLocaleString('ar-EG-u-nu-latn')} / ١٠٠٠</span>
+                                <Button type="button" variant="ghost" size="sm" disabled={!changed} onClick={() => set(key, data.defaults[key])}>
+                                    <RotateCcw /> رجوع للنص الأصلي
+                                </Button>
+                            </div>
+                            <div>
+                                <p className="text-muted-foreground mb-1 text-xs">معاينة (بيانات تجريبية)</p>
+                                <p className="rounded-2xl rounded-ss-sm bg-[#dcf8c6] p-3 text-sm leading-relaxed whitespace-pre-line text-neutral-900">{preview(text) || '—'}</p>
+                            </div>
+                        </div>
+                    </Card>
+                );
+            })}
             <SaveButton processing={form.processing} />
         </form>
     );
