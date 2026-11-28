@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SetTheme
 {
-    public const THEMES = ['royal', 'editorial', 'minimal', 'noir', 'edition'];
+    public const THEMES = ['royal', 'editorial', 'minimal', 'noir', 'edition', 'atelier', 'renaissance'];
 
     public function handle(Request $request, Closure $next): Response
     {

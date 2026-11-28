@@ -1,7 +1,7 @@
 import type { ProductCardData, StoreShared } from '@/types/store';
 import type { ComponentType, ReactNode } from 'react';
 
-export type ThemeName = 'royal' | 'editorial' | 'minimal' | 'noir' | 'edition';
+export type ThemeName = 'royal' | 'editorial' | 'minimal' | 'noir' | 'edition' | 'atelier' | 'renaissance';
 
 /** Props the home page receives from StoreController@home (same data for every theme). */
 export interface HomeProps {
