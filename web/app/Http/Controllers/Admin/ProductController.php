@@ -44,7 +44,7 @@ class ProductController extends Controller
     public function edit(Request $request, Product $product): Response
     {
         $product->load(['variants', 'images']);
-        $isOwner = $request->user()->role === 'owner';
+        $isOwner = $request->user()->can('finance.costs');
 
         return Inertia::render('admin/products/edit', [
             'product' => [
@@ -80,7 +80,7 @@ class ProductController extends Controller
     public function update(UpdateProductRequest $request, Product $product)
     {
         $data = $request->validated();
-        $isOwner = $request->user()->role === 'owner';
+        $isOwner = $request->user()->can('finance.costs');
 
         DB::transaction(function () use ($data, $product, $isOwner) {
             $product->update(collect($data)->except('variants')->all());

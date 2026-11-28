@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\Category;
 use App\Models\Order;
 use App\Support\Localized;
+use App\Support\Permissions;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -61,9 +62,14 @@ class HandleInertiaRequests extends Middleware
                 ? self::englishDictionary()
                 : (object) [],
             'auth' => [
-                'user' => $request->user(),
+                'user' => $request->user()?->only(['id', 'name', 'email', 'avatar', 'email_verified_at']),
+                // the frontend hides what the user can't do; the server still enforces it on every route
+                'roles' => fn () => $request->user()?->getRoleNames() ?? [],
+                'permissions' => fn () => $request->user()
+                    ? ($request->user()->hasRole('owner') ? Permissions::names() : $request->user()->getAllPermissions()->pluck('name'))
+                    : [],
             ],
-            'adminNewOrders' => fn () => $request->user() ? Order::where('status', 'new')->count() : 0,
+            'adminNewOrders' => fn () => $request->user()?->can('orders.view') ? Order::where('status', 'new')->count() : 0,
             'flash' => ['success' => fn () => $request->session()->get('success')],
         ]);
     }

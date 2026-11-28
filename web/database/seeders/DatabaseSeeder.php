@@ -17,5 +17,7 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt(env('ADMIN_PASSWORD', 'password')),
             'email_verified_at' => now(),
         ]);
+
+        $this->call(RolesAndPermissionsSeeder::class);
     }
 }

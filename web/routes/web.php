@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\StoreController;
 use Illuminate\Support\Facades\Route;
@@ -18,24 +16,18 @@ Route::get('/bag', [CheckoutController::class, 'bag'])->middleware('throttle:60,
 Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:orders')->name('checkout.store');
 Route::get('/order/{order}/thanks', [CheckoutController::class, 'thanks'])->middleware('signed')->name('order.thanks');
 
-// Admin (temporary until the phase-2 dashboard)
+// Admin dashboard (phase 2). Each area lives in routes/admin/<area>.php and guards itself with `can:` permissions.
 Route::middleware(['auth'])->group(function () {
-    Route::redirect('dashboard', '/admin/orders')->name('dashboard');
+    Route::redirect('dashboard', '/admin')->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
-        Route::redirect('/', '/admin/orders');
+        // first page the user is allowed to see
+        Route::get('/', fn () => redirect()->route(auth()->user()->can('orders.view') ? 'admin.orders.index' : 'admin.products.index'))->name('home');
 
-        Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
-        Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
-        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.status');
-        Route::get('orders/{order}/receipt', [OrderController::class, 'receipt'])->name('orders.receipt');
-
-        Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
-        Route::get('products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
-        Route::put('products/{product}', [AdminProductController::class, 'update'])->name('products.update');
-        Route::post('products/{product}/images', [AdminProductController::class, 'storeImages'])->name('products.images.store');
-        Route::patch('product-images/{image}', [AdminProductController::class, 'updateImage'])->name('products.images.update');
-        Route::delete('product-images/{image}', [AdminProductController::class, 'destroyImage'])->name('products.images.destroy');
+        require __DIR__.'/admin/orders.php';
+        require __DIR__.'/admin/products.php';
+        require __DIR__.'/admin/users.php';
+        require __DIR__.'/admin/settings.php';
     });
 });
 
