@@ -5,7 +5,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { hasRoute, useCan } from '@/lib/permissions';
-import { ExternalLink, Package, Settings2, ShoppingBag, Users } from 'lucide-react';
+import { Contact, ExternalLink, Package, Settings2, ShoppingBag, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -16,6 +16,7 @@ export function AppSidebar() {
     // [route name, permission, item] — items appear only when the route exists and the user may use it
     const candidates: [string, string, Omit<NavItem, 'url'>][] = [
         ['admin.orders.index', 'orders.view', { title: 'الطلبات', icon: ShoppingBag, badge: adminNewOrders }],
+        ['admin.customers.index', 'customers.view', { title: 'العملاء', icon: Contact }],
         ['admin.products.index', 'products.view', { title: 'المنتجات', icon: Package }],
         ['admin.users.index', 'users.manage', { title: 'المستخدمين والصلاحيات', icon: Users }],
         ['admin.settings.edit', 'settings.manage', { title: 'إعدادات المتجر', icon: Settings2 }],
