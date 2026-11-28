@@ -58,5 +58,15 @@ export interface StoreShared {
     instagram: string | null;
     pixel: boolean;
     max_qty: number;
+    /** Announcement bar messages in the visitor's language ([] = bar is off). */
+    announcement: string[];
+    footer: { blurb: string; address: string | null; hours: string | null; email: string | null; copyright: string };
+    /** Product page trust badges: [cash on delivery, shipping]. */
+    badges: [string, string];
+    deposit: { option: string; note: string; amount: number };
+    thanks: string;
+    logos: { header: string; header_white: string; lockup: string; lockup_white: string };
     categories: { slug: string; name: string }[];
+    /** published policy pages for the footer */
+    pages: { slug: string; title: string }[];
 }

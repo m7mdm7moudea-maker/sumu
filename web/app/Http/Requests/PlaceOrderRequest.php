@@ -55,7 +55,7 @@ class PlaceOrderRequest extends FormRequest
             'deposit_receipt' => ['nullable', 'required_if:payment_method,deposit', 'image', 'max:5120'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.variant_id' => ['required', 'integer', Rule::exists('product_variants', 'id')->where('is_active', true)],
-            'items.*.qty' => ['required', 'integer', 'min:1', 'max:'.config('store.max_qty')],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:'.\App\Support\StoreSettings::maxQty()],
             'website' => ['prohibited'], // honeypot
         ];
     }

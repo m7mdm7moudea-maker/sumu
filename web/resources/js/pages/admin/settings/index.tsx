@@ -1,4 +1,5 @@
 import { Field } from '@/components/admin/field';
+import StoreIdentityTab, { type StoreIdentity } from '@/components/admin/store-identity-tab';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +42,7 @@ interface Props {
     themes: ThemeName[];
     governorates: Governorate[];
     whatsapp: WhatsAppSettings;
+    identity: StoreIdentity;
 }
 
 const TABS = [
@@ -48,6 +50,7 @@ const TABS = [
     { key: 'info', label: 'بيانات المتجر' },
     { key: 'shipping', label: 'الشحن' },
     { key: 'whatsapp', label: 'رسائل واتساب' },
+    { key: 'identity', label: 'هوية ونصوص المتجر' },
 ] as const;
 
 const Card = ({ title, children }: { title?: string; children: React.ReactNode }) => (
@@ -63,14 +66,14 @@ const SaveButton = ({ processing }: { processing: boolean }) => (
     </Button>
 );
 
-export default function SettingsIndex({ settings, themes, governorates, whatsapp }: Props) {
+export default function SettingsIndex({ settings, themes, governorates, whatsapp, identity }: Props) {
     const [tab, setTab] = useState<(typeof TABS)[number]['key']>('design');
 
     return (
         <AdminLayout title="إعدادات المتجر" breadcrumbs={[{ title: 'إعدادات المتجر', href: '#' }]}>
             <h1 className="text-xl font-bold">إعدادات المتجر</h1>
 
-            <div role="tablist" className="bg-muted grid grid-cols-4 gap-1 rounded-xl p-1">
+            <div role="tablist" className="bg-muted flex gap-1 overflow-x-auto rounded-xl p-1">
                 {TABS.map((t) => (
                     <button
                         key={t.key}
@@ -78,7 +81,7 @@ export default function SettingsIndex({ settings, themes, governorates, whatsapp
                         role="tab"
                         aria-selected={tab === t.key}
                         onClick={() => setTab(t.key)}
-                        className={cn('h-10 rounded-lg px-1 text-[13px] font-medium transition sm:text-sm', tab === t.key ? 'bg-background shadow-xs' : 'text-muted-foreground')}
+                        className={cn('h-10 shrink-0 grow rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition sm:text-sm', tab === t.key ? 'bg-background shadow-xs' : 'text-muted-foreground')}
                     >
                         {t.label}
                     </button>
@@ -89,6 +92,7 @@ export default function SettingsIndex({ settings, themes, governorates, whatsapp
             {tab === 'info' && <InfoTab info={settings.info} />}
             {tab === 'shipping' && <ShippingTab governorates={governorates} />}
             {tab === 'whatsapp' && <WhatsAppTab data={whatsapp} />}
+            {tab === 'identity' && <StoreIdentityTab identity={identity} />}
         </AdminLayout>
     );
 }

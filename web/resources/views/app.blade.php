@@ -1,11 +1,12 @@
 @php
+    use App\Support\StoreSettings;
     $meta = $page['props']['meta'] ?? [];
     $locale = app()->getLocale();
     $meta = $page['props']['meta'] ?? [];
-    $title = $meta['title'] ?? __(config('store.name_ar')).' | '.__(config('store.tagline'));
-    $description = $meta['description'] ?? __('خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.');
-    $image = $meta['image'] ?? asset('media/og.jpg');
-    $pixel = \App\Support\StoreSettings::get('pixel_id');
+    $title = $meta['title'] ?? StoreSettings::text('name').' | '.StoreSettings::text('tagline');
+    $description = $meta['description'] ?? StoreSettings::text('seo_description');
+    $image = $meta['image'] ?? url(StoreSettings::brandUrl('og'));
+    $pixel = StoreSettings::get('pixel_id');
     $current = url()->current();
 @endphp
 <!DOCTYPE html>
@@ -37,7 +38,7 @@
 
         {{-- Open Graph: rendered server-side so Facebook/WhatsApp link previews work --}}
         <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">
-        <meta property="og:site_name" content="{{ __(config('store.name_ar')) }}">
+        <meta property="og:site_name" content="{{ StoreSettings::text('name') }}">
         <meta property="og:locale" content="{{ $locale === 'ar' ? 'ar_EG' : 'en_US' }}">
         <meta property="og:locale:alternate" content="{{ $locale === 'ar' ? 'en_US' : 'ar_EG' }}">
         <meta property="og:title" content="{{ $title }}">
@@ -49,7 +50,7 @@
             <meta property="product:price:currency" content="EGP">
         @endisset
 
-        <link rel="icon" href="/favicon-32.png" type="image/png">
+        <link rel="icon" href="{{ StoreSettings::brandUrl('favicon') }}" type="image/png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         <link rel="preconnect" href="https://fonts.googleapis.com">

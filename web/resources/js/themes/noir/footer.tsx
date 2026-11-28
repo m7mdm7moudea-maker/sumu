@@ -2,7 +2,7 @@ import { Logo } from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { waLink } from '@/lib/store';
 import { Link } from '@inertiajs/react';
-import { Facebook, Globe, Instagram, Phone } from 'lucide-react';
+import { Clock, Facebook, Globe, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import type { ChromeProps } from '../types';
 
 export default function NoirFooter({ store }: ChromeProps) {
@@ -11,6 +11,7 @@ export default function NoirFooter({ store }: ChromeProps) {
     const help = [
         { href: route('checkout'), name: t('الشنطة') },
         ...(store.whatsapp ? [{ href: waLink(store.whatsapp, t('السلام عليكم، عندي استفسار')), name: t('تواصلي معانا') }] : []),
+        ...store.pages.map((p) => ({ href: route('store.page', p.slug), name: p.title })),
     ];
     const linkCls = 'text-[#C9C4BA] transition hover:text-[#E8D3A6] focus-visible:text-[#E8D3A6]';
     const chip = 'grid size-10 place-items-center rounded-[4px] border border-[#C9A45C]/40 text-[#E8D3A6]';
@@ -22,7 +23,7 @@ export default function NoirFooter({ store }: ChromeProps) {
                 <div className="flex flex-col items-center text-center">
                     <Logo variant="stacked" className="h-32" />
                     <p className="font-ruqaa text-gold-gradient mt-5 text-[30px] leading-none">{store.tagline}</p>
-                    <p className="mt-4 max-w-xs text-sm leading-relaxed">{t('خمارات ونقابات وكل ما يخص الزي الشرعي، بخامات مريحة وتصميمات راقية.')}</p>
+                    <p className="mt-4 max-w-xs text-sm leading-relaxed">{store.footer.blurb}</p>
                 </div>
 
                 <div className="noir-hairline my-10" />
@@ -57,13 +58,30 @@ export default function NoirFooter({ store }: ChromeProps) {
                                     </a>
                                 </li>
                             )}
+                            {store.footer.email && (
+                                <li>
+                                    <a href={`mailto:${store.footer.email}`} className={`inline-flex items-center gap-2 ${linkCls}`} dir="ltr">
+                                        <Mail className="size-3.5 text-[#C9A45C]" /> {store.footer.email}
+                                    </a>
+                                </li>
+                            )}
+                            {store.footer.address && (
+                                <li className="flex items-start gap-2">
+                                    <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#C9A45C]" /> <span>{store.footer.address}</span>
+                                </li>
+                            )}
+                            {store.footer.hours && (
+                                <li className="flex items-start gap-2">
+                                    <Clock className="mt-0.5 size-3.5 shrink-0 text-[#C9A45C]" /> <span>{store.footer.hours}</span>
+                                </li>
+                            )}
                         </ul>
                     </div>
                 </div>
 
                 <div className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-[rgb(201_164_92/0.2)] pt-6 sm:flex-row sm:justify-between">
                     <p className="text-[11px] text-[#9E8AA6]">
-                        © {new Date().getFullYear()} SUMU · {t('كل الحقوق محفوظة')}
+                        © {new Date().getFullYear()} SUMU · {store.footer.copyright}
                     </p>
                     <div className="flex items-center gap-2">
                         <a

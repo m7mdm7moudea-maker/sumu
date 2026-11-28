@@ -178,10 +178,10 @@ export default function Product({ product, related }: Props) {
 
                     <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
                         <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
-                            <Wallet className="text-gold-500 size-5 shrink-0" /> {t('الدفع عند الاستلام')}
+                            <Wallet className="text-gold-500 size-5 shrink-0" /> {store.badges[0]}
                         </div>
                         <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
-                            <Truck className="text-gold-500 size-5 shrink-0" /> {t('شحن لكل المحافظات')}
+                            <Truck className="text-gold-500 size-5 shrink-0" /> {store.badges[1]}
                         </div>
                     </div>
 

@@ -19,6 +19,7 @@ use App\Models\OrderItem;
 use App\Models\OrderStatusLog;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Support\StoreSettings;
 use App\Support\TableSort;
 use App\Support\WhatsApp\MessageTemplates;
 use App\Support\WhatsApp\WhatsAppSender;
@@ -403,7 +404,7 @@ class OrderController extends Controller
         $orders->load(['items', 'governorate:id,name']);
 
         return Inertia::render('admin/orders/invoice', [
-            'brand' => ['name' => __(config('store.name_ar')), 'phone' => config('store.phone')],
+            'brand' => ['name' => StoreSettings::text('name'), 'phone' => StoreSettings::get('phone')],
             'orders' => $orders->map(fn (Order $o) => [
                 'id' => $o->id,
                 'invoice_no' => $o->invoice_no,

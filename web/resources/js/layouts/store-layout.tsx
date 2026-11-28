@@ -6,7 +6,7 @@ import { bagCount, useBag, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { StoreShared } from '@/types/store';
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronLeft, Facebook, Globe, Instagram, Menu, Moon, Phone, ShoppingBag, Sun, UserRound } from 'lucide-react';
+import { ChevronLeft, Clock, Facebook, Globe, Instagram, Mail, MapPin, Menu, Moon, Phone, ShoppingBag, Sun, UserRound } from 'lucide-react';
 import { ThemeSwitcher } from '@/components/store/theme-switcher';
 import { useTheme } from '@/themes';
 import { type ReactNode, useEffect, useState } from 'react';
@@ -17,12 +17,13 @@ import { type ReactNode, useEffect, useState } from 'react';
  * - stacked: the official vertical lockup image for the footer / menu
  */
 export function Logo({ className, light, variant = 'inline' }: { className?: string; light?: boolean; variant?: 'inline' | 'stacked' }) {
+    const { logos } = usePage<{ store: StoreShared }>().props.store;
     if (variant === 'stacked') {
-        return <img src={light ? '/media/logo-lockup-white.png' : '/media/logo-lockup-gold.png'} alt="SUMU" className={cn('h-28 w-auto', className)} />;
+        return <img src={light ? logos.lockup_white : logos.lockup} alt="SUMU" className={cn('h-28 w-auto', className)} />;
     }
     return (
         <span className={cn('inline-flex items-center gap-2', className)} dir="ltr">
-            <img src={light ? '/media/logo-white.png' : '/media/logo-gold.png'} alt="" className="h-9 w-auto" />
+            <img src={light ? logos.header_white : logos.header} alt="" className="h-9 w-auto" />
             <span className={cn('font-brand pt-1 text-[19px] font-semibold tracking-[0.32em]', light ? 'text-white' : 'text-gold-600')}>SUMU</span>
         </span>
     );
@@ -36,11 +37,10 @@ export function WhatsAppIcon({ className }: { className?: string }) {
     );
 }
 
-const MARQUEE = ['الدفع عند الاستلام', 'شحن لكل محافظات مصر', 'خامات مختارة بعناية', 'تأكيد الطلب على واتساب'];
-
+/** Announcement bar text comes from the dashboard (empty list = bar is off). */
 export function Announcement() {
-    const { t } = useI18n();
-    const items = MARQUEE.map((m) => t(m));
+    const items = usePage<{ store: StoreShared }>().props.store.announcement;
+    if (!items.length) return null;
     return (
         <div className="bg-plum-950 text-gold-300 overflow-hidden py-2 text-[12px] font-medium" aria-label={items.join(' · ')}>
             <div className="animate-marquee flex w-max gap-10 whitespace-nowrap ltr:[animation-direction:reverse]" aria-hidden>
@@ -150,6 +150,7 @@ export default function StoreLayout({
     const help = [
         { href: route('checkout'), name: t('الشنطة') },
         ...(store.whatsapp ? [{ href: waLink(store.whatsapp, t('السلام عليكم، عندي استفسار')), name: t('تواصلي معانا') }] : []),
+        ...store.pages.map((p) => ({ href: route('store.page', p.slug), name: p.title })),
     ];
     const iconBtn = cn('grid size-11 place-items-center rounded-full transition', light ? 'text-white active:bg-white/15' : 'text-plum-900 active:bg-plum-100');
 
@@ -164,7 +165,7 @@ export default function StoreLayout({
                 <header
                     className={cn(
                         'top-0 z-40 transition-colors duration-300',
-                        overlayHeader ? 'fixed inset-x-0 mt-[33px]' : 'sticky',
+                        overlayHeader ? cn('fixed inset-x-0', store.announcement.length > 0 && 'mt-[33px]') : 'sticky',
                         scrolled && 'bg-ivory/90 mt-0 border-b border-black/5 shadow-[0_1px_20px_-12px_rgba(42,14,49,.35)] backdrop-blur-xl',
                     )}
                 >
@@ -252,7 +253,7 @@ export default function StoreLayout({
                             <div className="flex flex-col items-center text-center md:items-start md:text-start">
                                 <Logo variant="stacked" light={false} className="h-24" />
                                 <p className="font-ruqaa text-gold-gradient mt-5 text-[28px] leading-none">{store.tagline}</p>
-                                <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{t('خمارات ونقابات وكل ما يخص الزي الشرعي، بخامات مريحة وتصميمات راقية.')}</p>
+                                <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/55">{store.footer.blurb}</p>
                             </div>
     
                             <div className="mt-12 grid grid-cols-2 gap-8 md:col-span-2 md:mt-0">
@@ -285,13 +286,30 @@ export default function StoreLayout({
                                                 </a>
                                             </li>
                                         )}
+                                        {store.footer.email && (
+                                            <li>
+                                                <a href={`mailto:${store.footer.email}`} className="inline-flex items-center gap-2 transition hover:text-white" dir="ltr">
+                                                    <Mail className="text-gold-400 size-3.5" /> {store.footer.email}
+                                                </a>
+                                            </li>
+                                        )}
+                                        {store.footer.address && (
+                                            <li className="flex items-start gap-2">
+                                                <MapPin className="text-gold-400 mt-0.5 size-3.5 shrink-0" /> <span>{store.footer.address}</span>
+                                            </li>
+                                        )}
+                                        {store.footer.hours && (
+                                            <li className="flex items-start gap-2">
+                                                <Clock className="text-gold-400 mt-0.5 size-3.5 shrink-0" /> <span>{store.footer.hours}</span>
+                                            </li>
+                                        )}
                                     </ul>
                                 </div>
                             </div>
                         </div>
     
                         <div className="mt-12 flex flex-col-reverse items-center gap-5 border-t border-white/10 pt-6 sm:flex-row sm:justify-between">
-                            <p className="text-[11px] text-white/35">© {new Date().getFullYear()} SUMU · {t('كل الحقوق محفوظة')}</p>
+                            <p className="text-[11px] text-white/35">© {new Date().getFullYear()} SUMU · {store.footer.copyright}</p>
                             <div className="flex items-center gap-2">
                                 <a href={typeof window === 'undefined' ? '#' : new URL(window.location.href).pathname + '?lang=' + (isRtl ? 'en' : 'ar')} className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/5 px-4 text-[13px] text-gold-300">
                                     <Globe className="size-4" /> {isRtl ? 'English' : 'العربية'}

@@ -44,7 +44,7 @@ export default function Thanks({ order, account }: Props) {
                 <p className="text-muted-foreground mt-2 leading-relaxed">
                     {t('طلبك وصلنا برقم')} <span className="font-bold text-plum-800">#{order.invoice_no}</span>.
                     <br />
-                    {t('هنكلمك قريب على الموبايل نأكد الطلب ونحدد ميعاد الشحن.')}
+                    {store.thanks}
                 </p>
 
                 {store.whatsapp && (

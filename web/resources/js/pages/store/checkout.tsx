@@ -248,7 +248,7 @@ export default function Checkout({ governorates, payment, saved }: Props) {
                     <div className="grid gap-3">
                         {[
                             { key: 'cod' as const, icon: Banknote, title: 'الدفع عند الاستلام', d: 'تدفعي للمندوب لما الأوردر يوصلك' },
-                            ...(hasDeposit ? [{ key: 'deposit' as const, icon: Smartphone, title: 'دفع عربون', d: 'إنستاباي أو فودافون كاش، والباقي عند الاستلام' }] : []),
+                            ...(hasDeposit ? [{ key: 'deposit' as const, icon: Smartphone, title: store.deposit.amount > 0 ? t('عربون :amount', { amount: money(store.deposit.amount) }) : 'دفع عربون', d: store.deposit.option }] : []),
                         ].map(({ key, icon: Icon, title, d }) => (
                             <button
                                 type="button"
@@ -273,7 +273,7 @@ export default function Checkout({ governorates, payment, saved }: Props) {
 
                     {data.payment_method === 'deposit' && (
                         <div className="bg-gold-100/60 mt-3 space-y-3 rounded-2xl p-4">
-                            <p className="text-sm text-plum-900">{t('حوّلي العربون على أي رقم من دول وارفعي صورة الإيصال:')}</p>
+                            <p className="text-sm text-plum-900">{store.deposit.note}</p>
                             {[
                                 { label: t('إنستاباي'), value: payment.instapay },
                                 { label: t('فودافون كاش'), value: payment.vodafone_cash },
