@@ -19,5 +19,19 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(RolesAndPermissionsSeeder::class);
+
+        // The project owner / developer account (full access). Credentials live only in .env (OWNER_*), never in git.
+        // Created once and always kept as owner; a password changed later from the profile page is not overwritten.
+        if (env('OWNER_EMAIL') && env('OWNER_PASSWORD')) {
+            $owner = User::firstOrCreate(['email' => env('OWNER_EMAIL')], [
+                'name' => env('OWNER_NAME', 'Owner'),
+                'role' => 'owner',
+                'password' => bcrypt(env('OWNER_PASSWORD')),
+                'email_verified_at' => now(),
+            ]);
+            if (! $owner->hasRole('owner')) {
+                $owner->assignRole('owner');
+            }
+        }
     }
 }
