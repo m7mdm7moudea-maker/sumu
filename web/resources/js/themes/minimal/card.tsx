@@ -13,7 +13,8 @@ export default function MinimalProductCard({ product, eager, className }: { prod
     return (
         <Link href={route('product', product.slug)} prefetch className={cn('group block rounded-[10px]', className)}>
             <div className="mn-zoom bg-cream relative aspect-[4/5] overflow-hidden rounded-[10px]">
-                <ProductVisual image={product.image} hex={product.colors[0]?.hex} alt={product.name} kind={kind} eager={eager} />
+                <ProductVisual image={product.image} hex={product.colors[0]?.hex} alt={product.name} kind={kind}
+                    category={product.category_slug} eager={eager} />
                 {product.image2 && (
                     <img src={product.image2} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-1000 group-hover:opacity-100" />
                 )}

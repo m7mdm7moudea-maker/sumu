@@ -1,3 +1,4 @@
+import { installImageFallback } from '@/lib/image-fallback';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useI18n } from '@/lib/i18n';
 import { bagCount, useBag, waLink } from '@/lib/store';
@@ -93,6 +94,9 @@ export default function StoreLayout({
     useEffect(() => {
         if (window.fbq) window.fbq('track', 'PageView');
     }, []);
+
+    // any image that fails to load becomes a theme-coloured brand frame instead of a broken icon
+    useEffect(() => installImageFallback(), []);
 
     useEffect(() => {
         if (!overlayHeader) return;

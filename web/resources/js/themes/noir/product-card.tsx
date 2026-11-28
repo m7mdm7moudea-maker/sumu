@@ -18,6 +18,7 @@ export function NoirProductCard({ product, eager, className }: { product: Produc
                     hex={product.colors[0]?.hex}
                     alt={product.name}
                     kind={kind}
+                    category={product.category_slug}
                     eager={eager}
                     className="transition duration-700 ease-out group-hover:scale-[1.04]"
                 />

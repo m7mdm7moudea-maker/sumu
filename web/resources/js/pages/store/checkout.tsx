@@ -133,7 +133,7 @@ export default function Checkout({ governorates, payment }: Props) {
                             {items.map(({ variant_id, qty, v }) => (
                                 <li key={variant_id} className={cn('flex gap-3 py-3', !v.available && 'opacity-50')}>
                                     <Link href={route('product', v.product_slug)} className="h-24 w-[72px] shrink-0 overflow-hidden rounded-xl">
-                                        <ProductVisual image={v.image} hex={v.hex} alt={v.product_name} kind={v.product_slug.startsWith('dress') ? 'dress' : 'khimar'} />
+                                        <ProductVisual image={v.image} hex={v.hex} alt={v.product_name} kind={v.product_slug.startsWith('dress') ? 'dress' : 'khimar'} category={v.product_slug} />
                                     </Link>
                                     <div className="flex min-w-0 flex-1 flex-col">
                                         <p className="font-semibold text-plum-900">{v.product_name}</p>

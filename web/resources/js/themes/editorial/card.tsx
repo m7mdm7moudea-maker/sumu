@@ -12,7 +12,8 @@ export default function EditorialProductCard({ product, eager, className }: { pr
     return (
         <Link href={route('product', product.slug)} prefetch className={cn('group block', className)}>
             <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f3f3]">
-                <ProductVisual image={product.image} hex={product.colors[0]?.hex} alt={product.name} kind={kind} eager={eager} className="transition duration-700 ease-out group-hover:scale-[1.02]" />
+                <ProductVisual image={product.image} hex={product.colors[0]?.hex} alt={product.name} kind={kind}
+                    category={product.category_slug} eager={eager} className="transition duration-700 ease-out group-hover:scale-[1.02]" />
                 {product.image2 && (
                     <img src={product.image2} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-0 transition duration-500 group-hover:opacity-100" />
                 )}

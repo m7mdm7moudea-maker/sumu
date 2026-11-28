@@ -82,7 +82,7 @@ export default function Product({ product, related }: Props) {
                             ))
                         ) : (
                             <div className="w-full shrink-0">
-                                <ProductVisual hex={variant?.hex} kind={kind} alt={`${product.name} ${variant?.color ?? ''}`} eager />
+                                <ProductVisual hex={variant?.hex} kind={kind} category={product.category_slug} alt={`${product.name} ${variant?.color ?? ''}`} eager />
                             </div>
                         )}
                     </div>
