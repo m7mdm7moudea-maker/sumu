@@ -8,6 +8,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { LOOKS, media, type HomeProps } from '../types';
+import { Lightbox, type LightboxImage } from '@/components/store/lightbox';
 import { Cover } from './cover';
 import { useReveal, useScrollVar } from './use-scroll-var';
 
@@ -23,6 +24,8 @@ const CHAPTERS = [
     { id: 'ch-reviews', label: 'آراء' },
     { id: 'ch-order', label: 'اطلبي' },
 ] as const;
+
+const large = (url: string) => url.replace(/-500\.webp$/, '-1000.webp');
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -212,6 +215,14 @@ function ColourDeck({ palette }: { palette: HomeProps['palette'] }) {
     useScrollVar(ref, 'pin', 1);
     const cards = palette.slice(0, 9);
     const mid = (cards.length - 1) / 2;
+    const [open, setOpen] = useState<number | null>(null);
+    const viewer: LightboxImage[] = cards.map((c) => ({
+        url: large(c.image),
+        alt: c.color,
+        caption: c.color,
+        href: route('product', { product: c.product, color: c.variant }),
+        cta: t('شوفي المنتج باللون ده'),
+    }));
 
     return (
         <section id="ch-colors" ref={ref} className="ed-paper relative h-[230svh] scroll-mt-16">
@@ -221,17 +232,19 @@ function ColourDeck({ palette }: { palette: HomeProps['palette'] }) {
                     {cards.map((c, i) => {
                         const o = i - mid;
                         return (
-                            <Link
+                            <button
+                                type="button"
                                 key={c.color}
-                                href={route('product', { product: c.product, color: c.variant })}
-                                className="absolute top-1/2 left-1/2 w-[38vw] max-w-[210px] origin-bottom overflow-hidden rounded-xl bg-white p-1.5 shadow-[0_20px_40px_-20px_rgba(23,10,27,.55)] transition-shadow hover:shadow-[0_30px_60px_-20px_rgba(23,10,27,.7)]"
+                                onClick={() => setOpen(i)}
+                                aria-label={t('افتحي لون :color', { color: c.color })}
+                                className="ed-fan-card absolute top-1/2 left-1/2 w-[38vw] max-w-[210px] origin-bottom cursor-zoom-in overflow-hidden rounded-xl bg-white p-1.5 text-start"
                                 style={
                                     {
                                         '--o': o,
                                         '--a': Math.abs(o),
                                         zIndex: 20 - Math.abs(Math.round(o)),
                                         transform:
-                                            'translate(-50%, -50%) translateX(calc(var(--o) * var(--p) * min(9.5vw, 74px))) translateY(calc(var(--a) * var(--p) * 10px)) rotate(calc(var(--o) * var(--p) * 7deg))',
+                                            'translate(-50%, -50%) translateX(calc(var(--o) * var(--p) * min(9.5vw, 74px))) translateY(calc(var(--a) * var(--p) * 10px - var(--lift) * 26px)) rotate(calc(var(--o) * var(--p) * 7deg * (1 - var(--lift)))) scale(calc(1 + var(--lift) * 0.1))',
                                     } as Css
                                 }
                             >
@@ -240,12 +253,13 @@ function ColourDeck({ palette }: { palette: HomeProps['palette'] }) {
                                     <span className="size-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: c.hex ?? '#ccc' }} />
                                     <span className="truncate">{c.color}</span>
                                 </span>
-                            </Link>
+                            </button>
                         );
                     })}
                 </div>
                 <p className="text-center text-[13px] text-[var(--ed-ink)]/55">{t('مرّري لتحت علشان الألوان تتفرد… واضغطي على اللون اللي يعجبك')}</p>
             </div>
+            <Lightbox images={viewer} index={open} onClose={() => setOpen(null)} />
         </section>
     );
 }
@@ -334,6 +348,8 @@ function Looks({ products }: { products: ProductCardData[] }) {
 
 function Reviews() {
     const { t } = useI18n();
+    const [open, setOpen] = useState<number | null>(null);
+    const shots: LightboxImage[] = [1, 2, 3, 4, 5, 6].map((n) => ({ url: `/media/review-${n}-800.webp`, alt: t('رأي عميلة من سمو') }));
     const tilt = ['-rotate-3', 'rotate-2', '-rotate-1', 'rotate-3', '-rotate-2', 'rotate-1'];
     return (
         <section id="ch-reviews" className="ed-paper scroll-mt-16 py-28">
@@ -341,10 +357,13 @@ function Reviews() {
             <div className="ed-scrollbar-none mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-6 pt-4 pb-10 md:mx-auto md:grid md:max-w-5xl md:grid-cols-3 md:overflow-visible">
                 {[1, 2, 3, 4, 5, 6].map((n, i) => (
                     <Reveal key={n} delay={(i % 3) * 0.1} className={cn('w-[68vw] shrink-0 snap-center md:w-auto', tilt[i])}>
-                        <img src={`/media/review-${n}-800.webp`} alt={t('رأي عميلة من سمو')} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
+                        <button type="button" onClick={() => setOpen(i)} className="block w-full cursor-zoom-in transition hover:-translate-y-1" aria-label={t('تكبير الصورة')}>
+                            <img src={`/media/review-${n}-800.webp`} alt={t('رأي عميلة من سمو')} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white p-2 shadow-[0_25px_50px_-25px_rgba(23,10,27,.55)]" />
+                        </button>
                     </Reveal>
                 ))}
             </div>
+            <Lightbox images={shots} index={open} onClose={() => setOpen(null)} />
         </section>
     );
 }
@@ -371,12 +390,12 @@ function TheEnd() {
                     </Reveal>
                 ))}
             </ol>
-            <Reveal className="mx-auto mt-12 flex max-w-5xl flex-col gap-3 px-6 sm:flex-row" delay={0.2}>
-                <a href="#ch-collection" className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--ed-gold)] text-[16px] font-bold text-[var(--ed-ink)] transition active:scale-95">
+            <Reveal className="mx-auto mt-12 flex max-w-xl flex-col items-stretch justify-center gap-3 px-6 sm:flex-row sm:items-center" delay={0.2}>
+                <a href="#ch-collection" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ed-gold)] px-7 text-[15px] font-bold text-[var(--ed-ink)] shadow-[0_10px_30px_-12px_rgba(201,164,92,.7)] transition hover:brightness-105 active:scale-95">
                     {t('تسوّقي الكوليكشن')} <ArrowLeft className="size-5 ltr:rotate-180" />
                 </a>
                 {store.whatsapp && (
-                    <a href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))} target="_blank" rel="noopener" className="inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-full border border-white/25 text-[15px] font-semibold text-white transition active:scale-95">
+                    <a href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار'))} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-[14px] font-semibold text-white transition hover:border-white/50 active:scale-95">
                         <WhatsAppIcon className="size-5" /> {t('اسألينا على واتساب')}
                     </a>
                 )}

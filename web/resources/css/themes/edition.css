@@ -242,3 +242,30 @@ html[data-theme='edition'] header.fixed:not([class*='bg-ivory']) > div > a[href]
     opacity: 0;
     pointer-events: none;
 }
+
+/* Colour fan: the card under the pointer lifts, straightens and comes to the front. */
+@property --lift {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+html[data-theme='edition'] .ed-fan-card {
+    --lift: 0;
+    box-shadow: 0 20px 40px -20px rgb(23 10 27 / 0.55);
+    transition:
+        --lift 0.35s cubic-bezier(0.2, 0.7, 0.1, 1),
+        box-shadow 0.35s ease;
+}
+html[data-theme='edition'] .ed-fan-card:focus-visible {
+    --lift: 1;
+    z-index: 50 !important;
+    outline: 2px solid var(--ed-gold);
+    outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+    html[data-theme='edition'] .ed-fan-card:hover {
+        --lift: 1;
+        z-index: 50 !important;
+        box-shadow: 0 34px 60px -22px rgb(23 10 27 / 0.75);
+    }
+}

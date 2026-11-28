@@ -1,3 +1,4 @@
+import { ReviewShot } from '@/components/store/review-shot';
 import { ProductCard } from '@/components/store/product-card';
 import StoreLayout from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
@@ -153,7 +154,7 @@ export default function MinimalHome({ categories, offers, products, palette }: H
                 <div className="no-scrollbar mx-auto flex max-w-6xl snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                         <div key={n} className="bg-card ring-border w-[76%] shrink-0 snap-center rounded-[12px] p-2 ring-1 sm:w-64">
-                            <img src={`/media/review-${n}-800.webp`} alt={t('رأي عميلة من سمو')} loading="lazy" className="w-full rounded-[8px]" />
+                            <ReviewShot n={n} className="w-full" imgClassName="rounded-[8px]" />
                         </div>
                     ))}
                 </div>

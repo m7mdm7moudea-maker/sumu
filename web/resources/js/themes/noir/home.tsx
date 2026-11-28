@@ -1,3 +1,4 @@
+import { ReviewShot } from '@/components/store/review-shot';
 import { ProductCard } from '@/components/store/product-card';
 import StoreLayout from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
@@ -225,7 +226,7 @@ export default function NoirHome({ categories, offers, products, palette }: Home
                 <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
                     {[1, 2, 3, 4, 5, 6].map((n) => (
                         <div key={n} className="w-[72%] shrink-0 snap-center rounded-[4px] border border-[#C9A45C]/50 p-1.5 sm:w-72">
-                            <img src={`/media/review-${n}-800.webp`} alt={t('رأي عميلة من سمو')} loading="lazy" className="w-full rounded-[2px]" />
+                            <ReviewShot n={n} className="w-full" imgClassName="rounded-[2px]" />
                         </div>
                     ))}
                 </div>

@@ -1,4 +1,6 @@
+import { Lightbox } from '@/components/store/lightbox';
 import { ProductCard } from '@/components/store/product-card';
+import { useState } from 'react';
 import StoreLayout from '@/layouts/store-layout';
 import { useI18n } from '@/lib/i18n';
 import { Head, Link } from '@inertiajs/react';
@@ -54,6 +56,7 @@ function SectionHead({ eyebrow, title, href, linkText }: { eyebrow: string; titl
 
 export default function RoyalHome({ categories, offers, products, palette }: Props) {
     const { t } = useI18n();
+    const [review, setReview] = useState<number | null>(null);
     return (
         <StoreLayout overlayHeader>
             <Head title="">
@@ -226,16 +229,17 @@ export default function RoyalHome({ categories, offers, products, palette }: Pro
                     <SectionHead eyebrow={t('من رسايلكم')} title={t('عميلات سُمو بيقولوا')} />
                 </div>
                 <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
-                        <img
-                            key={n}
-                            src={`/media/review-${n}-800.webp`}
-                            alt={t('رأي عميلة من سمو')}
-                            loading="lazy"
-                            className="w-[72%] shrink-0 snap-center rounded-[22px] shadow-[0_20px_40px_-24px_rgba(42,14,49,.5)] sm:w-72"
-                        />
+                    {[1, 2, 3, 4, 5, 6].map((n, i) => (
+                        <button type="button" key={n} onClick={() => setReview(i)} className="w-[72%] shrink-0 cursor-zoom-in snap-center sm:w-72" aria-label={t('تكبير الصورة')}>
+                            <img src={`/media/review-${n}-800.webp`} alt={t('رأي عميلة من سمو')} loading="lazy" className="w-full rounded-[22px] shadow-[0_20px_40px_-24px_rgba(42,14,49,.5)]" />
+                        </button>
                     ))}
                 </div>
+                <Lightbox
+                    images={[1, 2, 3, 4, 5, 6].map((n) => ({ url: `/media/review-${n}-800.webp`, alt: t('رأي عميلة من سمو') }))}
+                    index={review}
+                    onClose={() => setReview(null)}
+                />
             </section>
 
             {/* ───────── How it works ───────── */}
