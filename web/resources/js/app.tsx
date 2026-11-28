@@ -12,7 +12,11 @@ declare global {
 
 
 createInertiaApp({
-    title: (title) => (title ? `${title} | سُمو` : 'سُمو | هُويةٌ تسمو بكِ'),
+    title: (title) => {
+        const en = document.documentElement.lang === 'en';
+        const brand = en ? 'Sumu' : 'سُمو';
+        return title ? `${title} | ${brand}` : en ? 'Sumu | Elegance that elevates you' : 'سُمو | هُويةٌ تسمو بكِ';
+    },
     resolve: (name) => resolvePageComponent(`./pages/${name}.tsx`, import.meta.glob('./pages/**/*.tsx')),
     setup({ el, App, props }) {
         const root = createRoot(el);

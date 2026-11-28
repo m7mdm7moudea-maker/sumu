@@ -8,6 +8,7 @@ export interface ProductCardData {
     slug: string;
     name: string;
     category: string | null;
+    category_slug: string | null;
     price: number;
     compare_at_price: number | null;
     is_offer: boolean;

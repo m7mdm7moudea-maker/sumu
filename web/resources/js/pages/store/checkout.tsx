@@ -1,6 +1,7 @@
 import { ProductVisual } from '@/components/store/product-visual';
 import StoreLayout from '@/layouts/store-layout';
-import { bag, money, track, useBag } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
+import { bag, track, useBag } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { BagVariant, Governorate, StoreShared } from '@/types/store';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
@@ -13,10 +14,11 @@ interface Props {
 }
 
 function Field({ label, error, hint, children, optional }: { label: string; error?: string; hint?: string; children: ReactNode; optional?: boolean }) {
+    const { t } = useI18n();
     return (
         <label className="block">
             <span className="mb-1.5 block text-sm font-semibold text-plum-900">
-                {label} {optional && <span className="text-muted-foreground font-normal">(اختياري)</span>}
+                {label} {optional && <span className="text-muted-foreground font-normal">{t('(اختياري)')}</span>}
             </span>
             {children}
             {error ? <span className="mt-1.5 block text-sm text-destructive">{error}</span> : hint && <span className="text-muted-foreground mt-1.5 block text-xs">{hint}</span>}
@@ -32,6 +34,7 @@ const inputCls = (err?: string) =>
 
 export default function Checkout({ governorates, payment }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
+    const { t, money } = useI18n();
     const lines = useBag();
     const [variants, setVariants] = useState<Record<number, BagVariant>>({});
     const [loading, setLoading] = useState(true);
@@ -96,15 +99,15 @@ export default function Checkout({ governorates, payment }: Props) {
     if (!loading && lines.length === 0) {
         return (
             <StoreLayout>
-                <Head title="الشنطة" />
+                <Head title={t('الشنطة')} />
                 <div className="mx-auto max-w-md px-6 py-20 text-center">
                     <span className="bg-plum-100 mx-auto grid size-20 place-items-center rounded-full text-plum-700">
                         <ShoppingBag className="size-9" />
                     </span>
-                    <h1 className="mt-5 text-2xl font-bold text-plum-900">الشنطة فاضية</h1>
-                    <p className="text-muted-foreground mt-2">اختاري الموديل واللون اللي يعجبك وضيفيه هنا.</p>
+                    <h1 className="mt-5 text-2xl font-bold text-plum-900">{t('الشنطة فاضية')}</h1>
+                    <p className="text-muted-foreground mt-2">{t('اختاري الموديل واللون اللي يعجبك وضيفيه هنا.')}</p>
                     <Link href={route('home')} className="bg-plum-700 mt-6 inline-block rounded-full px-8 py-3.5 font-semibold text-white">
-                        تسوّقي الآن
+                        {t('تسوّقي الآن')}
                     </Link>
                 </div>
             </StoreLayout>
@@ -113,14 +116,14 @@ export default function Checkout({ governorates, payment }: Props) {
 
     return (
         <StoreLayout hideWhatsApp className="pb-32">
-            <Head title="إتمام الطلب" />
+            <Head title={t('إتمام الطلب')} />
 
             <form onSubmit={submit} className="mx-auto max-w-2xl px-4 pt-6" noValidate>
-                <h1 className="text-3xl font-bold text-plum-900">إتمام الطلب</h1>
+                <h1 className="text-3xl font-bold text-plum-900">{t('إتمام الطلب')}</h1>
 
                 {/* Bag */}
                 <section className="bg-card mt-5 rounded-3xl p-4 ring-1 ring-black/5">
-                    <h2 className="mb-3 font-sans text-base font-bold text-plum-900">الشنطة ({items.reduce((s, i) => s + i.qty, 0)})</h2>
+                    <h2 className="mb-3 font-sans text-base font-bold text-plum-900">{t('الشنطة (:count)', { count: items.reduce((s, i) => s + i.qty, 0) })}</h2>
                     {loading ? (
                         <div className="flex justify-center py-8">
                             <Loader2 className="size-6 animate-spin text-plum-500" />
@@ -138,10 +141,10 @@ export default function Checkout({ governorates, payment }: Props) {
                                             <span className="size-3 rounded-full ring-1 ring-black/10" style={{ backgroundColor: v.hex ?? '#ccc' }} />
                                             {v.color}
                                         </p>
-                                        {!v.available && <p className="text-sm text-destructive">نفد — هيتشال من الطلب</p>}
+                                        {!v.available && <p className="text-sm text-destructive">{t('نفد — هيتشال من الطلب')}</p>}
                                         <div className="mt-auto flex items-center justify-between pt-2">
                                             <div className="flex items-center rounded-full ring-1 ring-black/10">
-                                                <button type="button" onClick={() => bag.set(variant_id, qty - 1)} className="grid size-9 place-items-center" aria-label="تقليل">
+                                                <button type="button" onClick={() => bag.set(variant_id, qty - 1)} className="grid size-9 place-items-center" aria-label={t('تقليل')}>
                                                     {qty === 1 ? <Trash2 className="size-4 text-destructive" /> : <Minus className="size-4" />}
                                                 </button>
                                                 <span className="w-6 text-center font-semibold tabular-nums">{qty}</span>
@@ -149,7 +152,7 @@ export default function Checkout({ governorates, payment }: Props) {
                                                     type="button"
                                                     onClick={() => bag.set(variant_id, Math.min(store.max_qty, v.stock ?? store.max_qty, qty + 1))}
                                                     className="grid size-9 place-items-center"
-                                                    aria-label="زيادة"
+                                                    aria-label={t('زيادة')}
                                                 >
                                                     <Plus className="size-4" />
                                                 </button>
@@ -162,23 +165,23 @@ export default function Checkout({ governorates, payment }: Props) {
                         </ul>
                     )}
                     <Link href={route('home')} className="mt-2 block text-center text-sm font-semibold text-plum-600">
-                        + ضيفي منتج أو لون تاني
+                        {t('+ ضيفي منتج أو لون تاني')}
                     </Link>
                     {itemErrors.map((e) => (
                         <p key={e} className="mt-2 text-sm text-destructive" data-error="true">
                             {e}
                         </p>
                     ))}
-                    {unavailable.length > 0 && <p className="mt-2 text-xs text-muted-foreground">المنتجات اللي نفدت مش هتتحسب في الطلب.</p>}
+                    {unavailable.length > 0 && <p className="mt-2 text-xs text-muted-foreground">{t('المنتجات اللي نفدت مش هتتحسب في الطلب.')}</p>}
                 </section>
 
                 {/* Customer data */}
                 <section className="mt-5 space-y-4">
-                    <h2 className="font-sans text-base font-bold text-plum-900">بيانات التوصيل</h2>
-                    <Field label="الاسم بالكامل" error={errors.name}>
-                        <input data-error={!!errors.name} className={inputCls(errors.name)} value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" placeholder="مثال: سارة أحمد" />
+                    <h2 className="font-sans text-base font-bold text-plum-900">{t('بيانات التوصيل')}</h2>
+                    <Field label={t('الاسم بالكامل')} error={errors.name}>
+                        <input data-error={!!errors.name} className={inputCls(errors.name)} value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" placeholder={t('مثال: سارة أحمد')} />
                     </Field>
-                    <Field label="رقم الموبايل" error={errors.phone} hint="هنكلمك عليه نأكد الطلب">
+                    <Field label={t('رقم الموبايل')} error={errors.phone} hint={t('هنكلمك عليه نأكد الطلب')}>
                         <input
                             data-error={!!errors.phone}
                             className={cn(inputCls(errors.phone), 'text-start')}
@@ -191,7 +194,7 @@ export default function Checkout({ governorates, payment }: Props) {
                             onChange={(e) => setData('phone', e.target.value)}
                         />
                     </Field>
-                    <Field label="رقم موبايل تاني" optional error={errors.phone_alt}>
+                    <Field label={t('رقم موبايل تاني')} optional error={errors.phone_alt}>
                         <input
                             data-error={!!errors.phone_alt}
                             className={cn(inputCls(errors.phone_alt), 'text-start')}
@@ -203,23 +206,23 @@ export default function Checkout({ governorates, payment }: Props) {
                             onChange={(e) => setData('phone_alt', e.target.value)}
                         />
                     </Field>
-                    <Field label="المحافظة" error={errors.governorate_id}>
+                    <Field label={t('المحافظة')} error={errors.governorate_id}>
                         <select
                             data-error={!!errors.governorate_id}
-                            className={cn(inputCls(errors.governorate_id), 'appearance-none bg-[length:14px] bg-[left_1rem_center] bg-no-repeat')}
+                            className={cn(inputCls(errors.governorate_id), 'appearance-none bg-[length:14px] rtl:bg-[left_1rem_center] ltr:bg-[right_1rem_center] bg-no-repeat')}
                             style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A1F52' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
                             value={data.governorate_id}
                             onChange={(e) => setData('governorate_id', e.target.value ? Number(e.target.value) : '')}
                         >
-                            <option value="">اختاري المحافظة</option>
+                            <option value="">{t('اختاري المحافظة')}</option>
                             {governorates.map((g) => (
                                 <option key={g.id} value={g.id}>
-                                    {g.name} — شحن {money(g.shipping_fee)}
+                                    {t(':name — شحن :fee', { name: g.name, fee: money(g.shipping_fee) })}
                                 </option>
                             ))}
                         </select>
                     </Field>
-                    <Field label="العنوان بالتفصيل" error={errors.address}>
+                    <Field label={t('العنوان بالتفصيل')} error={errors.address}>
                         <textarea
                             data-error={!!errors.address}
                             rows={3}
@@ -227,11 +230,11 @@ export default function Checkout({ governorates, payment }: Props) {
                             value={data.address}
                             onChange={(e) => setData('address', e.target.value)}
                             autoComplete="street-address"
-                            placeholder="المنطقة، الشارع، رقم العمارة والدور، وعلامة مميزة"
+                            placeholder={t('المنطقة، الشارع، رقم العمارة والدور، وعلامة مميزة')}
                         />
                     </Field>
-                    <Field label="ملاحظات" optional error={errors.notes}>
-                        <input className={inputCls(errors.notes)} value={data.notes} onChange={(e) => setData('notes', e.target.value)} placeholder="مثلاً: ميعاد مناسب للتوصيل" />
+                    <Field label={t('ملاحظات')} optional error={errors.notes}>
+                        <input className={inputCls(errors.notes)} value={data.notes} onChange={(e) => setData('notes', e.target.value)} placeholder={t('مثلاً: ميعاد مناسب للتوصيل')} />
                     </Field>
                     {/* honeypot */}
                     <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" value={data.website} onChange={(e) => setData('website', e.target.value)} aria-hidden />
@@ -239,12 +242,12 @@ export default function Checkout({ governorates, payment }: Props) {
 
                 {/* Payment */}
                 <section className="mt-6">
-                    <h2 className="mb-3 font-sans text-base font-bold text-plum-900">طريقة الدفع</h2>
+                    <h2 className="mb-3 font-sans text-base font-bold text-plum-900">{t('طريقة الدفع')}</h2>
                     <div className="grid gap-3">
                         {[
-                            { key: 'cod' as const, icon: Banknote, t: 'الدفع عند الاستلام', d: 'تدفعي للمندوب لما الأوردر يوصلك' },
-                            ...(hasDeposit ? [{ key: 'deposit' as const, icon: Smartphone, t: 'دفع عربون', d: 'إنستاباي أو فودافون كاش، والباقي عند الاستلام' }] : []),
-                        ].map(({ key, icon: Icon, t, d }) => (
+                            { key: 'cod' as const, icon: Banknote, title: 'الدفع عند الاستلام', d: 'تدفعي للمندوب لما الأوردر يوصلك' },
+                            ...(hasDeposit ? [{ key: 'deposit' as const, icon: Smartphone, title: 'دفع عربون', d: 'إنستاباي أو فودافون كاش، والباقي عند الاستلام' }] : []),
+                        ].map(({ key, icon: Icon, title, d }) => (
                             <button
                                 type="button"
                                 key={key}
@@ -259,8 +262,8 @@ export default function Checkout({ governorates, payment }: Props) {
                                     <Icon className="size-5" />
                                 </span>
                                 <span>
-                                    <span className="block font-semibold text-plum-900">{t}</span>
-                                    <span className="text-muted-foreground block text-sm">{d}</span>
+                                    <span className="block font-semibold text-plum-900">{t(title)}</span>
+                                    <span className="text-muted-foreground block text-sm">{t(d)}</span>
                                 </span>
                             </button>
                         ))}
@@ -268,10 +271,10 @@ export default function Checkout({ governorates, payment }: Props) {
 
                     {data.payment_method === 'deposit' && (
                         <div className="bg-gold-100/60 mt-3 space-y-3 rounded-2xl p-4">
-                            <p className="text-sm text-plum-900">حوّلي العربون على أي رقم من دول وارفعي صورة الإيصال:</p>
+                            <p className="text-sm text-plum-900">{t('حوّلي العربون على أي رقم من دول وارفعي صورة الإيصال:')}</p>
                             {[
-                                { label: 'إنستاباي', value: payment.instapay },
-                                { label: 'فودافون كاش', value: payment.vodafone_cash },
+                                { label: t('إنستاباي'), value: payment.instapay },
+                                { label: t('فودافون كاش'), value: payment.vodafone_cash },
                             ]
                                 .filter((p) => p.value)
                                 .map((p) => (
@@ -295,7 +298,7 @@ export default function Checkout({ governorates, payment }: Props) {
                                 )}
                             >
                                 <ImageUp className="size-6 shrink-0 text-plum-600" />
-                                <span className="truncate text-sm font-medium text-plum-900">{data.deposit_receipt ? data.deposit_receipt.name : 'ارفعي صورة إيصال التحويل'}</span>
+                                <span className="truncate text-sm font-medium text-plum-900">{data.deposit_receipt ? data.deposit_receipt.name : t('ارفعي صورة إيصال التحويل')}</span>
                                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => setData('deposit_receipt', e.target.files?.[0] ?? null)} />
                             </label>
                             {errors.deposit_receipt && <p className="text-sm text-destructive">{errors.deposit_receipt}</p>}
@@ -306,15 +309,15 @@ export default function Checkout({ governorates, payment }: Props) {
                 {/* Summary */}
                 <section className="bg-card mt-6 space-y-2 rounded-3xl p-5 ring-1 ring-black/5">
                     <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">المنتجات</span>
+                        <span className="text-muted-foreground">{t('المنتجات')}</span>
                         <span className="font-semibold">{money(subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">الشحن {gov && `(${gov.name})`}</span>
-                        <span className="font-semibold">{gov ? money(gov.shipping_fee) : 'اختاري المحافظة'}</span>
+                        <span className="text-muted-foreground">{gov ? t('الشحن (:gov)', { gov: gov.name }) : t('الشحن')}</span>
+                        <span className="font-semibold">{gov ? money(gov.shipping_fee) : t('اختاري المحافظة')}</span>
                     </div>
                     <div className="flex justify-between border-t border-black/5 pt-3 text-lg">
-                        <span className="font-bold text-plum-900">الإجمالي</span>
+                        <span className="font-bold text-plum-900">{t('الإجمالي')}</span>
                         <span className="font-bold text-plum-700">{money(total)}</span>
                     </div>
                 </section>
@@ -328,7 +331,7 @@ export default function Checkout({ governorates, payment }: Props) {
                             className="bg-plum-700 flex w-full items-center justify-center gap-2 rounded-full py-4 text-[17px] font-semibold text-white shadow-lg shadow-plum-900/20 transition active:scale-[0.98] disabled:opacity-50"
                         >
                             {processing ? <Loader2 className="size-5 animate-spin" /> : null}
-                            تأكيد الطلب · {money(total)}
+                            {t('تأكيد الطلب · :total', { total: money(total) })}
                         </button>
                     </div>
                 </div>

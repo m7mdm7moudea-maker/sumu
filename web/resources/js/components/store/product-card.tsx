@@ -1,13 +1,14 @@
-import { money } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { ProductCardData } from '@/types/store';
 import { Link } from '@inertiajs/react';
 import { ProductVisual } from './product-visual';
 
 export function ColorDots({ colors, max = 5, className }: { colors: ProductCardData['colors']; max?: number; className?: string }) {
+    const { t } = useI18n();
     const shown = colors.slice(0, max);
     return (
-        <div className={cn('flex items-center', className)} aria-label={`متاح بـ ${colors.length} لون`}>
+        <div className={cn('flex items-center', className)} aria-label={t('متاح بـ :count لون', { count: colors.length })}>
             <div className="flex -space-x-1.5 space-x-reverse">
                 {shown.map((c) => (
                     <span key={c.name} title={c.name} className="ring-ivory size-4 rounded-full ring-2" style={{ backgroundColor: c.hex ?? '#ccc' }} />
@@ -19,7 +20,8 @@ export function ColorDots({ colors, max = 5, className }: { colors: ProductCardD
 }
 
 export function ProductCard({ product, eager, className }: { product: ProductCardData; eager?: boolean; className?: string }) {
-    const kind = product.category === 'فساتين' ? 'dress' : 'khimar';
+    const { t, money } = useI18n();
+    const kind = product.category_slug === 'dresses' || product.category_slug === 'skirts' ? 'dress' : 'khimar';
 
     return (
         <Link href={route('product', product.slug)} prefetch className={cn('group block', className)}>
@@ -42,13 +44,13 @@ export function ProductCard({ product, eager, className }: { product: ProductCar
                 )}
                 <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/25 to-transparent" />
                 {product.is_offer && (
-                    <span className="bg-gold-gradient absolute top-3 start-3 rounded-full px-3 py-1 text-[11px] font-bold text-plum-950 shadow">عرض خاص</span>
+                    <span className="bg-gold-gradient absolute top-3 start-3 rounded-full px-3 py-1 text-[11px] font-bold text-plum-950 shadow">{t('عرض خاص')}</span>
                 )}
                 <span className="absolute bottom-3 start-3 rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-plum-900 backdrop-blur">
-                    {product.colors.length} لون
+                    {t(':count لون', { count: product.colors.length })}
                 </span>
                 {!product.available && (
-                    <span className="bg-ivory/70 absolute inset-0 grid place-items-center text-sm font-semibold text-plum-900 backdrop-blur-[2px]">نفدت الكمية</span>
+                    <span className="bg-ivory/70 absolute inset-0 grid place-items-center text-sm font-semibold text-plum-900 backdrop-blur-[2px]">{t('نفدت الكمية')}</span>
                 )}
             </div>
             <div className="px-1 pt-3">

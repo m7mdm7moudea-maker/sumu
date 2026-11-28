@@ -10,6 +10,7 @@
     --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
     --font-display: "El Messiri", "IBM Plex Sans Arabic", serif;
     --font-ruqaa: "Aref Ruqaa", "El Messiri", serif;
+    --font-brand: "Cinzel", "Cormorant Garamond", serif;
 
     /* Sumu brand */
     --color-plum-950: #1A0820;
@@ -192,6 +193,19 @@
 
     h1, h2, h3, .font-display {
         font-family: var(--font-display);
+    }
+
+    /* English: elegant Latin serif for display text, calligraphy accents become italic serif */
+    :lang(en) h1, :lang(en) h2, :lang(en) h3, :lang(en) .font-display {
+        font-family: "Cormorant Garamond", "El Messiri", serif;
+        letter-spacing: -0.01em;
+    }
+    :lang(en) .font-ruqaa {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+    }
+    :lang(en) body {
+        font-family: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
     }
 }
 

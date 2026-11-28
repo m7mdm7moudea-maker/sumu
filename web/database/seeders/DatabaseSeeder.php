@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([GovernorateSeeder::class, CatalogSeeder::class, MediaSeeder::class]);
+        $this->call([GovernorateSeeder::class, CatalogSeeder::class, MediaSeeder::class, EnglishNamesSeeder::class]);
 
         User::updateOrCreate(['email' => env('ADMIN_EMAIL', 'admin@sumu.test')], [
             'name' => 'Sumu Admin',

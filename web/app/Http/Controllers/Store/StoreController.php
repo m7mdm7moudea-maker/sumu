@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Store;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Localized;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,7 +28,7 @@ class StoreController extends Controller
             'categories' => Category::where('is_active', true)->orderBy('sort')
                 ->withCount(['products' => fn ($q) => $q->active()])->get()
                 ->map(fn (Category $c) => [
-                    'slug' => $c->slug, 'name' => $c->name, 'image' => $c->image, 'count' => $c->products_count,
+                    'slug' => $c->slug, 'name' => Localized::get($c, 'name'), 'image' => $c->image, 'count' => $c->products_count,
                 ]),
             'offers' => $products->where('is_offer', true)->values()->map(CatalogPresenter::card(...)),
             'products' => $products->map(CatalogPresenter::card(...)),
@@ -35,7 +36,7 @@ class StoreController extends Controller
             'palette' => $products->flatMap(fn (Product $p) => $p->variants
                 ->filter(fn ($v) => $v->is_active && $p->images->firstWhere('product_variant_id', $v->id))
                 ->map(fn ($v) => [
-                    'color' => $v->color,
+                    'color' => Localized::get($v, 'color'),
                     'hex' => $v->color_hex,
                     'image' => $p->images->firstWhere('product_variant_id', $v->id)->thumb_url,
                     'product' => $p->slug,
@@ -50,18 +51,18 @@ class StoreController extends Controller
         abort_unless($category->is_active, 404);
 
         return Inertia::render('store/category', [
-            'category' => ['slug' => $category->slug, 'name' => $category->name],
+            'category' => ['slug' => $category->slug, 'name' => Localized::get($category, 'name')],
             'products' => $this->catalog()->where('category_id', $category->id)->get()->map(CatalogPresenter::card(...)),
-            'meta' => ['title' => $category->name.' | سُمو'],
+            'meta' => ['title' => Localized::get($category, 'name').' | '.__('سُمو')],
         ]);
     }
 
     public function offers(): Response
     {
         return Inertia::render('store/category', [
-            'category' => ['slug' => 'offers', 'name' => 'العروض والقطع الخاصة'],
+            'category' => ['slug' => 'offers', 'name' => __('العروض والقطع الخاصة')],
             'products' => $this->catalog()->where('is_offer', true)->get()->map(CatalogPresenter::card(...)),
-            'meta' => ['title' => 'العروض | سُمو'],
+            'meta' => ['title' => __('العروض').' | '.__('سُمو')],
         ]);
     }
 
@@ -75,8 +76,8 @@ class StoreController extends Controller
         return Inertia::render('store/product', [
             'product' => [
                 ...$card,
-                'material' => $product->material,
-                'description' => $product->description,
+                'material' => Localized::get($product, 'material'),
+                'description' => Localized::get($product, 'description'),
                 'category_slug' => $product->category->slug,
                 'selected_variant' => (int) request('color') ?: null,
                 'images' => $product->images->map(fn ($i) => ['url' => $i->url, 'thumb' => $i->thumb_url, 'variant_id' => $i->product_variant_id]),
@@ -84,8 +85,11 @@ class StoreController extends Controller
             ],
             'related' => $this->catalog()->where('id', '!=', $product->id)->limit(4)->get()->map(CatalogPresenter::card(...)),
             'meta' => [
-                'title' => $product->name.' | سُمو',
-                'description' => trim(($product->material ? 'خامة '.$product->material.' — ' : '').'متاح بـ '.$product->variants->count().' لون. السعر '.$card['price'].' جنيه، والدفع عند الاستلام.'),
+                'title' => $card['name'].' | '.__('سُمو'),
+                'description' => __(':count لون متاح. السعر :price جنيه، والدفع عند الاستلام.', [
+                    'count' => $product->variants->count(),
+                    'price' => $card['price'],
+                ]),
                 'image' => $card['image'],
                 'type' => 'product',
                 'price' => $card['price'],

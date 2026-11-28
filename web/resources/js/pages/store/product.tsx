@@ -1,7 +1,8 @@
 import { ProductCard } from '@/components/store/product-card';
 import { ProductVisual } from '@/components/store/product-visual';
 import StoreLayout, { WhatsAppIcon } from '@/layouts/store-layout';
-import { bag, money, track, waLink } from '@/lib/store';
+import { useI18n } from '@/lib/i18n';
+import { bag, track, waLink } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import type { ProductCardData, ProductDetail, StoreShared } from '@/types/store';
 import { Head, Link, usePage } from '@inertiajs/react';
@@ -15,6 +16,7 @@ interface Props {
 
 export default function Product({ product, related }: Props) {
     const { store } = usePage<{ store: StoreShared }>().props;
+    const { t, isRtl, money } = useI18n();
     const firstAvailable =
         product.variants.find((v) => v.id === product.selected_variant) ?? product.variants.find((v) => v.available) ?? product.variants[0];
     const [variantId, setVariantId] = useState(firstAvailable?.id);
@@ -81,21 +83,21 @@ export default function Product({ product, related }: Props) {
                             {gallery.map((g, i) => (
                                 <button
                                     key={g.url}
-                                    aria-label={`صورة ${i + 1}`}
-                                    onClick={() => galleryRef.current?.scrollTo({ left: -i * galleryRef.current.clientWidth, behavior: "smooth" })}
-                                    className={cn("h-1.5 rounded-full bg-white/90 shadow transition-all", i === slide ? "w-6" : "w-1.5 opacity-60")}
+                                    aria-label={t('صورة :n', { n: i + 1 })}
+                                    onClick={() => galleryRef.current?.scrollTo({ left: (isRtl ? -1 : 1) * i * galleryRef.current.clientWidth, behavior: 'smooth' })}
+                                    className={cn('h-1.5 rounded-full bg-white/90 shadow transition-all', i === slide ? 'w-6' : 'w-1.5 opacity-60')}
                                 />
                             ))}
                         </div>
                     )}
-                    {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">عرض خاص</span>}
+                    {product.is_offer && <span className="bg-gold-500 absolute top-3 start-3 rounded-full px-3 py-1 text-xs font-semibold text-white">{t('عرض خاص')}</span>}
                 </div>
 
                 {/* Details */}
                 <div className="px-4 pt-5 md:px-0">
                     <nav className="text-muted-foreground flex items-center gap-1 text-xs">
-                        <Link href={route('home')}>الرئيسية</Link>
-                        <ChevronLeft className="size-3.5" />
+                        <Link href={route('home')}>{t('الرئيسية')}</Link>
+                        <ChevronLeft className="size-3.5 ltr:rotate-180" />
                         <Link href={route('category', product.category_slug)}>{product.category}</Link>
                     </nav>
 
@@ -106,22 +108,22 @@ export default function Product({ product, related }: Props) {
                     </div>
                     {product.material && (
                         <p className="text-muted-foreground mt-1 text-sm">
-                            الخامة: <span className="font-medium text-plum-900">{product.material}</span>
+                            {t('الخامة:')} <span className="font-medium text-plum-900">{product.material}</span>
                         </p>
                     )}
 
                     {/* Colors */}
                     <div className="mt-6">
                         <p className="text-sm font-semibold text-plum-900">
-                            اللون: <span className="font-normal text-plum-700">{variant?.color}</span>
+                            {t('اللون:')} <span className="font-normal text-plum-700">{variant?.color}</span>
                         </p>
-                        <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label="اختاري اللون">
+                        <div className="mt-3 flex flex-wrap gap-2.5" role="radiogroup" aria-label={t('اختاري اللون')}>
                             {product.variants.map((v) => (
                                 <button
                                     key={v.id}
                                     role="radio"
                                     aria-checked={v.id === variant?.id}
-                                    aria-label={v.color + (v.available ? '' : ' - نفد')}
+                                    aria-label={v.available ? v.color : t(':color - نفد', { color: v.color })}
                                     title={v.color}
                                     onClick={() => setVariantId(v.id)}
                                     className={cn(
@@ -135,23 +137,23 @@ export default function Product({ product, related }: Props) {
                                 </button>
                             ))}
                         </div>
-                        {variant && !variant.available && <p className="mt-3 text-sm font-medium text-destructive">اللون ده نفد حاليًا، اختاري لون تاني.</p>}
+                        {variant && !variant.available && <p className="mt-3 text-sm font-medium text-destructive">{t('اللون ده نفد حاليًا، اختاري لون تاني.')}</p>}
                         {variant?.available && variant.stock !== null && variant.stock <= 3 && (
-                            <p className="text-gold-600 mt-3 text-sm font-semibold">متبقي {variant.stock === 1 ? 'قطعة واحدة' : `${variant.stock} قطع`} بس</p>
+                            <p className="text-gold-600 mt-3 text-sm font-semibold">{variant.stock === 1 ? t('متبقي قطعة واحدة بس') : t('متبقي :count قطع بس', { count: variant.stock })}</p>
                         )}
                     </div>
 
                     {/* Quantity */}
                     <div className="mt-6 flex items-center gap-4">
-                        <p className="text-sm font-semibold text-plum-900">الكمية</p>
+                        <p className="text-sm font-semibold text-plum-900">{t('الكمية')}</p>
                         <div className="bg-card flex items-center rounded-full ring-1 ring-black/10">
-                            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty <= 1} aria-label="تقليل">
+                            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty <= 1} aria-label={t('تقليل')}>
                                 <Minus className="size-4" />
                             </button>
                             <span className="w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">
                                 {qty}
                             </span>
-                            <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty >= maxQty} aria-label="زيادة">
+                            <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))} className="grid size-11 place-items-center text-plum-800 disabled:opacity-30" disabled={qty >= maxQty} aria-label={t('زيادة')}>
                                 <Plus className="size-4" />
                             </button>
                         </div>
@@ -163,15 +165,15 @@ export default function Product({ product, related }: Props) {
                         disabled={!variant?.available}
                         className="bg-plum-700 mt-6 hidden h-14 w-full items-center justify-center gap-2 rounded-full text-[17px] font-semibold text-white disabled:opacity-40 md:flex"
                     >
-                        <ShoppingBag className="size-5" /> أضيفي للشنطة · {money((variant?.price ?? 0) * qty)}
+                        <ShoppingBag className="size-5" /> {t('أضيفي للشنطة · :price', { price: money((variant?.price ?? 0) * qty) })}
                     </button>
 
                     <div className="mt-6 grid grid-cols-2 gap-3 text-sm">
                         <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
-                            <Wallet className="text-gold-500 size-5 shrink-0" /> الدفع عند الاستلام
+                            <Wallet className="text-gold-500 size-5 shrink-0" /> {t('الدفع عند الاستلام')}
                         </div>
                         <div className="bg-card flex items-center gap-2 rounded-2xl p-3 ring-1 ring-black/5">
-                            <Truck className="text-gold-500 size-5 shrink-0" /> شحن لكل المحافظات
+                            <Truck className="text-gold-500 size-5 shrink-0" /> {t('شحن لكل المحافظات')}
                         </div>
                     </div>
 
@@ -179,12 +181,12 @@ export default function Product({ product, related }: Props) {
 
                     {store.whatsapp && (
                         <a
-                            href={waLink(store.whatsapp, `السلام عليكم، عندي استفسار عن ${product.name} لون ${variant?.color ?? ''}`)}
+                            href={waLink(store.whatsapp, t('السلام عليكم، عندي استفسار عن :product لون :color', { product: product.name, color: variant?.color ?? '' }))}
                             target="_blank"
                             rel="noopener"
                             className="mt-6 flex h-12 items-center justify-center gap-2 rounded-full border border-[#25D366] font-semibold text-[#128C7E]"
                         >
-                            <WhatsAppIcon className="size-5" /> استفسري على واتساب
+                            <WhatsAppIcon className="size-5" /> {t('استفسري على واتساب')}
                         </a>
                     )}
                 </div>
@@ -192,7 +194,7 @@ export default function Product({ product, related }: Props) {
 
             {related.length > 0 && (
                 <section className="mx-auto max-w-6xl px-4 pt-12">
-                    <h2 className="mb-4 text-2xl font-bold text-plum-900">ممكن يعجبك كمان</h2>
+                    <h2 className="mb-4 text-2xl font-bold text-plum-900">{t('ممكن يعجبك كمان')}</h2>
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                         {related.map((p) => (
                             <ProductCard key={p.id} product={p} />
@@ -206,10 +208,10 @@ export default function Product({ product, related }: Props) {
                 {added ? (
                     <div className="flex gap-2">
                         <Link href={route('checkout')} className="bg-plum-700 flex h-13 flex-1 items-center justify-center gap-2 rounded-full py-3.5 font-semibold text-white">
-                            <Check className="size-5" /> اتضافت · كمّلي الطلب
+                            <Check className="size-5" /> {t('اتضافت · كمّلي الطلب')}
                         </Link>
                         <button onClick={() => setAdded(false)} className="h-13 rounded-full px-4 text-sm font-semibold text-plum-700 ring-1 ring-plum-300">
-                            لون تاني
+                            {t('لون تاني')}
                         </button>
                     </div>
                 ) : (
@@ -219,7 +221,7 @@ export default function Product({ product, related }: Props) {
                         className="bg-plum-700 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[17px] font-semibold text-white shadow-lg shadow-plum-900/20 transition active:scale-[0.98] disabled:opacity-40"
                     >
                         <ShoppingBag className="size-5" />
-                        {variant?.available ? `أضيفي للشنطة · ${money((variant?.price ?? 0) * qty)}` : 'نفد اللون ده'}
+                        {variant?.available ? t('أضيفي للشنطة · :price', { price: money((variant?.price ?? 0) * qty) }) : t('نفد اللون ده')}
                     </button>
                 )}
             </div>

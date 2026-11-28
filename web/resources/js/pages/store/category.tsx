@@ -1,5 +1,6 @@
 import { ProductCard } from '@/components/store/product-card';
 import StoreLayout from '@/layouts/store-layout';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { ProductCardData } from '@/types/store';
 import { Head, Link } from '@inertiajs/react';
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export default function Category({ category, products }: Props) {
+    const { t } = useI18n();
     const [color, setColor] = useState<string | null>(null);
 
     const colors = useMemo(() => {
@@ -28,15 +30,15 @@ export default function Category({ category, products }: Props) {
 
             <div className="mx-auto max-w-6xl px-4 pt-5">
                 <nav className="text-muted-foreground flex items-center gap-1 text-xs">
-                    <Link href={route('home')}>الرئيسية</Link>
-                    <ChevronLeft className="size-3.5" />
+                    <Link href={route('home')}>{t('الرئيسية')}</Link>
+                    <ChevronLeft className="size-3.5 ltr:rotate-180" />
                     <span className="text-plum-800">{category.name}</span>
                 </nav>
                 <h1 className="mt-2 text-3xl font-bold text-plum-900">{category.name}</h1>
-                <p className="text-muted-foreground mt-1 text-sm">{shown.length} موديل</p>
+                <p className="text-muted-foreground mt-1 text-sm">{t(':count موديل', { count: shown.length })}</p>
 
                 {colors.length > 1 && (
-                    <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="فلتر اللون">
+                    <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t('فلتر اللون')}>
                         <button
                             onClick={() => setColor(null)}
                             className={cn(
@@ -44,7 +46,7 @@ export default function Category({ category, products }: Props) {
                                 !color ? 'border-plum-700 bg-plum-700 text-white' : 'border-border bg-card text-plum-900',
                             )}
                         >
-                            كل الألوان
+                            {t('كل الألوان')}
                         </button>
                         {colors.map(([name, hex]) => (
                             <button
@@ -71,10 +73,10 @@ export default function Category({ category, products }: Props) {
                     </div>
                 ) : (
                     <div className="bg-card mt-8 rounded-3xl p-10 text-center ring-1 ring-black/5">
-                        <p className="font-display text-xl text-plum-900">قريبًا إن شاء الله</p>
-                        <p className="text-muted-foreground mt-2 text-sm">بنجهّز موديلات جديدة للقسم ده.</p>
+                        <p className="font-display text-xl text-plum-900">{t('قريبًا إن شاء الله')}</p>
+                        <p className="text-muted-foreground mt-2 text-sm">{t('بنجهّز موديلات جديدة للقسم ده.')}</p>
                         <Link href={route('home')} className="bg-plum-700 mt-5 inline-block rounded-full px-6 py-3 text-sm font-semibold text-white">
-                            تصفّحي باقي المنتجات
+                            {t('تصفّحي باقي المنتجات')}
                         </Link>
                     </div>
                 )}

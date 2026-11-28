@@ -63,21 +63,21 @@ class PlaceOrderRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'من فضلك اكتبي الاسم.',
-            'name.min' => 'الاسم قصير، اكتبي الاسم بالكامل.',
-            'phone.required' => 'رقم الموبايل مطلوب.',
-            'phone.regex' => 'رقم الموبايل غير صحيح. مثال: 01012345678',
-            'phone_alt.regex' => 'رقم الموبايل الإضافي غير صحيح.',
-            'phone_alt.different' => 'الرقم الإضافي لازم يكون مختلف عن الأساسي.',
-            'governorate_id.required' => 'اختاري المحافظة.',
-            'address.required' => 'العنوان مطلوب.',
-            'address.min' => 'اكتبي العنوان بالتفصيل (المنطقة، الشارع، علامة مميزة).',
-            'deposit_receipt.required_if' => 'ارفعي صورة إيصال التحويل.',
-            'deposit_receipt.image' => 'الإيصال لازم يكون صورة.',
-            'deposit_receipt.max' => 'حجم الصورة كبير، الحد الأقصى 5 ميجا.',
-            'items.required' => 'الشنطة فاضية.',
-            'items.*.variant_id.exists' => 'في منتج في الشنطة مبقاش متاح، شيليه وكمّلي.',
-            'items.*.qty.max' => 'أقصى كمية للون الواحد :max قطع.',
+            'name.required' => __('من فضلك اكتبي الاسم.'),
+            'name.min' => __('الاسم قصير، اكتبي الاسم بالكامل.'),
+            'phone.required' => __('رقم الموبايل مطلوب.'),
+            'phone.regex' => __('رقم الموبايل غير صحيح. مثال: 01012345678'),
+            'phone_alt.regex' => __('رقم الموبايل الإضافي غير صحيح.'),
+            'phone_alt.different' => __('الرقم الإضافي لازم يكون مختلف عن الأساسي.'),
+            'governorate_id.required' => __('اختاري المحافظة.'),
+            'address.required' => __('العنوان مطلوب.'),
+            'address.min' => __('اكتبي العنوان بالتفصيل (المنطقة، الشارع، علامة مميزة).'),
+            'deposit_receipt.required_if' => __('ارفعي صورة إيصال التحويل.'),
+            'deposit_receipt.image' => __('الإيصال لازم يكون صورة.'),
+            'deposit_receipt.max' => __('حجم الصورة كبير، الحد الأقصى 5 ميجا.'),
+            'items.required' => __('الشنطة فاضية.'),
+            'items.*.variant_id.exists' => __('في منتج في الشنطة مبقاش متاح، شيليه وكمّلي.'),
+            'items.*.qty.max' => __('أقصى كمية للون الواحد :max قطع.'),
         ];
     }
 }

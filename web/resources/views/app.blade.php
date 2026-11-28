@@ -1,12 +1,15 @@
 @php
     $meta = $page['props']['meta'] ?? [];
-    $title = $meta['title'] ?? config('store.name_ar').' | '.config('store.tagline');
-    $description = $meta['description'] ?? 'خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.';
-    $image = $meta['image'] ?? asset("media/og.jpg");
+    $locale = app()->getLocale();
+    $meta = $page['props']['meta'] ?? [];
+    $title = $meta['title'] ?? __(config('store.name_ar')).' | '.__(config('store.tagline'));
+    $description = $meta['description'] ?? __('خمارات ونقابات وفساتين بخامات مريحة وتصميمات راقية. اطلبي أونلاين والدفع عند الاستلام لكل محافظات مصر.');
+    $image = $meta['image'] ?? asset('media/og.jpg');
     $pixel = config('store.pixel_id');
+    $current = url()->current();
 @endphp
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,12 +17,16 @@
 
         <title inertia>{{ $title }}</title>
         <meta name="description" content="{{ $description }}">
-        <link rel="canonical" href="{{ url()->current() }}">
+        <link rel="canonical" href="{{ $locale === 'ar' ? $current : $current.'?lang=en' }}">
+        <link rel="alternate" hreflang="ar" href="{{ $current }}?lang=ar">
+        <link rel="alternate" hreflang="en" href="{{ $current }}?lang=en">
+        <link rel="alternate" hreflang="x-default" href="{{ $current }}">
 
         {{-- Open Graph: rendered server-side so Facebook/WhatsApp link previews work --}}
         <meta property="og:type" content="{{ $meta['type'] ?? 'website' }}">
-        <meta property="og:site_name" content="{{ config('store.name_ar') }}">
-        <meta property="og:locale" content="ar_EG">
+        <meta property="og:site_name" content="{{ __(config('store.name_ar')) }}">
+        <meta property="og:locale" content="{{ $locale === 'ar' ? 'ar_EG' : 'en_US' }}">
+        <meta property="og:locale:alternate" content="{{ $locale === 'ar' ? 'en_US' : 'ar_EG' }}">
         <meta property="og:title" content="{{ $title }}">
         <meta property="og:description" content="{{ $description }}">
         <meta property="og:url" content="{{ url()->current() }}">
@@ -34,7 +41,7 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
         @if ($pixel)
             <script>

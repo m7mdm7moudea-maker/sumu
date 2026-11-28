@@ -27,10 +27,10 @@ class PlaceOrder
         foreach ($lines as $line) {
             $v = $variants[$line['variant_id']] ?? null;
             if (! $v || ! $v->isAvailable() || ! $v->product->is_active) {
-                throw ValidationException::withMessages(['items' => 'في منتج في الشنطة مبقاش متاح، شيليه وكمّلي.']);
+                throw ValidationException::withMessages(['items' => __('في منتج في الشنطة مبقاش متاح، شيليه وكمّلي.')]);
             }
             if ($v->stock !== null && $line['qty'] > $v->stock) {
-                throw ValidationException::withMessages(['items' => "متبقي {$v->stock} بس من {$v->product->name} ({$v->color})."]);
+                throw ValidationException::withMessages(['items' => __('متبقي :stock بس من :product (:color).', ['stock' => $v->stock, 'product' => \App\Support\Localized::get($v->product, 'name'), 'color' => \App\Support\Localized::get($v, 'color')])]);
             }
         }
 

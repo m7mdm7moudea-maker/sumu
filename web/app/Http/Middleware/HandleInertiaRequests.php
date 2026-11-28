@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Category;
 use App\Models\Order;
+use App\Support\Localized;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,16 +42,22 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'store' => fn () => [
-                'name' => config('store.name_ar'),
-                'tagline' => config('store.tagline'),
+                'name' => __(config('store.name_ar')),
+                'tagline' => __(config('store.tagline')),
                 'whatsapp' => config('store.whatsapp'),
                 'phone' => config('store.phone'),
                 'facebook' => config('store.facebook'),
                 'instagram' => config('store.instagram'),
                 'pixel' => (bool) config('store.pixel_id'),
                 'max_qty' => config('store.max_qty'),
-                'categories' => Category::where('is_active', true)->orderBy('sort')->get(['slug', 'name']),
+                'categories' => Category::where('is_active', true)->orderBy('sort')->get()
+                    ->map(fn (Category $c) => ['slug' => $c->slug, 'name' => Localized::get($c, 'name')]),
             ],
+            'locale' => app()->getLocale(),
+            // UI strings use the Arabic text as the key; only English needs a dictionary.
+            'translations' => fn () => app()->getLocale() === 'en'
+                ? json_decode(file_get_contents(lang_path('en.json')), true)
+                : (object) [],
             'auth' => [
                 'user' => $request->user(),
             ],
