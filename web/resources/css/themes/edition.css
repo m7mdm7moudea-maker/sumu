@@ -1,0 +1,172 @@
+/* ─────────────────────────────────────────────────────────────
+   "Edition" theme — an interactive editorial journey
+   (cover → numbered chapters → end), inspired by Shopify Editions
+   and Max Mara's Camel Fabric Game, tuned for phones and in-app
+   social browsers: no libraries, one rAF scroll loop, CSS-driven.
+   ───────────────────────────────────────────────────────────── */
+
+html[data-theme='edition'] {
+    --ed-ink: #170a1b; /* night plum */
+    --ed-night: #1f0d25;
+    --ed-paper: #f3ece1; /* warm paper (Max Mara camel story) */
+    --ed-paper-2: #e9dfcf;
+    --ed-camel: #b9895a;
+    --ed-gold: #c9a45c;
+    --ed-line: rgb(201 164 92 / 0.35);
+
+    /* shared pages (product, checkout…) read as warm paper + night plum */
+    --background: var(--ed-paper);
+    --card: #fbf7f0;
+    --border: #e2d6c4;
+    --input: #dccdb6;
+    --color-ivory: var(--ed-paper);
+    --color-cream: var(--ed-paper-2);
+    --radius: 0.5rem;
+    scroll-behavior: smooth;
+}
+
+html[data-theme='edition'] body {
+    background: var(--ed-paper);
+}
+
+/* paper grain (pure CSS, no image request) */
+html[data-theme='edition'] .ed-paper {
+    background-color: var(--ed-paper);
+    background-image:
+        radial-gradient(circle at 20% 10%, rgb(255 255 255 / 0.55), transparent 40%),
+        radial-gradient(circle at 80% 90%, rgb(185 137 90 / 0.12), transparent 45%),
+        repeating-linear-gradient(0deg, rgb(23 10 27 / 0.018) 0 1px, transparent 1px 3px);
+}
+
+html[data-theme='edition'] .ed-night {
+    background: radial-gradient(120% 80% at 50% 0%, #2c1234 0%, var(--ed-ink) 60%) var(--ed-ink);
+    color: #f5efe6;
+}
+
+/* ── Cover: arches draw themselves ── */
+html[data-theme='edition'] .ed-arch path,
+html[data-theme='edition'] .ed-arch line,
+html[data-theme='edition'] .ed-arch rect {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ed-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+html[data-theme='edition'] .ed-arch > *:nth-child(2n) {
+    animation-delay: 0.25s;
+}
+html[data-theme='edition'] .ed-arch > *:nth-child(3n) {
+    animation-delay: 0.5s;
+}
+@keyframes ed-draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* letter tiles fall into place (Max Mara game) */
+html[data-theme='edition'] .ed-tile {
+    opacity: 0;
+    transform: translateY(-40px) rotate(var(--r, -12deg));
+    animation: ed-tile 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.25) forwards;
+    animation-delay: calc(0.9s + var(--i) * 0.12s);
+}
+@keyframes ed-tile {
+    to {
+        opacity: 1;
+        transform: translateY(0) rotate(var(--rest, 0deg));
+    }
+}
+
+html[data-theme='edition'] .ed-fade-up {
+    opacity: 0;
+    transform: translateY(14px);
+    animation: ed-fade 1s ease-out forwards;
+    animation-delay: var(--d, 1.6s);
+}
+@keyframes ed-fade {
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* one-shot reveal (IntersectionObserver adds .is-in) */
+html[data-theme='edition'] .ed-reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+        opacity 0.9s ease,
+        transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+    transition-delay: var(--d, 0s);
+}
+html[data-theme='edition'] .ed-reveal.is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* image unveil by clip-path */
+html[data-theme='edition'] .ed-unveil {
+    clip-path: inset(18% 12% 18% 12% round 1rem);
+    transition: clip-path 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+html[data-theme='edition'] .ed-unveil.is-in {
+    clip-path: inset(0 0 0 0 round 1rem);
+}
+
+/* giant word filled with a photo */
+html[data-theme='edition'] .ed-photo-word {
+    background-size: cover;
+    background-position: 50% calc(20% + var(--p, 0.5) * 30%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 0.9;
+}
+
+html[data-theme='edition'] .ed-scrollbar-none {
+    scrollbar-width: none;
+}
+html[data-theme='edition'] .ed-scrollbar-none::-webkit-scrollbar {
+    display: none;
+}
+
+/* chapter numerals */
+html[data-theme='edition'] .ed-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-variant-numeric: lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-theme='edition'] .ed-arch *,
+    html[data-theme='edition'] .ed-tile,
+    html[data-theme='edition'] .ed-fade-up {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        stroke-dashoffset: 0 !important;
+    }
+    html[data-theme='edition'] .ed-reveal,
+    html[data-theme='edition'] .ed-unveil {
+        opacity: 1;
+        transform: none;
+        clip-path: none;
+        transition: none;
+    }
+}
+
+/* Older in-app browsers (Facebook/Instagram webviews on old phones) without svh units */
+@supports not (height: 100svh) {
+    html[data-theme='edition'] .min-h-\[100svh\],
+    html[data-theme='edition'] .h-\[100svh\] {
+        min-height: 100vh;
+        height: 100vh;
+    }
+    html[data-theme='edition'] .h-\[230svh\] {
+        height: 230vh;
+    }
+    html[data-theme='edition'] .h-\[320svh\] {
+        height: 320vh;
+    }
+}
