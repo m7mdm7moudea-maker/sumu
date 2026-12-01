@@ -1,4 +1,5 @@
 import { Field } from '@/components/admin/field';
+import { formGrid, FormSection, SaveBar, SectionTabs, textareaClass, useHashTab } from '@/components/admin/form-kit';
 import StoreIdentityTab, { type StoreIdentity } from '@/components/admin/store-identity-tab';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -46,47 +47,19 @@ interface Props {
 }
 
 const TABS = [
-    { key: 'design', label: 'التصميم' },
-    { key: 'info', label: 'بيانات المتجر' },
-    { key: 'shipping', label: 'الشحن' },
-    { key: 'whatsapp', label: 'رسائل واتساب' },
-    { key: 'identity', label: 'هوية ونصوص المتجر' },
+    { id: 'design', label: 'التصميم' },
+    { id: 'info', label: 'التواصل والدفع' },
+    { id: 'shipping', label: 'الشحن' },
+    { id: 'whatsapp', label: 'رسائل واتساب' },
+    { id: 'identity', label: 'الهوية والنصوص' },
 ] as const;
 
-const Card = ({ title, children }: { title?: string; children: React.ReactNode }) => (
-    <section className="bg-card rounded-xl border p-4 shadow-xs">
-        {title && <h2 className="mb-3 font-semibold">{title}</h2>}
-        {children}
-    </section>
-);
-
-const SaveButton = ({ processing }: { processing: boolean }) => (
-    <Button type="submit" disabled={processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-base text-white">
-        {processing ? 'جاري الحفظ…' : 'حفظ'}
-    </Button>
-);
-
 export default function SettingsIndex({ settings, themes, governorates, whatsapp, identity }: Props) {
-    const [tab, setTab] = useState<(typeof TABS)[number]['key']>('design');
+    const [tab, setTab] = useHashTab(TABS.map((t) => t.id));
 
     return (
-        <AdminLayout title="إعدادات المتجر" breadcrumbs={[{ title: 'إعدادات المتجر', href: '#' }]}>
-            <h1 className="text-xl font-bold">إعدادات المتجر</h1>
-
-            <div role="tablist" className="bg-muted flex gap-1 overflow-x-auto rounded-xl p-1">
-                {TABS.map((t) => (
-                    <button
-                        key={t.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={tab === t.key}
-                        onClick={() => setTab(t.key)}
-                        className={cn('h-10 shrink-0 grow rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition sm:text-sm', tab === t.key ? 'bg-background shadow-xs' : 'text-muted-foreground')}
-                    >
-                        {t.label}
-                    </button>
-                ))}
-            </div>
+        <AdminLayout title="إعدادات المتجر">
+            <SectionTabs tabs={[...TABS]} value={tab} onChange={setTab} />
 
             {tab === 'design' && <DesignTab active={settings.store_theme} switcher={settings.theme_switcher} themes={themes} />}
             {tab === 'info' && <InfoTab info={settings.info} />}
@@ -100,12 +73,18 @@ export default function SettingsIndex({ settings, themes, governorates, whatsapp
 function DesignTab({ active, switcher, themes }: { active: ThemeName; switcher: boolean; themes: ThemeName[] }) {
     const [busy, setBusy] = useState<string | null>(null);
     const put = (data: Record<string, unknown>, key: string) =>
-        router.put(route('admin.settings.theme'), data as never, { preserveScroll: true, onStart: () => setBusy(key), onFinish: () => setBusy(null) });
+        router.put(route('admin.settings.theme'), data as never, {
+            preserveScroll: true,
+            onStart: () => setBusy(key),
+            onFinish: () => setBusy(null),
+        });
 
     return (
         <div className="grid gap-4">
-            <p className="text-muted-foreground text-sm">اختاري التصميم اللي يظهر لكل زوار المتجر. المعاينة بتفتح في تبويب جديد من غير ما تغيّر حاجة للزوار.</p>
-            <ul className="grid gap-3">
+            <p className="text-muted-foreground text-sm">
+                اختاري التصميم اللي يظهر لكل زوار المتجر. المعاينة بتفتح في تبويب جديد من غير ما تغيّر حاجة للزوار.
+            </p>
+            <ul className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
                 {themes.map((name) => {
                     const theme = THEMES[name];
                     if (!theme) return null;
@@ -151,7 +130,7 @@ function DesignTab({ active, switcher, themes }: { active: ThemeName; switcher: 
                     );
                 })}
             </ul>
-            <Card>
+            <FormSection>
                 <label className="flex items-start gap-3 text-sm">
                     <input
                         type="checkbox"
@@ -167,7 +146,7 @@ function DesignTab({ active, switcher, themes }: { active: ThemeName; switcher: 
                         </span>
                     </span>
                 </label>
-            </Card>
+            </FormSection>
         </div>
     );
 }
@@ -191,43 +170,43 @@ function InfoTab({ info }: { info: Info }) {
     });
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('admin.settings.info'), { preserveScroll: true });
+        form.put(route('admin.settings.info'), { preserveScroll: true, onSuccess: () => form.setDefaults() });
     };
 
     return (
-        <form onSubmit={submit} className="grid gap-4">
-            <Card title="التواصل">
-                <div className="grid gap-3">
-                    <Field label="رقم الواتساب" error={err.whatsapp}>
+        <form onSubmit={submit} className={formGrid}>
+            <FormSection title="التواصل" className="lg:row-span-2">
+                <div className="grid grid-cols-2 gap-3">
+                    <Field label="واتساب" error={err.whatsapp}>
                         <Input inputMode="tel" placeholder="01012345678" {...bind('whatsapp')} />
                     </Field>
-                    <Field label="رقم التليفون" error={err.phone}>
+                    <Field label="تليفون" error={err.phone}>
                         <Input inputMode="tel" placeholder="01012345678" {...bind('phone')} />
                     </Field>
-                    <Field label="فيسبوك (رابط)" error={err.facebook}>
-                        <Input inputMode="url" placeholder="https://www.facebook.com/..." {...bind('facebook')} />
-                    </Field>
-                    <Field label="إنستجرام (رابط)" error={err.instagram}>
-                        <Input inputMode="url" placeholder="https://www.instagram.com/..." {...bind('instagram')} />
-                    </Field>
                 </div>
-            </Card>
-            <Card title="الدفع">
-                <div className="grid gap-3">
-                    <Field label="عنوان إنستاباي" error={err.instapay}>
+                <Field label="رابط فيسبوك" error={err.facebook}>
+                    <Input inputMode="url" placeholder="https://www.facebook.com/..." {...bind('facebook')} />
+                </Field>
+                <Field label="رابط إنستجرام" error={err.instagram}>
+                    <Input inputMode="url" placeholder="https://www.instagram.com/..." {...bind('instagram')} />
+                </Field>
+            </FormSection>
+            <FormSection title="الدفع">
+                <div className="grid grid-cols-2 gap-3">
+                    <Field label="إنستاباي" error={err.instapay}>
                         <Input placeholder="name@instapay" {...bind('instapay')} />
                     </Field>
-                    <Field label="رقم فودافون كاش" error={err.vodafone_cash}>
+                    <Field label="فودافون كاش" error={err.vodafone_cash}>
                         <Input inputMode="tel" placeholder="01012345678" {...bind('vodafone_cash')} />
                     </Field>
                 </div>
-            </Card>
-            <Card title="التتبع">
+            </FormSection>
+            <FormSection title="التتبع">
                 <Field label="كود فيسبوك بيكسل" error={err.pixel_id}>
                     <Input inputMode="numeric" placeholder="123456789012345" {...bind('pixel_id')} />
                 </Field>
-            </Card>
-            <SaveButton processing={form.processing} />
+            </FormSection>
+            <SaveBar processing={form.processing} label="حفظ التواصل والدفع" dirty={form.isDirty} />
         </form>
     );
 }
@@ -244,17 +223,17 @@ function ShippingTab({ governorates }: { governorates: Governorate[] }) {
         );
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('admin.settings.shipping'), { preserveScroll: true });
+        form.put(route('admin.settings.shipping'), { preserveScroll: true, onSuccess: () => form.setDefaults() });
     };
 
     return (
         <form onSubmit={submit} className="grid gap-4">
-            <Card>
-                <ul className="divide-y">
+            <FormSection description="سعر الشحن لكل محافظة. المحافظة المقفولة مبتظهرش في صفحة الطلب.">
+                <ul className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
                     {form.data.governorates.map((g, i) => {
                         const error = err[`governorates.${i}.shipping_fee`];
                         return (
-                            <li key={g.id} className="py-2">
+                            <li key={g.id} className="border-b py-2">
                                 <div className="flex items-center gap-3">
                                     <span className={cn('min-w-0 flex-1 text-sm font-medium', !g.is_active && 'text-muted-foreground line-through')}>
                                         {governorates[i].name}
@@ -284,8 +263,8 @@ function ShippingTab({ governorates }: { governorates: Governorate[] }) {
                         );
                     })}
                 </ul>
-            </Card>
-            <SaveButton processing={form.processing} />
+            </FormSection>
+            <SaveBar processing={form.processing} label="حفظ أسعار الشحن" dirty={form.isDirty} />
         </form>
     );
 }
@@ -310,23 +289,28 @@ function WhatsAppTab({ data }: { data: WhatsAppSettings }) {
         });
     };
 
-    const preview = (text: string) => text.replace(/\{(\w+)\}/g, (m, name: string) => data.samples[name] ?? m).replace(/[ \t]+\n/g, '\n').trim();
+    const preview = (text: string) =>
+        text
+            .replace(/\{(\w+)\}/g, (m, name: string) => data.samples[name] ?? m)
+            .replace(/[ \t]+\n/g, '\n')
+            .trim();
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('admin.settings.whatsapp'), { preserveScroll: true });
+        form.put(route('admin.settings.whatsapp'), { preserveScroll: true, onSuccess: () => form.setDefaults() });
     };
 
     return (
-        <form onSubmit={submit} className="grid gap-4">
-            <p className="text-muted-foreground text-sm leading-relaxed">
-                دي الرسائل الجاهزة اللي بتفتح على واتساب العميلة من صفحة الطلب. اضغطي على أي كلمة بين الأقواس عشان تتحط في مكان المؤشر، والبيانات بتتبدّل تلقائي لكل طلب.
+        <form onSubmit={submit} className={formGrid}>
+            <p className="text-muted-foreground col-span-full text-sm leading-relaxed">
+                دي الرسائل الجاهزة اللي بتفتح على واتساب العميلة من صفحة الطلب. اضغطي على أي كلمة بين الأقواس عشان تتحط في مكان المؤشر، والبيانات
+                بتتبدّل تلقائي لكل طلب.
             </p>
             {Object.entries(data.labels).map(([key, label]) => {
                 const text = form.data.templates[key] ?? '';
                 const changed = text !== data.defaults[key];
                 return (
-                    <Card key={key} title={label}>
+                    <FormSection key={key} title={label}>
                         <div className="grid gap-3">
                             <div className="flex flex-wrap gap-1.5" aria-label="الكلمات المتاحة">
                                 {(data.allowed[key] ?? []).map((name) => (
@@ -349,24 +333,28 @@ function WhatsAppTab({ data }: { data: WhatsAppSettings }) {
                                 rows={5}
                                 maxLength={1000}
                                 aria-label={label}
-                                className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-hidden md:text-sm"
+                                className={`${textareaClass} leading-relaxed`}
                             />
                             {err[`templates.${key}`] && <p className="text-destructive text-xs">{err[`templates.${key}`]}</p>}
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-muted-foreground text-xs tabular-nums">{text.length.toLocaleString('ar-EG-u-nu-latn')} / ١٠٠٠</span>
+                                <span className="text-muted-foreground text-xs tabular-nums">
+                                    {text.length.toLocaleString('ar-EG-u-nu-latn')} / ١٠٠٠
+                                </span>
                                 <Button type="button" variant="ghost" size="sm" disabled={!changed} onClick={() => set(key, data.defaults[key])}>
                                     <RotateCcw /> رجوع للنص الأصلي
                                 </Button>
                             </div>
                             <div>
                                 <p className="text-muted-foreground mb-1 text-xs">معاينة (بيانات تجريبية)</p>
-                                <p className="rounded-2xl rounded-ss-sm bg-[#dcf8c6] p-3 text-sm leading-relaxed whitespace-pre-line text-neutral-900">{preview(text) || '—'}</p>
+                                <p className="rounded-2xl rounded-ss-sm bg-[#dcf8c6] p-3 text-sm leading-relaxed whitespace-pre-line text-neutral-900">
+                                    {preview(text) || '—'}
+                                </p>
                             </div>
                         </div>
-                    </Card>
+                    </FormSection>
                 );
             })}
-            <SaveButton processing={form.processing} />
+            <SaveBar processing={form.processing} label="حفظ الرسائل" dirty={form.isDirty} />
         </form>
     );
 }

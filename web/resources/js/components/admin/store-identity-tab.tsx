@@ -1,4 +1,5 @@
 import { Field } from '@/components/admin/field';
+import { formGrid, FormSection, SaveBar, textareaClass } from '@/components/admin/form-kit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -27,16 +28,13 @@ export interface StoreIdentity {
 
 const MAX_MESSAGES = 6;
 
-const Card = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => (
-    <section className="bg-card rounded-xl border p-4 shadow-xs">
-        <h2 className="font-semibold">{title}</h2>
-        {hint && <p className="text-muted-foreground mt-1 mb-3 text-xs leading-relaxed">{hint}</p>}
-        <div className={cn('grid gap-4', !hint && 'mt-3')}>{children}</div>
-    </section>
+const Card = ({ title, hint, className, children }: { title: string; hint?: string; className?: string; children: React.ReactNode }) => (
+    <FormSection title={title} description={hint} className={className}>
+        {children}
+    </FormSection>
 );
 
-const textareaCls =
-    'border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-base leading-relaxed focus-visible:ring-2 focus-visible:outline-hidden md:text-sm';
+const textareaCls = `${textareaClass} leading-relaxed`;
 
 /** Arabic + English inputs, side by side from md up, stacked on phones. */
 function BiField({
@@ -69,9 +67,22 @@ function BiField({
             <div className="grid gap-2 md:grid-cols-2">
                 <div className="grid gap-1">
                     {multiline ? (
-                        <textarea rows={3} aria-label={`${label} (عربي)`} value={value.ar} onChange={(e) => onChange({ ...value, ar: e.target.value })} className={textareaCls} {...common} />
+                        <textarea
+                            rows={3}
+                            aria-label={`${label} (عربي)`}
+                            value={value.ar}
+                            onChange={(e) => onChange({ ...value, ar: e.target.value })}
+                            className={textareaCls}
+                            {...common}
+                        />
                     ) : (
-                        <Input aria-label={`${label} (عربي)`} value={value.ar} onChange={(e) => onChange({ ...value, ar: e.target.value })} className="h-11" {...common} />
+                        <Input
+                            aria-label={`${label} (عربي)`}
+                            value={value.ar}
+                            onChange={(e) => onChange({ ...value, ar: e.target.value })}
+                            className="h-11"
+                            {...common}
+                        />
                     )}
                     <span className="text-muted-foreground text-[11px]">عربي</span>
                     {error && <p className="text-destructive text-xs">{error}</p>}
@@ -136,22 +147,23 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
-        form.put(route('admin.settings.identity'), { preserveScroll: true });
+        form.put(route('admin.settings.identity'), { preserveScroll: true, onSuccess: () => form.setDefaults() });
     };
 
     return (
         <div className="grid gap-4">
             <p className="text-muted-foreground text-sm leading-relaxed">
-                كل النصوص دي بتظهر للزوار في المتجر. الحقول معبّاة بالنص الحالي، فمفيش حاجة هتتغير غير لما تعدّليها. الإنجليزي اختياري، ولو سبتيه فاضي بيظهر الترجمة الجاهزة.
+                كل النصوص دي بتظهر للزوار في المتجر. الحقول معبّاة بالنص الحالي، فمفيش حاجة هتتغير غير لما تعدّليها. الإنجليزي اختياري، ولو سبتيه فاضي
+                بيظهر الترجمة الجاهزة.
             </p>
 
-            <form onSubmit={submit} className="grid gap-4">
+            <form onSubmit={submit} className={formGrid}>
                 <Card title="الاسم والشعار">
                     {text('name', 'اسم المتجر')}
                     {text('tagline', 'الشعار النصي (تحت اللوجو)')}
                 </Card>
 
-                <Card title="شريط الإعلانات" hint="الشريط المتحرك أعلى الصفحة. لو قفلتيه بيختفي خالص.">
+                <Card className="lg:row-span-3" title="شريط الإعلانات" hint="الشريط المتحرك أعلى الصفحة. لو قفلتيه بيختفي خالص.">
                     <label className="flex items-center gap-3 text-sm">
                         <input
                             type="checkbox"
@@ -190,7 +202,13 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
                                 </div>
                             ))}
                             {err['announcement.items'] && <p className="text-destructive text-xs">{err['announcement.items']}</p>}
-                            <Button type="button" variant="outline" className="h-11" disabled={announcement.items.length >= MAX_MESSAGES} onClick={() => setItems([...announcement.items, { ar: '', en: '' }])}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="h-11"
+                                disabled={announcement.items.length >= MAX_MESSAGES}
+                                onClick={() => setItems([...announcement.items, { ar: '', en: '' }])}
+                            >
                                 <Plus /> إضافة رسالة ({announcement.items.length}/{MAX_MESSAGES})
                             </Button>
                         </div>
@@ -202,7 +220,15 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
                     {text('footer_address', 'العنوان', { optional: true })}
                     {text('footer_hours', 'مواعيد العمل', { optional: true })}
                     <Field label="البريد الإلكتروني (اختياري)" error={err.email}>
-                        <Input type="email" inputMode="email" dir="ltr" placeholder="hello@example.com" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} className="h-11" />
+                        <Input
+                            type="email"
+                            inputMode="email"
+                            dir="ltr"
+                            placeholder="hello@example.com"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                            className="h-11"
+                        />
                     </Field>
                     {text('copyright', 'نص الحقوق (السنة واسم SUMU بيتضافوا تلقائي)')}
                 </Card>
@@ -213,10 +239,25 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
                     {text('deposit_option', 'وصف خيار دفع العربون')}
                     {text('deposit_note', 'تعليمات تحويل العربون')}
                     <Field label="مبلغ العربون بالجنيه (للعرض فقط، 0 = بدون مبلغ)" error={err.deposit_amount}>
-                        <Input type="number" inputMode="numeric" min={0} value={form.data.deposit_amount} onChange={(e) => form.setData('deposit_amount', e.target.value)} className="h-11 sm:max-w-48" />
+                        <Input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            value={form.data.deposit_amount}
+                            onChange={(e) => form.setData('deposit_amount', e.target.value)}
+                            className="h-11 sm:max-w-48"
+                        />
                     </Field>
                     <Field label="أقصى كمية من القطعة الواحدة في الطلب (1 – 50)" error={err.max_qty}>
-                        <Input type="number" inputMode="numeric" min={1} max={50} value={form.data.max_qty} onChange={(e) => form.setData('max_qty', e.target.value)} className="h-11 sm:max-w-48" />
+                        <Input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={50}
+                            value={form.data.max_qty}
+                            onChange={(e) => form.setData('max_qty', e.target.value)}
+                            className="h-11 sm:max-w-48"
+                        />
                     </Field>
                     {text('thanks_message', 'رسالة صفحة الشكر بعد الطلب', { multiline: true })}
                     {text('price_on_request', 'بدل السعر لما السعر عند الطلب (سعر 0)')}
@@ -230,24 +271,48 @@ export default function StoreIdentityTab({ identity }: { identity: StoreIdentity
                     {text('seo_description', 'وصف المتجر الافتراضي', { multiline: true })}
                 </Card>
 
-                <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-base text-white">
-                    {form.processing ? 'جاري الحفظ…' : 'حفظ النصوص'}
-                </Button>
+                <SaveBar processing={form.processing} label="حفظ النصوص" dirty={form.isDirty} />
             </form>
 
-            <Card title="الصور" hint="الصور بتتحفظ أول ما تختاريها (من غير زرار حفظ). PNG أو WebP أو JPG، أقل من 1 ميجا. لو معملتيش رفع بتفضل الصورة الأصلية.">
+            <Card
+                title="الصور"
+                hint="الصور بتتحفظ أول ما تختاريها (من غير زرار حفظ). PNG أو WebP أو JPG، أقل من 1 ميجا. لو معملتيش رفع بتفضل الصورة الأصلية."
+            >
                 <BrandImage slot="logo" label="لوجو الهيدر (ذهبي)" hint="بيظهر على الخلفيات الفاتحة" brand={identity.brand} />
                 <BrandImage slot="logo_white" label="لوجو الهيدر (أبيض)" hint="بيظهر فوق الصور والخلفيات الغامقة" brand={identity.brand} dark />
-                <BrandImage slot="lockup" label="لوجو الفوتر والقائمة (ذهبي)" hint="النسخة الرأسية، على الخلفية الغامقة للفوتر" brand={identity.brand} dark />
+                <BrandImage
+                    slot="lockup"
+                    label="لوجو الفوتر والقائمة (ذهبي)"
+                    hint="النسخة الرأسية، على الخلفية الغامقة للفوتر"
+                    brand={identity.brand}
+                    dark
+                />
                 <BrandImage slot="lockup_white" label="لوجو الفوتر والقائمة (أبيض)" hint="النسخة الرأسية البيضاء" brand={identity.brand} dark />
                 <BrandImage slot="favicon" label="أيقونة المتصفح" hint="PNG مربعة (مثلًا 64×64 أو أكبر)" brand={identity.brand} />
-                <BrandImage slot="og" label="صورة المشاركة الافتراضية" hint="بتظهر لما حد يبعت رابط المتجر على واتساب أو فيسبوك (يفضل 1200×630)" brand={identity.brand} />
+                <BrandImage
+                    slot="og"
+                    label="صورة المشاركة الافتراضية"
+                    hint="بتظهر لما حد يبعت رابط المتجر على واتساب أو فيسبوك (يفضل 1200×630)"
+                    brand={identity.brand}
+                />
             </Card>
         </div>
     );
 }
 
-function BrandImage({ slot, label, hint, brand, dark }: { slot: string; label: string; hint: string; brand: Record<string, BrandSlot>; dark?: boolean }) {
+function BrandImage({
+    slot,
+    label,
+    hint,
+    brand,
+    dark,
+}: {
+    slot: string;
+    label: string;
+    hint: string;
+    brand: Record<string, BrandSlot>;
+    dark?: boolean;
+}) {
     const input = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
     const errors = usePage().props.errors as Record<string, string | undefined>;
@@ -257,25 +322,35 @@ function BrandImage({ slot, label, hint, brand, dark }: { slot: string; label: s
     const upload = (file: File | undefined) => {
         if (!file) return;
         setFailed(false);
-        router.post(route('admin.settings.brand.upload', slot), { file }, {
-            forceFormData: true,
-            preserveScroll: true,
-            onStart: () => setBusy(true),
-            onError: () => setFailed(true),
-            onFinish: () => {
-                setBusy(false);
-                if (input.current) input.current.value = '';
+        router.post(
+            route('admin.settings.brand.upload', slot),
+            { file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onStart: () => setBusy(true),
+                onError: () => setFailed(true),
+                onFinish: () => {
+                    setBusy(false);
+                    if (input.current) input.current.value = '';
+                },
             },
-        });
+        );
     };
     const reset = () => {
         if (!window.confirm('الرجوع للصورة الأصلية؟ الصورة المرفوعة هتتمسح.')) return;
-        router.delete(route('admin.settings.brand.reset', slot), { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+        router.delete(route('admin.settings.brand.reset', slot), {
+            preserveScroll: true,
+            onStart: () => setBusy(true),
+            onFinish: () => setBusy(false),
+        });
     };
 
     return (
         <div className="flex items-center gap-3">
-            <span className={cn('grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border p-1', dark ? 'bg-plum-950' : 'bg-ivory')}>
+            <span
+                className={cn('grid h-20 w-24 shrink-0 place-items-center overflow-hidden rounded-lg border p-1', dark ? 'bg-plum-950' : 'bg-ivory')}
+            >
                 <img src={item.url} alt={label} className="max-h-full max-w-full object-contain" />
             </span>
             <div className="min-w-0 flex-1">

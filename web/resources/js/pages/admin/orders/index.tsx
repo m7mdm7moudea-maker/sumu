@@ -185,17 +185,16 @@ export default function OrdersIndex({ orders, filters, sort, statuses, sources, 
     );
 
     return (
-        <AdminLayout title="الطلبات" wide>
-            <div className="flex items-center justify-between gap-2">
-                <h1 className="text-xl font-bold">الطلبات</h1>
-                <div className="flex gap-2">
-                    <Button asChild variant="outline" size="sm">
-                        <a href={route('admin.orders.export', exportParams)}>
-                            <Download /> CSV
-                        </a>
-                    </Button>
-                </div>
-            </div>
+        <AdminLayout
+            title="الطلبات"
+            actions={
+                <Button asChild variant="outline" className="h-10">
+                    <a href={route('admin.orders.export', exportParams)}>
+                        <Download /> CSV
+                    </a>
+                </Button>
+            }
+        >
 
             <ListToolbar
                 q={filters.q}

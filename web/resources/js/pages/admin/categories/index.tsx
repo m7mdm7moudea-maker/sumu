@@ -1,5 +1,6 @@
 import { ActiveSwitch } from '@/components/admin/active-switch';
 import { Field } from '@/components/admin/field';
+import { Check, SaveBar } from '@/components/admin/form-kit';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,15 +71,16 @@ export default function CategoriesIndex({ categories, code_mode }: { categories:
     };
 
     return (
-        <AdminLayout title="الأقسام">
-            <div className="flex items-center justify-between gap-3">
-                <h1 className="text-xl font-bold">الأقسام</h1>
-                {canManage && (
-                    <Button onClick={() => setEditing('new')} className="bg-plum-700 hover:bg-plum-800 text-white">
+        <AdminLayout
+            title="الأقسام"
+            actions={
+                canManage && (
+                    <Button onClick={() => setEditing('new')} className="bg-plum-700 hover:bg-plum-800 h-10 text-white">
                         <Plus /> قسم جديد
                     </Button>
-                )}
-            </div>
+                )
+            }
+        >
 
             {errors.category && (
                 <p role="alert" className="text-destructive bg-destructive/10 rounded-lg px-3 py-2 text-sm">
@@ -172,28 +174,32 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
                 <SheetTitle>{category ? 'تعديل القسم' : 'قسم جديد'}</SheetTitle>
                 <SheetDescription className="sr-only">بيانات القسم</SheetDescription>
             </SheetHeader>
-            <Field label="الاسم" error={err.name}>
-                <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className="h-11" />
-            </Field>
-            <Field label="الاسم بالإنجليزي" error={err.name_en}>
-                <Input dir="ltr" value={form.data.name_en} onChange={(e) => form.setData('name_en', e.target.value)} className="h-11" />
-            </Field>
-            <Field label="الرابط (سيبيه فاضي للتوليد التلقائي)" error={err.slug}>
+            <div className="grid grid-cols-2 gap-3">
+                <Field label="الاسم" error={err.name}>
+                    <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} className="h-11" />
+                </Field>
+                <Field label="بالإنجليزي" error={err.name_en}>
+                    <Input dir="ltr" value={form.data.name_en} onChange={(e) => form.setData('name_en', e.target.value)} className="h-11" />
+                </Field>
+            </div>
+            <Field label="الرابط (فاضي = يتولّد من الاسم الإنجليزي)" error={err.slug}>
                 <Input dir="ltr" value={form.data.slug} onChange={(e) => form.setData('slug', e.target.value)} placeholder="hijab-cotton" className="h-11" />
             </Field>
-            <Field label="بادئة الكود (حتى 6 حروف/أرقام إنجليزي، مثال KHM)" error={err.code_prefix}>
-                <Input
-                    dir="ltr"
-                    value={form.data.code_prefix}
-                    onChange={(e) => form.setData('code_prefix', e.target.value.toUpperCase())}
-                    maxLength={6}
-                    placeholder="KHM"
-                    className="h-11 font-mono"
-                />
-            </Field>
-            <Field label="الترتيب" error={err.sort}>
-                <Input type="number" inputMode="numeric" min={0} value={form.data.sort} onChange={(e) => form.setData('sort', e.target.value)} className="h-11" />
-            </Field>
+            <div className="grid grid-cols-2 gap-3">
+                <Field label="بادئة الكود" error={err.code_prefix}>
+                    <Input
+                        dir="ltr"
+                        value={form.data.code_prefix}
+                        onChange={(e) => form.setData('code_prefix', e.target.value.toUpperCase())}
+                        maxLength={6}
+                        placeholder="KHM"
+                        className="h-11 font-mono"
+                    />
+                </Field>
+                <Field label="الترتيب" error={err.sort}>
+                    <Input type="number" inputMode="numeric" min={0} value={form.data.sort} onChange={(e) => form.setData('sort', e.target.value)} className="h-11" />
+                </Field>
+            </div>
             <Field label="الصورة" error={err.image}>
                 {category?.image_url && !form.data.remove_image && <img src={category.image_url} alt="" className="size-20 rounded-lg object-cover" />}
                 <input
@@ -202,20 +208,10 @@ function CategoryForm({ category, onDone }: { category: Category | null; onDone:
                     onChange={(e) => form.setData('image', e.target.files?.[0] ?? null)}
                     className="text-sm file:bg-muted file:me-3 file:rounded-md file:border-0 file:px-3 file:py-2"
                 />
-                {category?.image_url && (
-                    <label className="flex min-h-10 items-center gap-2 text-sm">
-                        <input type="checkbox" checked={form.data.remove_image} onChange={(e) => form.setData('remove_image', e.target.checked)} className="accent-plum-700 size-5" />
-                        إزالة الصورة
-                    </label>
-                )}
+                {category?.image_url && <Check label="إزالة الصورة" checked={form.data.remove_image} onChange={(v) => form.setData('remove_image', v)} />}
             </Field>
-            <label className="flex min-h-10 items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} className="accent-plum-700 size-5" />
-                ظاهر في المتجر
-            </label>
-            <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-base text-white">
-                {form.processing ? 'جاري الحفظ…' : 'حفظ'}
-            </Button>
+            <Check label="ظاهر في المتجر" checked={form.data.is_active} onChange={(v) => form.setData('is_active', v)} />
+            <SaveBar processing={form.processing} label={category ? 'حفظ القسم' : 'إضافة القسم'} dirty={category ? form.isDirty : undefined} inCard />
         </form>
     );
 }

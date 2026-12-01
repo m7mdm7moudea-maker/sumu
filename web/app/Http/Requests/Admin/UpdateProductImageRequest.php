@@ -17,7 +17,7 @@ class UpdateProductImageRequest extends FormRequest
         $image = $this->route('image');
 
         return [
-            'sort' => ['required', 'integer', 'min:0', 'max:1000'],
+            'sort' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000'],
             'product_variant_id' => ['nullable', 'integer', Rule::exists('product_variants', 'id')->where('product_id', $image->product_id)],
         ];
     }

@@ -1,13 +1,13 @@
 import { Field, nativeSelectClass } from '@/components/admin/field';
+import { Check, formGrid, FormSection, LangSwitch, SaveBar, textareaClass } from '@/components/admin/form-kit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { uploadImage } from '@/content/editor/image-upload';
 import AdminLayout from '@/layouts/admin-layout';
 import { cn } from '@/lib/utils';
-import { Link, useForm } from '@inertiajs/react';
-import { ArrowRight, ImagePlus, Loader2, MessageSquareQuote, Smartphone, Trash2 } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+import { ImagePlus, Loader2, MessageSquareQuote, Smartphone, Trash2 } from 'lucide-react';
 import { ChangeEvent, FormEvent, useRef, useState } from 'react';
-import { textareaClass } from '../products/variant-fields';
 import { RatingPicker } from './rating-stars';
 
 interface ReviewData {
@@ -126,27 +126,16 @@ export default function ReviewForm({ review, products }: Props) {
         else form.post(route('admin.reviews.store'), { preserveScroll: true });
     };
 
-    const title = review ? 'تعديل الرأي' : 'رأي جديد';
+    const [lang, setLang] = useState<'ar' | 'en'>('ar');
+    const en = lang === 'en';
 
     return (
         <AdminLayout
-            title={title}
-            breadcrumbs={[
-                { title: 'آراء العميلات', href: route('admin.reviews.index', {}, false) },
-                { title, href: '#' },
-            ]}
+            title={review ? 'تعديل الرأي' : 'رأي جديد'}
+            parents={[{ title: 'آراء العميلات', href: route('admin.reviews.index', {}, false) }]}
         >
-            <div>
-                <Button asChild variant="ghost" size="sm" className="-ms-2">
-                    <Link href={route('admin.reviews.index')}>
-                        <ArrowRight /> آراء العميلات
-                    </Link>
-                </Button>
-                <h1 className="text-xl font-bold">{title}</h1>
-            </div>
-
-            <form onSubmit={submit} className="grid gap-4">
-                <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
+            <form onSubmit={submit} className={formGrid}>
+                <FormSection title="النوع">
                     <div role="radiogroup" aria-label="نوع الرأي" className="grid grid-cols-2 gap-2">
                         {KINDS.map((k) => {
                             const on = form.data.kind === k.value;
@@ -170,91 +159,77 @@ export default function ReviewForm({ review, products }: Props) {
                         })}
                     </div>
                     {err.kind && <p className="text-destructive text-xs">{err.kind}</p>}
-                </section>
+                </FormSection>
 
                 {!text && (
-                    <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
+                    <FormSection title="الصورة" full>
                         <ImageInput wide label="صورة الرسالة" value={form.data.image} onChange={(v) => form.setData('image', v)} error={err.image} />
-                    </section>
+                    </FormSection>
                 )}
 
                 {text && (
-                    <>
-                        <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
-                            <Field label="الاسم" error={err.name}>
-                                <Input
-                                    value={form.data.name}
-                                    onChange={(e) => form.setData('name', e.target.value)}
-                                    placeholder="منى أحمد"
-                                    maxLength={120}
-                                    className="h-11"
-                                />
-                            </Field>
-                            <Field label="المحافظة" error={err.city}>
-                                <Input
-                                    value={form.data.city}
-                                    onChange={(e) => form.setData('city', e.target.value)}
-                                    placeholder="القاهرة"
-                                    maxLength={80}
-                                    className="h-11"
-                                />
-                            </Field>
-                            <Field label="الرأي (عربي)" error={err.body}>
-                                <textarea
-                                    rows={4}
-                                    value={form.data.body}
-                                    onChange={(e) => form.setData('body', e.target.value)}
-                                    maxLength={600}
-                                    className={textareaClass}
-                                />
-                            </Field>
-                            <Field label="التقييم" error={err.rating}>
-                                <RatingPicker value={form.data.rating} onChange={(v) => form.setData('rating', v)} />
-                            </Field>
-                            <ImageInput
-                                label="صورة العميلة (اختياري)"
-                                value={form.data.image}
-                                onChange={(v) => form.setData('image', v)}
-                                error={err.image}
+                    <FormSection
+                        full
+                        title="الرأي"
+                        description={en ? 'اختياري. لو فاضي، العربي هو اللي بيظهر.' : undefined}
+                        actions={
+                            <LangSwitch
+                                value={lang}
+                                onChange={setLang}
+                                errors={{ ar: !!(err.name || err.city || err.body), en: !!(err.name_en || err.city_en || err.body_en) }}
                             />
-                        </section>
-
-                        <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
-                            <h2 className="text-sm font-semibold">النسخة الإنجليزية (اختياري)</h2>
-                            <Field label="Name" error={err.name_en}>
+                        }
+                    >
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label={en ? 'Name' : 'الاسم'} error={en ? err.name_en : err.name}>
                                 <Input
-                                    dir="ltr"
-                                    value={form.data.name_en}
-                                    onChange={(e) => form.setData('name_en', e.target.value)}
+                                    key={lang}
+                                    dir={en ? 'ltr' : 'rtl'}
+                                    value={en ? form.data.name_en : form.data.name}
+                                    onChange={(e) => form.setData(en ? 'name_en' : 'name', e.target.value)}
+                                    placeholder={en ? 'Mona Ahmed' : 'منى أحمد'}
                                     maxLength={120}
                                     className="h-11"
                                 />
                             </Field>
-                            <Field label="City" error={err.city_en}>
+                            <Field label={en ? 'City' : 'المحافظة'} error={en ? err.city_en : err.city}>
                                 <Input
-                                    dir="ltr"
-                                    value={form.data.city_en}
-                                    onChange={(e) => form.setData('city_en', e.target.value)}
+                                    dir={en ? 'ltr' : 'rtl'}
+                                    value={en ? form.data.city_en : form.data.city}
+                                    onChange={(e) => form.setData(en ? 'city_en' : 'city', e.target.value)}
+                                    placeholder={en ? 'Cairo' : 'القاهرة'}
                                     maxLength={80}
                                     className="h-11"
                                 />
                             </Field>
-                            <Field label="Review" error={err.body_en}>
-                                <textarea
-                                    dir="ltr"
-                                    rows={4}
-                                    value={form.data.body_en}
-                                    onChange={(e) => form.setData('body_en', e.target.value)}
-                                    maxLength={600}
-                                    className={textareaClass}
+                        </div>
+                        <Field label={en ? 'Review' : 'نص الرأي'} error={en ? err.body_en : err.body}>
+                            <textarea
+                                dir={en ? 'ltr' : 'rtl'}
+                                rows={4}
+                                value={en ? form.data.body_en : form.data.body}
+                                onChange={(e) => form.setData(en ? 'body_en' : 'body', e.target.value)}
+                                maxLength={600}
+                                className={textareaClass}
+                            />
+                        </Field>
+                        {!en && (
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <Field label="التقييم" error={err.rating}>
+                                    <RatingPicker value={form.data.rating} onChange={(v) => form.setData('rating', v)} />
+                                </Field>
+                                <ImageInput
+                                    label="صورة العميلة (اختياري)"
+                                    value={form.data.image}
+                                    onChange={(v) => form.setData('image', v)}
+                                    error={err.image}
                                 />
-                            </Field>
-                            <p className="text-muted-foreground text-xs">لو سبتيها فاضية، النسخة العربية هي اللي بتظهر.</p>
-                        </section>
-                    </>
+                            </div>
+                        )}
+                    </FormSection>
                 )}
 
-                <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
+                <FormSection title="النشر" className="lg:col-start-2 lg:row-start-1">
                     <Field label="المنتج (اختياري)" error={err.product_id}>
                         <select
                             className={cn(nativeSelectClass, 'h-11')}
@@ -268,31 +243,15 @@ export default function ReviewForm({ review, products }: Props) {
                                 </option>
                             ))}
                         </select>
-                        <p className="text-muted-foreground text-xs">لو اخترتي منتج، الرأي بيظهر كمان في صفحة المنتج ده.</p>
+                        <p className="text-muted-foreground text-xs">لو اخترتي منتج، الرأي بيظهر كمان في صفحته.</p>
                     </Field>
-                    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_published}
-                            onChange={(e) => form.setData('is_published', e.target.checked)}
-                            className="size-5"
-                        />
-                        منشور (ظاهر للعميلات)
-                    </label>
-                    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-                        <input
-                            type="checkbox"
-                            checked={form.data.is_featured}
-                            onChange={(e) => form.setData('is_featured', e.target.checked)}
-                            className="size-5"
-                        />
-                        يظهر في الصفحة الرئيسية
-                    </label>
-                </section>
+                    <div className="grid gap-x-4 sm:grid-cols-2">
+                        <Check label="منشور (ظاهر للعميلات)" checked={form.data.is_published} onChange={(v) => form.setData('is_published', v)} />
+                        <Check label="يظهر في الصفحة الرئيسية" checked={form.data.is_featured} onChange={(v) => form.setData('is_featured', v)} />
+                    </div>
+                </FormSection>
 
-                <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-white">
-                    {form.processing ? 'جاري الحفظ…' : 'حفظ'}
-                </Button>
+                <SaveBar processing={form.processing} label={review ? 'حفظ الرأي' : 'إضافة الرأي'} dirty={form.isDirty} />
             </form>
         </AdminLayout>
     );

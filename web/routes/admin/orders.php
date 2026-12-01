@@ -37,6 +37,10 @@ Route::delete('orders/{order}', [OrderController::class, 'destroy'])->middleware
 
 // Customers
 Route::get('customers', [CustomerController::class, 'index'])->middleware('can:customers.view')->name('customers.index');
-Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->name('customers.show');
+Route::middleware(['can:customers.view', 'can:orders.create'])->group(function () {
+    Route::get('customers/create', [CustomerController::class, 'create'])->name('customers.create');
+    Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');
+});
+Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('can:customers.view')->whereNumber('customer')->name('customers.show');
 Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('can:orders.edit')->name('customers.update');
 Route::patch('customers/{customer}/notes', [CustomerController::class, 'updateNotes'])->middleware('can:customers.view')->name('customers.notes');

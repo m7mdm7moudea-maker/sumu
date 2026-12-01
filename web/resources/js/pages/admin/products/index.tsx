@@ -95,17 +95,18 @@ export default function ProductsIndex({ products, filters, sort, categories, low
         );
 
     return (
-        <AdminLayout title="المنتجات" wide>
-            <div className="flex items-center justify-between gap-3">
-                <h1 className="text-xl font-bold">المنتجات</h1>
-                {canManage && (
-                    <Button asChild className="bg-plum-700 hover:bg-plum-800 text-white">
+        <AdminLayout
+            title="المنتجات"
+            actions={
+                canManage && (
+                    <Button asChild className="bg-plum-700 hover:bg-plum-800 h-10 text-white">
                         <Link href={route('admin.products.create')}>
                             <Plus /> منتج جديد
                         </Link>
                     </Button>
-                )}
-            </div>
+                )
+            }
+        >
 
             <ListToolbar
                 q={filters.q}

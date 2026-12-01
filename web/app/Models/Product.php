@@ -26,13 +26,13 @@ class Product extends Model
     /** Images the storefront shows (switched-off ones are kept but hidden). */
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class)->where('is_active', true)->orderBy('sort');
+        return $this->hasMany(ProductImage::class)->where('is_active', true)->orderBy('sort')->orderBy('id'); // id breaks sort ties (imported photos all start at 0)
     }
 
     /** Every image, for the dashboard. */
     public function allImages(): HasMany
     {
-        return $this->hasMany(ProductImage::class)->orderBy('sort');
+        return $this->hasMany(ProductImage::class)->orderBy('sort')->orderBy('id');
     }
 
     /** Price 0 = "price on request" (see ProductVariant::priceOnRequest()). */

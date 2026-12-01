@@ -17,9 +17,9 @@ use App\Models\Setting;
 use App\Support\ProductCodes;
 use App\Support\TableSort;
 use App\Models\ProductImage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -129,7 +129,7 @@ class ProductController extends Controller
             $slug = $this->uniqueSlug(Str::slug((string) ($data['name_en'] ?? '')));
             $code = ProductCodes::mode() === 'manual' ? $data['code'] : ProductCodes::next(Category::find($data['category_id']));
 
-            $product = Product::create(collect($data)->except(['variants', 'code'])->all() + [
+            $product = Product::create(collect($data)->except(['variants', 'code', 'images'])->all() + [
                 'code' => $code,
                 'slug' => $slug ?? 'p-'.Str::random(12), // placeholder when there is no English name; replaced with p-<id> below
                 'sort' => (int) Product::where('category_id', $data['category_id'])->max('sort') + 1,
@@ -147,7 +147,17 @@ class ProductController extends Controller
             return $product;
         });
 
-        return redirect()->route('admin.products.edit', $product)->with('success', 'تم إنشاء المنتج. ارفعي الصور وفعّليه لما يبقى جاهز.');
+        // photos picked on the create page follow one by one from the browser, onto the edit page this redirects to
+        return redirect()->route('admin.products.edit', $product)->with('success', 'تم إنشاء المنتج. فعّليه لما يبقى جاهز.');
+    }
+
+    /** Stores the full photo + its card thumb; returns both paths. */
+    private function storePhoto(Request $request): array
+    {
+        return [
+            'path' => $request->file('image')->store('products', 'public'),
+            'thumb_path' => $request->file('thumb')?->store('products/thumbs', 'public'),
+        ];
     }
 
     public function storeVariant(StoreVariantRequest $request, Product $product)
@@ -213,6 +223,7 @@ class ProductController extends Controller
             'categories' => Category::orderBy('sort')->orderBy('id')->get(['id', 'name']),
             'product' => [
                 'id' => $product->id,
+                'slug' => $product->slug,
                 'code' => $product->code,
                 'sku_rename_allowed' => ! $this->hasOrderedVariants($product),
                 'category_id' => $product->category_id,
@@ -237,7 +248,8 @@ class ProductController extends Controller
                 ]),
                 'images' => $product->allImages->map(fn ($i) => [
                     'id' => $i->id,
-                    'url' => $i->url,
+                    'url' => $i->thumb_url, // the dashboard shows 72px tiles
+                    'full_url' => $i->url,
                     'sort' => $i->sort,
                     'product_variant_id' => $i->product_variant_id,
                     'is_active' => $i->is_active,
@@ -300,19 +312,50 @@ class ProductController extends Controller
         }
     }
 
-    public function storeImages(StoreProductImagesRequest $request, Product $product)
+    /** One photo from the browser's upload queue (JSON: the queue refreshes the page itself once it's done). */
+    public function storeImages(StoreProductImagesRequest $request, Product $product): JsonResponse
     {
-        $sort = (int) $product->images()->max('sort');
+        $image = $product->allImages()->create($this->storePhoto($request) + [
+            'product_variant_id' => $request->integer('product_variant_id') ?: null,
+            'sort' => (int) $product->allImages()->reorder()->max('sort') + 1,
+        ]);
 
-        foreach ($request->file('images') as $file) {
-            $product->images()->create([
-                'product_variant_id' => $request->input('product_variant_id') ?: null,
-                'path' => $file->store('products', 'public'),
-                'sort' => ++$sort,
-            ]);
-        }
+        return response()->json(['id' => $image->id]);
+    }
 
-        return back()->with('success', 'تم رفع الصور.');
+    /** Swaps the picture itself; its colour, place, main status and visibility stay as they are. */
+    public function replaceImage(StoreProductImagesRequest $request, ProductImage $image): JsonResponse
+    {
+        $old = $image->replicate();
+        $image->update($this->storePhoto($request));
+        $old->deleteFiles();
+
+        return response()->json(['id' => $image->id]);
+    }
+
+    /**
+     * The full photo order, first = main (the listing photo is the first visible one).
+     * Must name every photo of this product exactly once, so a stale page can't drop or steal photos.
+     */
+    public function reorderImages(Request $request, Product $product)
+    {
+        $current = $product->allImages()->pluck('id')->all();
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'size:'.count($current)],
+            'ids.*' => ['integer', 'distinct', Rule::in($current)],
+        ], [
+            'ids.size' => 'الصور اتغيّرت من مكان تاني. حدّثي الصفحة وجرّبي تاني.',
+            'ids.*.in' => 'الصور اتغيّرت من مكان تاني. حدّثي الصفحة وجرّبي تاني.',
+            'ids.*.distinct' => 'ترتيب الصور غير صحيح.',
+        ])['ids'];
+
+        DB::transaction(function () use ($ids) {
+            foreach (array_values($ids) as $i => $id) {
+                ProductImage::whereKey($id)->update(['sort' => $i + 1]);
+            }
+        });
+
+        return back()->with('success', 'تم حفظ ترتيب الصور.');
     }
 
     public function updateImage(UpdateProductImageRequest $request, ProductImage $image)
@@ -330,13 +373,19 @@ class ProductController extends Controller
         return back()->with('success', $on ? 'الصورة بقت ظاهرة في المتجر.' : 'الصورة اتخفت من المتجر.');
     }
 
+    /** Soft delete: the page offers "تراجع" right away; files go after ProductImage::UNDO_HOURS. */
     public function destroyImage(ProductImage $image)
     {
-        if (! str_starts_with($image->path, 'http')) {
-            Storage::disk('public')->delete($image->path);
-        }
         $image->delete();
+        ProductImage::purgeTrashed();
 
-        return back()->with('success', 'تم حذف الصورة.');
+        return back(); // no flash: the page shows its own undo bar
+    }
+
+    public function restoreImage(int $image)
+    {
+        ProductImage::onlyTrashed()->findOrFail($image)->restore();
+
+        return back()->with('success', 'الصورة رجعت مكانها.');
     }
 }

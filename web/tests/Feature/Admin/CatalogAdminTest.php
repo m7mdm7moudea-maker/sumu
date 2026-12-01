@@ -80,6 +80,103 @@ class CatalogAdminTest extends TestCase
         $this->assertSame(ProductVariant::count(), ProductVariant::distinct('sku')->count('sku'));
     }
 
+    public function test_create_product_ignores_photos_they_follow_one_by_one(): void
+    {
+        Storage::fake('public');
+        $this->as('manager');
+
+        $payload = $this->payload();
+        $payload['images'] = [$this->png('general.png')]; // an old page still posting files: saved without them
+        $this->post(route('admin.products.store'), $payload)->assertSessionHasNoErrors();
+
+        $this->assertSame(0, Product::where('name', 'حجاب جديد')->firstOrFail()->allImages()->count());
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_each_photo_uploads_alone_with_its_card_thumb(): void
+    {
+        Storage::fake('public');
+        $this->as('manager');
+        $product = Product::first();
+        $product->allImages()->forceDelete();
+        $variant = $product->variants()->first();
+
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('a.png'), 'thumb' => $this->png('a-thumb.png')])->assertOk();
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('b.png'), 'product_variant_id' => $variant->id])->assertOk();
+
+        [$a, $b] = $product->allImages()->get()->all();
+        $this->assertNull($a->product_variant_id);
+        $this->assertSame($variant->id, $b->product_variant_id);
+        $this->assertSame([1, 2], [$a->sort, $b->sort], 'each new photo goes last');
+        Storage::disk('public')->assertExists([$a->path, $a->thumb_path]);
+        $this->assertStringContainsString($a->thumb_path, $a->thumb_url);
+        $this->assertSame($b->url, $b->thumb_url, 'no thumb: cards fall back to the full photo');
+
+        // wrong file, missing file, another product's colour: a JSON error the queue shows on that photo
+        $this->postJson(route('admin.products.images.store', $product), ['image' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertJsonValidationErrors('image');
+        $this->postJson(route('admin.products.images.store', $product), [])->assertJsonValidationErrors('image');
+        $other = ProductVariant::where('product_id', '!=', $product->id)->first();
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('c.png'), 'product_variant_id' => $other->id])
+            ->assertJsonValidationErrors('product_variant_id');
+        $this->assertSame(2, $product->allImages()->count());
+
+        $this->as('data_entry');
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('d.png')])->assertForbidden();
+    }
+
+    public function test_replace_swaps_the_picture_and_keeps_its_place(): void
+    {
+        Storage::fake('public');
+        $this->as('manager');
+        $product = Product::first();
+        $product->allImages()->forceDelete();
+        $variant = $product->variants()->first();
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('old.png'), 'thumb' => $this->png('old-t.png'), 'product_variant_id' => $variant->id]);
+        $image = $product->allImages()->first();
+        $image->update(['sort' => 7, 'is_active' => false]);
+        $oldFiles = [$image->path, $image->thumb_path];
+
+        $this->postJson(route('admin.products.images.replace', $image), ['image' => $this->png('new.png'), 'thumb' => $this->png('new-t.png')])->assertOk();
+
+        $image->refresh();
+        $this->assertSame([7, false, $variant->id], [$image->sort, $image->is_active, $image->product_variant_id]);
+        $this->assertNotContains($image->path, $oldFiles);
+        Storage::disk('public')->assertMissing($oldFiles);
+        Storage::disk('public')->assertExists([$image->path, $image->thumb_path]);
+        $this->assertSame(1, $product->allImages()->count());
+    }
+
+    public function test_deleted_photo_can_be_brought_back_until_it_is_purged(): void
+    {
+        Storage::fake('public');
+        $this->as('manager');
+        $product = Product::first();
+        $product->allImages()->forceDelete();
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('a.png'), 'thumb' => $this->png('a-t.png')]);
+        $image = $product->allImages()->first();
+
+        // delete: gone from the store and the dashboard, files kept for the undo
+        $this->delete(route('admin.products.images.destroy', $image))->assertRedirect();
+        $this->assertSame(0, $product->allImages()->count());
+        $this->assertSame(0, $product->images()->count());
+        Storage::disk('public')->assertExists($image->path);
+
+        // تراجع
+        $this->patch(route('admin.products.images.restore', $image->id))->assertSessionHasNoErrors();
+        $this->assertSame(1, $product->allImages()->count());
+
+        // restoring a photo that isn't deleted is a 404
+        $this->patch(route('admin.products.images.restore', $image->id))->assertNotFound();
+
+        // a day later the next delete purges it for good, files included
+        $this->delete(route('admin.products.images.destroy', $image));
+        $this->travel(ProductImage::UNDO_HOURS + 1)->hours();
+        $this->postJson(route('admin.products.images.store', $product), ['image' => $this->png('b.png')]);
+        $this->delete(route('admin.products.images.destroy', $product->allImages()->first()));
+        $this->assertNull(ProductImage::withTrashed()->find($image->id));
+        Storage::disk('public')->assertMissing([$image->path, $image->thumb_path]);
+    }
+
     public function test_arabic_only_name_falls_back_to_id_slug(): void
     {
         $this->as('manager');
@@ -141,6 +238,37 @@ class CatalogAdminTest extends TestCase
         OrderItem::create(['order_id' => $order->id, 'product_variant_id' => $keep->id, 'sku' => $keep->sku, 'product_name' => $product->name, 'color' => $keep->color, 'qty' => 1, 'unit_price' => 100]);
         $this->delete(route('admin.products.variants.destroy', $keep))->assertSessionHasErrors('variant');
         $this->assertModelExists($keep);
+    }
+
+    public function test_photo_order_sets_the_main_photo_and_rejects_a_stale_list(): void
+    {
+        $this->as('manager');
+        [$product, $other] = Product::take(2)->get();
+        ProductImage::query()->delete();
+        $make = fn (Product $p, int $sort) => ProductImage::create(['product_id' => $p->id, 'path' => "products/{$p->id}-{$sort}.jpg", 'sort' => $sort]);
+        [$a, $b, $c] = [$make($product, 1), $make($product, 2), $make($product, 3)];
+        $foreign = $make($other, 1);
+
+        // ⭐ on the last photo: it moves to the front and becomes the listing photo
+        $this->patch(route('admin.products.images.order', $product), ['ids' => [$c->id, $a->id, $b->id]])->assertSessionHasNoErrors();
+        $this->assertEquals([$c->id, $a->id, $b->id], $product->allImages()->pluck('id')->all());
+        $this->assertSame($c->id, $product->images()->first()->id);
+
+        // a list that misses a photo, repeats one, or borrows another product's photo changes nothing
+        foreach ([[$a->id, $b->id], [$a->id, $a->id, $b->id], [$a->id, $b->id, $foreign->id]] as $bad) {
+            $this->patch(route('admin.products.images.order', $product), ['ids' => $bad])->assertSessionHasErrors();
+        }
+        $this->assertEquals([$c->id, $a->id, $b->id], $product->allImages()->pluck('id')->all());
+        $this->assertSame(1, $foreign->fresh()->sort);
+
+        // moving a photo to another colour no longer needs a sort number
+        $variant = $product->variants()->create(['sku' => 'ORD-T-1', 'color' => 'أسود', 'price' => 100]);
+        $this->patch(route('admin.products.images.update', $a), ['product_variant_id' => $variant->id])->assertSessionHasNoErrors();
+        $this->assertSame($variant->id, $a->fresh()->product_variant_id);
+        $this->assertSame(2, $a->fresh()->sort);
+
+        $this->as('data_entry');
+        $this->patch(route('admin.products.images.order', $product), ['ids' => [$a->id, $b->id, $c->id]])->assertForbidden();
     }
 
     public function test_cannot_remove_the_last_colour(): void

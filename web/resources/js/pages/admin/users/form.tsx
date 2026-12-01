@@ -1,9 +1,8 @@
 import { Field } from '@/components/admin/field';
-import { Button } from '@/components/ui/button';
+import { Check, FormAlert, formGrid, FormSection, SaveBar } from '@/components/admin/form-kit';
 import { Input } from '@/components/ui/input';
 import AdminLayout from '@/layouts/admin-layout';
-import { Link, useForm } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
 import PermissionGroups, { PermissionGroup } from '../roles/permission-groups';
 
@@ -29,72 +28,61 @@ export default function UserForm({ user, roles, permission_groups }: Props) {
         else form.post(route('admin.users.store'));
     };
 
-    const toggleRole = (name: string, on: boolean) => form.setData('roles', on ? [...form.data.roles, name] : form.data.roles.filter((r) => r !== name));
+    const toggleRole = (name: string, on: boolean) =>
+        form.setData('roles', on ? [...form.data.roles, name] : form.data.roles.filter((r) => r !== name));
 
     return (
-        <AdminLayout
-            title={user ? 'تعديل مستخدم' : 'مستخدم جديد'}
-            breadcrumbs={[
-                { title: 'المستخدمين', href: route('admin.users.index', {}, false) },
-                { title: user ? user.name : 'مستخدم جديد', href: '#' },
-            ]}
-        >
-            <Link href={route('admin.users.index')} className="text-muted-foreground flex items-center gap-1 text-sm">
-                <ArrowRight className="size-4" />
-                المستخدمين
-            </Link>
-            <h1 className="text-xl font-bold">{user ? user.name : 'مستخدم جديد'}</h1>
+        <AdminLayout title={user ? user.name : 'مستخدم جديد'} parents={[{ title: 'المستخدمين', href: route('admin.users.index', {}, false) }]}>
+            <form onSubmit={submit} className={formGrid}>
+                <FormAlert errors={errors} />
 
-            <form onSubmit={submit} className="grid gap-4">
-                {errors.general && (
-                    <p role="alert" className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
-                        {errors.general}
-                    </p>
-                )}
-
-                <section className="bg-card grid gap-4 rounded-xl border p-4 shadow-xs">
+                <FormSection title="الدخول">
                     <Field label="الاسم" error={errors.name}>
-                        <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} autoComplete="off" />
+                        <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} autoComplete="off" className="h-11" />
                     </Field>
                     <Field label="البريد الإلكتروني" error={errors.email}>
-                        <Input type="email" dir="ltr" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} autoComplete="off" />
+                        <Input
+                            type="email"
+                            dir="ltr"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                            autoComplete="off"
+                            className="h-11"
+                        />
                     </Field>
-                    <Field label={user ? 'كلمة مرور جديدة (اتركيها فاضية لو مش هتغيريها)' : 'كلمة المرور'} error={errors.password}>
+                    <Field label={user ? 'كلمة مرور جديدة (فاضية = زي ما هي)' : 'كلمة المرور'} error={errors.password}>
                         <Input
                             type="password"
                             dir="ltr"
                             value={form.data.password}
                             onChange={(e) => form.setData('password', e.target.value)}
                             autoComplete="new-password"
+                            className="h-11"
                         />
                     </Field>
-                </section>
+                </FormSection>
 
-                <section className="bg-card rounded-xl border p-4 shadow-xs">
-                    <h2 className="mb-2 font-semibold">الأدوار</h2>
-                    {roles.map((r) => (
-                        <label key={r.name} className="flex min-h-10 items-center gap-2.5 text-sm">
-                            <input
-                                type="checkbox"
+                <FormSection title="الأدوار" description="كل دور معاه مجموعة صلاحيات جاهزة.">
+                    <div className="grid gap-x-4 sm:grid-cols-2">
+                        {roles.map((r) => (
+                            <Check
+                                key={r.name}
+                                label={r.label}
                                 checked={form.data.roles.includes(r.name)}
-                                onChange={(e) => toggleRole(r.name, e.target.checked)}
-                                className="accent-plum-700 size-5"
+                                onChange={(on) => toggleRole(r.name, on)}
                             />
-                            {r.label}
-                        </label>
-                    ))}
-                    {errors.roles && <p className="text-destructive mt-1 text-xs">{errors.roles}</p>}
-                </section>
+                        ))}
+                    </div>
+                    {errors.roles && <p className="text-destructive text-xs">{errors.roles}</p>}
+                </FormSection>
 
-                <details className="bg-card rounded-xl border p-4 shadow-xs" open={form.data.permissions.length > 0}>
-                    <summary className="cursor-pointer font-semibold">صلاحيات إضافية لهذا المستخدم (اختياري)</summary>
-                    <p className="text-muted-foreground mt-1 mb-3 text-xs">بتتضاف فوق صلاحيات أدواره.</p>
+                <details className="bg-card rounded-xl border p-4 shadow-xs lg:col-span-2" open={form.data.permissions.length > 0}>
+                    <summary className="cursor-pointer font-semibold">صلاحيات زيادة (اختياري)</summary>
+                    <p className="text-muted-foreground mt-1 mb-3 text-xs">بتتضاف فوق صلاحيات الأدوار.</p>
                     <PermissionGroups groups={permission_groups} value={form.data.permissions} onChange={(v) => form.setData('permissions', v)} />
                 </details>
 
-                <Button type="submit" disabled={form.processing} className="h-11">
-                    {user ? 'حفظ' : 'إضافة المستخدم'}
-                </Button>
+                <SaveBar processing={form.processing} label={user ? 'حفظ التعديلات' : 'إضافة المستخدم'} dirty={form.isDirty} />
             </form>
         </AdminLayout>
     );

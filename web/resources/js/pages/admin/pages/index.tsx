@@ -20,18 +20,17 @@ export default function PagesIndex({ pages }: { pages: Page[] }) {
     };
 
     return (
-        <AdminLayout title="صفحات السياسات">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-xl font-bold">صفحات السياسات</h1>
-                    <p className="text-muted-foreground text-xs">سياسات ومعلومات بتظهر في فوتر المتجر لما تتنشر.</p>
-                </div>
-                <Button asChild className="bg-plum-700 hover:bg-plum-800 text-white">
+        <AdminLayout
+            title="صفحات السياسات"
+            description="سياسات ومعلومات بتظهر في فوتر المتجر لما تتنشر."
+            actions={
+                <Button asChild className="bg-plum-700 hover:bg-plum-800 h-10 text-white">
                     <Link href={route('admin.pages.create')}>
                         <Plus /> صفحة جديدة
                     </Link>
                 </Button>
-            </div>
+            }
+        >
 
             <ul className="grid gap-3">
                 {pages.map((p) => (

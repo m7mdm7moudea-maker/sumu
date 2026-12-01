@@ -37,6 +37,7 @@ class StoreProductRequest extends FormRequest
             'variants.*.cost' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'variants.*.stock' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'variants.*.is_active' => ['boolean'],
+            // photos picked on this page are uploaded one by one after the save (see photo-uploads.ts)
         ];
     }
 

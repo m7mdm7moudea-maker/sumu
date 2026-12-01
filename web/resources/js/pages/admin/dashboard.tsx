@@ -87,13 +87,15 @@ export default function Dashboard({ stats, statuses }: { stats: Stats; statuses:
     const topMax = Math.max(1, ...(stats.top ?? []).map((t) => t.qty));
 
     return (
-        <AdminLayout title="الرئيسية" wide>
-            <div>
+        <AdminLayout
+            title="الرئيسية"
+            heading={
                 <h1 className="text-xl font-bold md:text-2xl">
                     {greeting()}، {auth.user.name.split(' ')[0]}
                 </h1>
-                <p className="text-muted-foreground text-sm">{today}</p>
-            </div>
+            }
+            description={today}
+        >
 
             {/* headline numbers — each opens the matching filtered list */}
             <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3 xl:grid-cols-6">

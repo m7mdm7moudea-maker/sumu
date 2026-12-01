@@ -16,10 +16,13 @@ Route::middleware('can:products.manage')->group(function () {
     Route::post('products/{product}/variants', [ProductController::class, 'storeVariant'])->name('products.variants.store');
     Route::delete('product-variants/{variant}', [ProductController::class, 'destroyVariant'])->name('products.variants.destroy');
     Route::post('products/{product}/images', [ProductController::class, 'storeImages'])->name('products.images.store');
+    Route::patch('products/{product}/images/order', [ProductController::class, 'reorderImages'])->name('products.images.order');
     Route::patch('product-images/{image}', [ProductController::class, 'updateImage'])->name('products.images.update');
     Route::patch('product-images/{image}/active', [ProductController::class, 'toggleImage'])->name('products.images.active');
     Route::patch('categories/{category}/active', [CategoryController::class, 'toggle'])->name('categories.active');
+    Route::post('product-images/{image}/replace', [ProductController::class, 'replaceImage'])->name('products.images.replace');
     Route::delete('product-images/{image}', [ProductController::class, 'destroyImage'])->name('products.images.destroy');
+    Route::patch('product-images/{image}/restore', [ProductController::class, 'restoreImage'])->whereNumber('image')->name('products.images.restore');
 
     Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
     // POST + _method=put so the uploaded image survives multipart parsing

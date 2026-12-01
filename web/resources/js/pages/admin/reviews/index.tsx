@@ -144,21 +144,17 @@ export default function ReviewsIndex({ reviews, filters, sort, products, home_li
     );
 
     return (
-        <AdminLayout title="آراء العميلات" wide>
-            <div className="flex items-start justify-between gap-3">
-                <div>
-                    <h1 className="text-xl font-bold">آراء العميلات</h1>
-                    <p className="text-muted-foreground text-xs leading-relaxed">
-                        الآراء المنشورة والمميّزة (⭐) بتظهر في الصفحة الرئيسية (أول {n(home_limit)} بالترتيب)، والمربوطة بمنتج بتظهر في صفحته. الآن
-                        في الرئيسية: {n(featured_count)}.
-                    </p>
-                </div>
-                <Button asChild className="bg-plum-700 hover:bg-plum-800 shrink-0 text-white">
+        <AdminLayout
+            title="آراء العميلات"
+            description={`الآراء المنشورة والمميّزة (⭐) بتظهر في الصفحة الرئيسية (أول ${n(home_limit)} بالترتيب)، والمربوطة بمنتج بتظهر في صفحته. الآن في الرئيسية: ${n(featured_count)}.`}
+            actions={
+                <Button asChild className="bg-plum-700 hover:bg-plum-800 h-10 text-white">
                     <Link href={route('admin.reviews.create')}>
                         <Plus /> رأي جديد
                     </Link>
                 </Button>
-            </div>
+            }
+        >
 
             <ListToolbar
                 q={filters.q}

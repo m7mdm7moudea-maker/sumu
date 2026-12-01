@@ -22,14 +22,7 @@ export default function OrderCreate({ governorates, variants }: { governorates: 
     };
 
     return (
-        <AdminLayout
-            title="طلب جديد"
-            breadcrumbs={[
-                { title: 'الطلبات', href: route('admin.orders.index', {}, false) },
-                { title: 'طلب جديد', href: '#' },
-            ]}
-        >
-            <h1 className="text-xl font-bold">طلب جديد (ماسنجر / تليفون)</h1>
+        <AdminLayout title="طلب جديد" description="طلب جاي من ماسنجر أو التليفون." parents={[{ title: 'الطلبات', href: route('admin.orders.index', {}, false) }]}>
             <OrderForm
                 mode="create"
                 initial={initial}

@@ -1,12 +1,12 @@
 import { Field } from '@/components/admin/field';
+import { Check, formGrid, FormSection, LangSwitch, SaveBar, textareaClass } from '@/components/admin/form-kit';
 import RichText from '@/components/store/rich-text';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import AdminLayout from '@/layouts/admin-layout';
-import { Link, useForm } from '@inertiajs/react';
-import { ArrowRight, Bold, Heading2, List } from 'lucide-react';
+import { useForm } from '@inertiajs/react';
+import { Bold, Heading2, List } from 'lucide-react';
 import { FormEvent, useRef, useState } from 'react';
-import { textareaClass } from '../products/variant-fields';
 
 interface PageData {
     id: number;
@@ -26,7 +26,19 @@ const slugify = (s: string) =>
         .replace(/^-+|-+$/g, '');
 
 /** Textarea with a heading / list / bold toolbar that inserts Markdown-lite, plus a live preview. */
-function BodyEditor({ label, value, onChange, error, dir }: { label: string; value: string; onChange: (v: string) => void; error?: string; dir: 'rtl' | 'ltr' }) {
+function BodyEditor({
+    label,
+    value,
+    onChange,
+    error,
+    dir,
+}: {
+    label: string;
+    value: string;
+    onChange: (v: string) => void;
+    error?: string;
+    dir: 'rtl' | 'ltr';
+}) {
     const ref = useRef<HTMLTextAreaElement>(null);
     const [preview, setPreview] = useState(false);
 
@@ -76,7 +88,14 @@ function BodyEditor({ label, value, onChange, error, dir }: { label: string; val
                         <Icon /> {l}
                     </Button>
                 ))}
-                <Button type="button" variant={preview ? 'default' : 'outline'} size="sm" className="ms-auto min-h-10" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
+                <Button
+                    type="button"
+                    variant={preview ? 'default' : 'outline'}
+                    size="sm"
+                    className="ms-auto min-h-10"
+                    onClick={() => setPreview((p) => !p)}
+                    aria-pressed={preview}
+                >
                     معاينة
                 </Button>
             </div>
@@ -85,7 +104,14 @@ function BodyEditor({ label, value, onChange, error, dir }: { label: string; val
                     {value.trim() ? <RichText text={value} /> : <p className="text-muted-foreground text-sm">مفيش نص لسه.</p>}
                 </div>
             ) : (
-                <textarea ref={ref} dir={dir} value={value} onChange={(e) => onChange(e.target.value)} rows={14} className={`${textareaClass} leading-7`} />
+                <textarea
+                    ref={ref}
+                    dir={dir}
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    rows={14}
+                    className={`${textareaClass} leading-7`}
+                />
             )}
         </Field>
     );
@@ -110,39 +136,28 @@ export default function PageForm({ page, nextSort }: { page: PageData | null; ne
         else form.post(route('admin.pages.store'), { preserveScroll: true });
     };
 
-    const title = page ? 'تعديل الصفحة' : 'صفحة جديدة';
+    const [lang, setLang] = useState<'ar' | 'en'>('ar');
 
     return (
-        <AdminLayout
-            title={title}
-            breadcrumbs={[
-                { title: 'صفحات السياسات', href: route('admin.pages.index', {}, false) },
-                { title, href: '#' },
-            ]}
-        >
-            <div>
-                <Button asChild variant="ghost" size="sm" className="-ms-2">
-                    <Link href={route('admin.pages.index')}>
-                        <ArrowRight /> الصفحات
-                    </Link>
-                </Button>
-                <h1 className="text-xl font-bold">{title}</h1>
-            </div>
-
-            <form onSubmit={submit} className="grid gap-4">
-                <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
-                    <Field label="العنوان (عربي)" error={err.title}>
-                        <Input value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} className="h-11" />
-                    </Field>
-                    <Field label="العنوان (إنجليزي)" error={err.title_en}>
-                        <Input
-                            dir="ltr"
-                            value={form.data.title_en}
-                            onChange={(e) => form.setData((d) => ({ ...d, title_en: e.target.value, slug: slugTouched ? d.slug : slugify(e.target.value) }))}
-                            className="h-11"
-                        />
-                    </Field>
-                    <Field label="الرابط (إنجليزي)" error={err.slug}>
+        <AdminLayout title={page ? page.title : 'صفحة جديدة'} parents={[{ title: 'صفحات السياسات', href: route('admin.pages.index', {}, false) }]}>
+            <form onSubmit={submit} className={formGrid}>
+                <FormSection title="العنوان والرابط">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <Field label="العنوان" error={err.title}>
+                            <Input value={form.data.title} onChange={(e) => form.setData('title', e.target.value)} className="h-11" />
+                        </Field>
+                        <Field label="بالإنجليزي" error={err.title_en}>
+                            <Input
+                                dir="ltr"
+                                value={form.data.title_en}
+                                onChange={(e) =>
+                                    form.setData((d) => ({ ...d, title_en: e.target.value, slug: slugTouched ? d.slug : slugify(e.target.value) }))
+                                }
+                                className="h-11"
+                            />
+                        </Field>
+                    </div>
+                    <Field label="الرابط" error={err.slug}>
                         <Input
                             dir="ltr"
                             value={form.data.slug}
@@ -157,27 +172,52 @@ export default function PageForm({ page, nextSort }: { page: PageData | null; ne
                             /page/{form.data.slug || '…'}
                         </p>
                     </Field>
-                </section>
+                </FormSection>
 
-                <section className="bg-card grid gap-4 rounded-xl border p-3 shadow-xs">
-                    <BodyEditor label="النص (عربي)" dir="rtl" value={form.data.body} onChange={(v) => form.setData('body', v)} error={err.body} />
-                    <BodyEditor label="النص (إنجليزي)" dir="ltr" value={form.data.body_en} onChange={(v) => form.setData('body_en', v)} error={err.body_en} />
-                    <p className="text-muted-foreground text-xs">لو النص الإنجليزي فاضي، النسخة العربية هي اللي بتظهر.</p>
-                </section>
+                <FormSection
+                    full
+                    title="النص"
+                    description="لو النص الإنجليزي فاضي، العربي هو اللي بيظهر."
+                    actions={<LangSwitch value={lang} onChange={setLang} errors={{ ar: !!err.body, en: !!err.body_en }} />}
+                >
+                    {lang === 'ar' ? (
+                        <BodyEditor
+                            key="ar"
+                            label="النص العربي"
+                            dir="rtl"
+                            value={form.data.body}
+                            onChange={(v) => form.setData('body', v)}
+                            error={err.body}
+                        />
+                    ) : (
+                        <BodyEditor
+                            key="en"
+                            label="النص الإنجليزي"
+                            dir="ltr"
+                            value={form.data.body_en}
+                            onChange={(v) => form.setData('body_en', v)}
+                            error={err.body_en}
+                        />
+                    )}
+                </FormSection>
 
-                <section className="bg-card grid gap-3 rounded-xl border p-3 shadow-xs">
-                    <Field label="الترتيب في الفوتر" error={err.sort}>
-                        <Input type="number" inputMode="numeric" min={0} value={form.data.sort} onChange={(e) => form.setData('sort', e.target.value)} className="h-11" />
-                    </Field>
-                    <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
-                        <input type="checkbox" checked={form.data.is_published} onChange={(e) => form.setData('is_published', e.target.checked)} className="size-5" />
-                        منشورة (ظاهرة للعميلات)
-                    </label>
-                </section>
+                <FormSection title="النشر" className="lg:col-start-2 lg:row-start-1">
+                    <div className="grid grid-cols-2 items-end gap-3">
+                        <Field label="الترتيب في الفوتر" error={err.sort}>
+                            <Input
+                                type="number"
+                                inputMode="numeric"
+                                min={0}
+                                value={form.data.sort}
+                                onChange={(e) => form.setData('sort', e.target.value)}
+                                className="h-11"
+                            />
+                        </Field>
+                        <Check label="منشورة" checked={form.data.is_published} onChange={(v) => form.setData('is_published', v)} />
+                    </div>
+                </FormSection>
 
-                <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-12 text-white">
-                    {form.processing ? 'جاري الحفظ…' : 'حفظ'}
-                </Button>
+                <SaveBar processing={form.processing} label={page ? 'حفظ الصفحة' : 'إضافة الصفحة'} dirty={form.isDirty} />
             </form>
         </AdminLayout>
     );

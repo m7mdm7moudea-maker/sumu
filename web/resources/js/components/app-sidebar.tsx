@@ -64,8 +64,8 @@ export function AppSidebar() {
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href={route('admin.home')} prefetch>
+                        <SidebarMenuButton size="lg" asChild className="h-16 gap-3 hover:bg-transparent active:bg-transparent group-data-[collapsible=icon]:h-8">
+                            <Link href={route('admin.home')} prefetch aria-label="لوحة إدارة سُمو — الرئيسية">
                                 <AppLogo />
                             </Link>
                         </SidebarMenuButton>

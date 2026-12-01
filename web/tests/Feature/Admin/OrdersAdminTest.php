@@ -314,6 +314,29 @@ class OrdersAdminTest extends TestCase
         $this->put(route('admin.customers.update', $customer), $data)->assertForbidden();
     }
 
+    public function test_customer_can_be_added_by_hand_with_a_unique_normalised_phone(): void
+    {
+        $this->as('data_entry');
+        $this->get(route('admin.customers.create'))->assertOk()->assertInertia(fn (Assert $p) => $p->component('admin/customers/create'));
+
+        $data = ['name' => 'هالة محمود', 'phone' => '+20 100 555 6677', 'phone_alt' => '', 'governorate_id' => $this->cairo->id, 'address' => 'مدينة نصر', 'notes' => 'جت من ماسنجر'];
+        $res = $this->post(route('admin.customers.store'), $data)->assertSessionHasNoErrors();
+        $customer = Customer::where('phone', '01005556677')->firstOrFail();
+        $res->assertRedirect(route('admin.customers.show', $customer));
+        $this->assertSame('هالة محمود', $customer->name);
+        $this->assertSame('جت من ماسنجر', $customer->notes);
+        $this->assertFalse($customer->hasAccount(), 'added by staff = no storefront account yet');
+
+        // same number again: refused, and the error names who owns it
+        $this->post(route('admin.customers.store'), [...$data, 'name' => 'حد تاني'])->assertSessionHasErrors(['phone' => 'الرقم ده مسجّل باسم «هالة محمود».']);
+        $this->post(route('admin.customers.store'), [...$data, 'phone' => '123'])->assertSessionHasErrors('phone');
+        $this->assertSame(1, Customer::where('name', 'like', 'هالة%')->count());
+
+        $this->as('order_followup'); // views customers but can't enter orders
+        $this->get(route('admin.customers.create'))->assertForbidden();
+        $this->post(route('admin.customers.store'), [...$data, 'phone' => '01005556688'])->assertForbidden();
+    }
+
     public function test_customer_paid_total_counts_collected_orders_and_live_deposits_only(): void
     {
         $collected = $this->makeOrder();

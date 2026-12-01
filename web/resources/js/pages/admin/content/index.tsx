@@ -53,14 +53,10 @@ export default function ContentIndex({ themes, lookups }: Props) {
     );
 
     return (
-        <AdminLayout title="محتوى الموقع" breadcrumbs={[{ title: 'محتوى الموقع', href: '#' }]} wide>
-            <div>
-                <h1 className="text-xl font-bold">محتوى الموقع</h1>
-                <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-                    كل تصميم ليه صفحة رئيسية مستقلة. عدّلي النصوص وترتيب الأقسام من هنا، أو افتحي المحرر على الموقع نفسه وشوفي التعديل قدامك. أي تعديل
-                    بيتحفظ مسودة ومبيظهرش للعميلات غير لما تنشري.
-                </p>
-            </div>
+        <AdminLayout
+            title="محتوى الموقع"
+            description="كل تصميم ليه صفحة رئيسية مستقلة. عدّلي النصوص وترتيب الأقسام من هنا، أو افتحي المحرر على الموقع نفسه وشوفي التعديل قدامك. أي تعديل بيتحفظ مسودة ومبيظهرش للعميلات غير لما تنشري."
+        >
             <div className="grid items-start gap-4 lg:grid-cols-2 xl:grid-cols-3">
                 {themes.map((t) => (
                     <ThemeCard key={t.name} info={t} data={data} />

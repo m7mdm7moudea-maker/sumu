@@ -1,6 +1,7 @@
 import { DiscountTypeToggle } from '@/components/admin/discount-type-toggle';
 import { Field, nativeSelectClass } from '@/components/admin/field';
-import { VariantPicker, VariantOption } from '@/components/admin/order-variant-picker';
+import { formGrid, FormSection, SaveBar, textareaClass } from '@/components/admin/form-kit';
+import { VariantOption, VariantPicker } from '@/components/admin/order-variant-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { money } from '@/lib/admin';
@@ -105,7 +106,10 @@ export function OrderForm({
         const t = setTimeout(async () => {
             lastLookup.current = phone;
             try {
-                const res = await fetch(route('admin.orders.lookup', { phone }), { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+                const res = await fetch(route('admin.orders.lookup', { phone }), {
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin',
+                });
                 const json = (await res.json()) as { customer: LookupCustomer | null };
                 setCustomer(json.customer);
                 const c = json.customer;
@@ -126,7 +130,11 @@ export function OrderForm({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [data.phone, mode]);
 
-    const setLine = (key: string, patch: Partial<FormLine>) => setData('items', data.items.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+    const setLine = (key: string, patch: Partial<FormLine>) =>
+        setData(
+            'items',
+            data.items.map((l) => (l.key === key ? { ...l, ...patch } : l)),
+        );
     const removeLine = (key: string) => setData('items', data.items.length > 1 ? data.items.filter((l) => l.key !== key) : [newLine()]);
 
     const submit = (e: FormEvent) => {
@@ -142,11 +150,18 @@ export function OrderForm({
     const itemsError = errors.items ?? Object.entries(errors).find(([k]) => k.startsWith('items.'))?.[1];
 
     return (
-        <form onSubmit={submit} className="grid gap-4 pb-2">
-            <section className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
-                <h2 className="text-sm font-semibold">بيانات العميل</h2>
+        <form onSubmit={submit} className={formGrid}>
+            <FormSection title="العميلة">
                 <Field label="رقم الموبايل" error={errors.phone}>
-                    <Input dir="ltr" inputMode="tel" autoComplete="off" value={data.phone} onChange={(e) => setData('phone', e.target.value)} placeholder="01012345678" className="h-11 text-start" />
+                    <Input
+                        dir="ltr"
+                        inputMode="tel"
+                        autoComplete="off"
+                        value={data.phone}
+                        onChange={(e) => setData('phone', e.target.value)}
+                        placeholder="01012345678"
+                        className="h-11 text-start"
+                    />
                 </Field>
                 {customer && (
                     <div className={cn('rounded-lg p-3 text-sm', customer.risky ? 'bg-red-50 text-red-900' : 'bg-emerald-50 text-emerald-900')}>
@@ -158,12 +173,20 @@ export function OrderForm({
                         {customer.notes && <p className="mt-1 text-xs">ملاحظات: {customer.notes}</p>}
                     </div>
                 )}
-                <Field label="الاسم" error={errors.name}>
-                    <Input value={data.name} onChange={(e) => setData('name', e.target.value)} className="h-11" />
-                </Field>
-                <Field label="رقم تاني (اختياري)" error={errors.phone_alt}>
-                    <Input dir="ltr" inputMode="tel" value={data.phone_alt} onChange={(e) => setData('phone_alt', e.target.value)} className="h-11 text-start" />
-                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                    <Field label="الاسم" error={errors.name}>
+                        <Input value={data.name} onChange={(e) => setData('name', e.target.value)} className="h-11" />
+                    </Field>
+                    <Field label="رقم تاني (اختياري)" error={errors.phone_alt}>
+                        <Input
+                            dir="ltr"
+                            inputMode="tel"
+                            value={data.phone_alt}
+                            onChange={(e) => setData('phone_alt', e.target.value)}
+                            className="h-11 text-start"
+                        />
+                    </Field>
+                </div>
                 <Field label="المحافظة" error={errors.governorate_id}>
                     <select
                         value={data.governorate_id}
@@ -182,17 +205,11 @@ export function OrderForm({
                     </select>
                 </Field>
                 <Field label="العنوان" error={errors.address}>
-                    <textarea
-                        value={data.address}
-                        onChange={(e) => setData('address', e.target.value)}
-                        rows={2}
-                        className="border-input bg-background focus-visible:ring-ring w-full rounded-md border px-3 py-2 text-base focus-visible:ring-2 focus-visible:outline-hidden md:text-sm"
-                    />
+                    <textarea value={data.address} onChange={(e) => setData('address', e.target.value)} rows={2} className={textareaClass} />
                 </Field>
-            </section>
+            </FormSection>
 
-            <section className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
-                <h2 className="text-sm font-semibold">المنتجات</h2>
+            <FormSection title="المنتجات">
                 <ul className="grid gap-3">
                     {data.items.map((l) => (
                         <li key={l.key} className="grid gap-2 rounded-lg border p-2.5">
@@ -204,17 +221,38 @@ export function OrderForm({
                             />
                             <div className="flex items-center gap-2">
                                 <div className="flex items-center rounded-md border">
-                                    <Button type="button" variant="ghost" size="icon" className="size-9" aria-label="تقليل" onClick={() => setLine(l.key, { qty: Math.max(1, l.qty - 1) })}>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-9"
+                                        aria-label="تقليل"
+                                        onClick={() => setLine(l.key, { qty: Math.max(1, l.qty - 1) })}
+                                    >
                                         <Minus />
                                     </Button>
                                     <span className="w-8 text-center text-sm tabular-nums">{l.qty}</span>
-                                    <Button type="button" variant="ghost" size="icon" className="size-9" aria-label="زيادة" onClick={() => setLine(l.key, { qty: Math.min(999, l.qty + 1) })}>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="size-9"
+                                        aria-label="زيادة"
+                                        onClick={() => setLine(l.key, { qty: Math.min(999, l.qty + 1) })}
+                                    >
                                         <Plus />
                                     </Button>
                                 </div>
                                 <span className="text-muted-foreground me-auto text-xs">{l.variant_id ? `${money(l.price)} × ${l.qty}` : ''}</span>
                                 <span className="text-sm font-semibold">{l.variant_id ? money(l.price * l.qty) : ''}</span>
-                                <Button type="button" variant="ghost" size="icon" className="text-destructive size-9" aria-label="حذف" onClick={() => removeLine(l.key)}>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="text-destructive size-9"
+                                    aria-label="حذف"
+                                    onClick={() => removeLine(l.key)}
+                                >
                                     <Trash2 />
                                 </Button>
                             </div>
@@ -222,86 +260,131 @@ export function OrderForm({
                     ))}
                 </ul>
                 {itemsError && <p className="text-destructive text-xs">{itemsError}</p>}
-                <Button type="button" variant="outline" onClick={() => setData('items', [...data.items, newLine()])}>
+                <Button type="button" variant="outline" className="h-11" onClick={() => setData('items', [...data.items, newLine()])}>
                     <Plus /> إضافة منتج
                 </Button>
-            </section>
+            </FormSection>
 
-            <section className="bg-card grid gap-3 rounded-xl border p-4 shadow-xs">
-                <h2 className="text-sm font-semibold">الدفع والشحن</h2>
-                <div className="grid gap-2 rounded-lg border border-dashed p-3">
-                    <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-medium">الخصم</span>
-                        <DiscountTypeToggle value={data.discount_type} onChange={(v) => setData('discount_type', v)} />
+            <FormSection title="الدفع والشحن" full>
+                <div className="grid items-start gap-3 lg:grid-cols-2">
+                    <div className="grid gap-2 rounded-lg border border-dashed p-3">
+                        <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-medium">الخصم</span>
+                            <DiscountTypeToggle value={data.discount_type} onChange={(v) => setData('discount_type', v)} />
+                        </div>
+                        <Field label={data.discount_type === 'percent' ? 'نسبة الخصم (من 0 لـ 100)' : 'قيمة الخصم (ج.م)'} error={errors.discount}>
+                            <Input
+                                inputMode="numeric"
+                                value={data.discount}
+                                onChange={(e) => setData('discount', digits(e.target.value))}
+                                className="h-11"
+                            />
+                        </Field>
+                        {data.discount_type === 'percent' && discountInput > 0 && (
+                            <p className="text-muted-foreground -mt-1 text-xs">
+                                = {money(discount)} من {money(subtotal)}
+                            </p>
+                        )}
+                        <Field label="سبب الخصم (اختياري)" error={errors.discount_reason}>
+                            <Input
+                                value={data.discount_reason}
+                                onChange={(e) => setData('discount_reason', e.target.value)}
+                                maxLength={150}
+                                placeholder="مثال: عميلة قديمة، عرض الجمعة"
+                                className="h-11"
+                            />
+                        </Field>
                     </div>
-                    <Field label={data.discount_type === 'percent' ? 'نسبة الخصم (من 0 لـ 100)' : 'قيمة الخصم (ج.م)'} error={errors.discount}>
-                        <Input inputMode="numeric" value={data.discount} onChange={(e) => setData('discount', digits(e.target.value))} className="h-11" />
-                    </Field>
-                    {data.discount_type === 'percent' && discountInput > 0 && <p className="text-muted-foreground -mt-1 text-xs">= {money(discount)} من {money(subtotal)}</p>}
-                    <Field label="سبب الخصم (اختياري)" error={errors.discount_reason}>
-                        <Input value={data.discount_reason} onChange={(e) => setData('discount_reason', e.target.value)} maxLength={150} placeholder="مثال: عميلة قديمة، عرض الجمعة" className="h-11" />
-                    </Field>
+                    <div className="grid gap-3">
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field label="العربون (ج.م)" error={errors.deposit}>
+                                <Input
+                                    inputMode="numeric"
+                                    value={data.deposit}
+                                    onChange={(e) => setData('deposit', digits(e.target.value))}
+                                    className="h-11"
+                                />
+                            </Field>
+                            <Field label="الشحن (ج.م)" error={errors.shipping_fee}>
+                                <Input
+                                    inputMode="numeric"
+                                    value={data.shipping_fee}
+                                    onChange={(e) => setData('shipping_fee', digits(e.target.value))}
+                                    className="h-11"
+                                />
+                            </Field>
+                            <Field label="طريقة الدفع" error={errors.payment_method}>
+                                <select
+                                    value={data.payment_method}
+                                    onChange={(e) => setData('payment_method', e.target.value as 'cod' | 'deposit')}
+                                    className={cn(nativeSelectClass, 'h-11')}
+                                >
+                                    <option value="cod">الدفع عند الاستلام</option>
+                                    <option value="deposit">عربون (تحويل)</option>
+                                </select>
+                            </Field>
+                        </div>
+                        {mode === 'create' && (
+                            <Field label="المصدر" error={errors.source}>
+                                <select
+                                    value={data.source}
+                                    onChange={(e) => setData('source', e.target.value as 'messenger' | 'phone')}
+                                    className={cn(nativeSelectClass, 'h-11')}
+                                >
+                                    <option value="messenger">ماسنجر</option>
+                                    <option value="phone">تليفون</option>
+                                </select>
+                            </Field>
+                        )}
+                        {mode === 'edit' && (
+                            <Field label="شركة الشحن" error={errors.shipping_company}>
+                                <Input
+                                    list="shipping-companies"
+                                    value={data.shipping_company}
+                                    onChange={(e) => setData('shipping_company', e.target.value)}
+                                    className="h-11"
+                                />
+                                <datalist id="shipping-companies">
+                                    {companies.map((c) => (
+                                        <option key={c} value={c} />
+                                    ))}
+                                </datalist>
+                            </Field>
+                        )}
+                        <Field label="ملاحظات" error={errors.notes}>
+                            <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} maxLength={500} className="h-11" />
+                        </Field>
+                    </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                    <Field label="العربون (ج.م)" error={errors.deposit}>
-                        <Input inputMode="numeric" value={data.deposit} onChange={(e) => setData('deposit', digits(e.target.value))} className="h-11" />
-                    </Field>
-                    <Field label="الشحن (ج.م)" error={errors.shipping_fee}>
-                        <Input inputMode="numeric" value={data.shipping_fee} onChange={(e) => setData('shipping_fee', digits(e.target.value))} className="h-11" />
-                    </Field>
-                    <Field label="طريقة الدفع" error={errors.payment_method}>
-                        <select value={data.payment_method} onChange={(e) => setData('payment_method', e.target.value as 'cod' | 'deposit')} className={cn(nativeSelectClass, 'h-11')}>
-                            <option value="cod">الدفع عند الاستلام</option>
-                            <option value="deposit">عربون (تحويل)</option>
-                        </select>
-                    </Field>
-                </div>
-                {mode === 'create' && (
-                    <Field label="المصدر" error={errors.source}>
-                        <select value={data.source} onChange={(e) => setData('source', e.target.value as 'messenger' | 'phone')} className={cn(nativeSelectClass, 'h-11')}>
-                            <option value="messenger">ماسنجر</option>
-                            <option value="phone">تليفون</option>
-                        </select>
-                    </Field>
-                )}
-                {mode === 'edit' && (
-                    <Field label="شركة الشحن" error={errors.shipping_company}>
-                        <Input list="shipping-companies" value={data.shipping_company} onChange={(e) => setData('shipping_company', e.target.value)} className="h-11" />
-                        <datalist id="shipping-companies">
-                            {companies.map((c) => (
-                                <option key={c} value={c} />
-                            ))}
-                        </datalist>
-                    </Field>
-                )}
-                <Field label="ملاحظات" error={errors.notes}>
-                    <Input value={data.notes} onChange={(e) => setData('notes', e.target.value)} maxLength={500} className="h-11" />
-                </Field>
-            </section>
+            </FormSection>
 
-            <div className="bg-background/95 sticky bottom-0 z-10 -mx-4 grid gap-2 border-t px-4 py-3 backdrop-blur">
-                <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">
-                        المجموع {money(subtotal)}
-                        {discount > 0 && ` − ${money(discount)}`} + شحن {money(shipping)}
-                    </span>
-                    <span className="font-bold">{money(total)}</span>
-                </div>
-                {deposit > 0 && (
-                    <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">عربون {money(deposit)} · المطلوب عند الاستلام</span>
-                        <span className="font-bold">{money(remaining)}</span>
-                    </div>
-                )}
-                <div className="flex gap-2">
-                    <Button type="submit" disabled={form.processing} className="bg-plum-700 hover:bg-plum-800 h-11 flex-1 text-white">
-                        {mode === 'create' ? 'حفظ الطلب' : 'حفظ التعديلات'}
-                    </Button>
-                    <Button asChild type="button" variant="outline" className="h-11">
+            <SaveBar
+                processing={form.processing}
+                label={mode === 'create' ? 'حفظ الطلب' : 'حفظ التعديلات'}
+                dirty={form.isDirty}
+                summary={
+                    <>
+                        <div className="flex items-center justify-between gap-2">
+                            <span className="text-muted-foreground">
+                                المجموع {money(subtotal)}
+                                {discount > 0 && ` − ${money(discount)}`} + شحن {money(shipping)}
+                            </span>
+                            <span className="font-bold">{money(total)}</span>
+                        </div>
+                        {deposit > 0 && (
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-muted-foreground">عربون {money(deposit)} · المطلوب عند الاستلام</span>
+                                <span className="font-bold">{money(remaining)}</span>
+                            </div>
+                        )}
+                    </>
+                }
+                secondary={
+                    <Button asChild type="button" variant="outline" className="h-12">
                         <Link href={cancelHref}>إلغاء</Link>
                     </Button>
-                </div>
-            </div>
+                }
+            />
         </form>
     );
 }

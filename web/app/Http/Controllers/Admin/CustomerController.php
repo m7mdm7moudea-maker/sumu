@@ -126,29 +126,27 @@ class CustomerController extends Controller
         ]);
     }
 
+    public function create(): Response
+    {
+        return Inertia::render('admin/customers/create', [
+            'governorates' => Governorate::orderBy('sort')->orderBy('id')->get(['id', 'name']),
+        ]);
+    }
+
+    /** A customer added by hand (e.g. from Messenger before she orders). Her first order later finds her by phone. */
+    public function store(Request $request)
+    {
+        $data = $this->validateContact($request, null, withNotes: true);
+        $data['notes'] = ($data['notes'] ?? null) ?: null;
+        $customer = Customer::create($data);
+
+        return redirect()->route('admin.customers.show', $customer)->with('success', 'تمت إضافة العميلة.');
+    }
+
     /** Contact data. A changed number un-confirms the storefront account: the old confirmation was for another phone. */
     public function update(Request $request, Customer $customer)
     {
-        $request->merge([
-            'phone' => PlaceOrderRequest::normalizePhone($request->input('phone')),
-            'phone_alt' => PlaceOrderRequest::normalizePhone($request->input('phone_alt')),
-        ]);
-        $mobile = ['regex:/^01[0125]\d{8}$/'];
-        $data = $request->validate([
-            'name' => ['required', 'string', 'min:2', 'max:80'],
-            'phone' => ['required', ...$mobile, Rule::unique('customers', 'phone')->ignore($customer->id)],
-            'phone_alt' => ['nullable', ...$mobile, 'different:phone'],
-            'governorate_id' => ['nullable', Rule::exists('governorates', 'id')],
-            'address' => ['nullable', 'string', 'max:300'],
-        ], [
-            'name.required' => 'اكتبي اسم العميلة.',
-            'name.min' => 'الاسم قصير.',
-            'phone.required' => 'رقم الموبايل مطلوب.',
-            'phone.regex' => 'رقم الموبايل غير صحيح. مثال: 01012345678',
-            'phone.unique' => 'الرقم ده مسجّل لعميلة تانية.',
-            'phone_alt.regex' => 'رقم الموبايل الإضافي غير صحيح.',
-            'phone_alt.different' => 'الرقم الإضافي لازم يكون مختلف عن الأساسي.',
-        ]);
+        $data = $this->validateContact($request, $customer);
 
         $customer->fill($data);
         if ($customer->isDirty('phone')) {
@@ -158,6 +156,36 @@ class CustomerController extends Controller
         $customer->save();
 
         return back()->with('success', 'تم حفظ بيانات العميلة.');
+    }
+
+    /** Name, phones (normalised, Egyptian mobile, unique), governorate, address. The duplicate-phone error names the existing customer. */
+    private function validateContact(Request $request, ?Customer $customer, bool $withNotes = false): array
+    {
+        $request->merge([
+            'phone' => PlaceOrderRequest::normalizePhone($request->input('phone')),
+            'phone_alt' => PlaceOrderRequest::normalizePhone($request->input('phone_alt')),
+        ]);
+        $existing = Customer::where('phone', $request->input('phone'))->when($customer, fn ($q) => $q->whereKeyNot($customer->id))->first(['id', 'name']);
+        $mobile = ['regex:/^01[0125]\d{8}$/'];
+
+        return $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:80'],
+            'phone' => ['required', ...$mobile, Rule::unique('customers', 'phone')->ignore($customer?->id)],
+            'phone_alt' => ['nullable', ...$mobile, 'different:phone'],
+            'governorate_id' => ['nullable', Rule::exists('governorates', 'id')],
+            'address' => ['nullable', 'string', 'max:300'],
+            ...($withNotes ? ['notes' => ['nullable', 'string', 'max:2000']] : []),
+        ], [
+            'name.required' => 'اكتبي اسم العميلة.',
+            'name.min' => 'الاسم قصير.',
+            'phone.required' => 'رقم الموبايل مطلوب.',
+            'phone.regex' => 'رقم الموبايل غير صحيح. مثال: 01012345678',
+            'phone.unique' => $existing ? "الرقم ده مسجّل باسم «{$existing->name}»." : 'الرقم ده مسجّل لعميلة تانية.',
+            'phone_alt.regex' => 'رقم الموبايل الإضافي غير صحيح.',
+            'phone_alt.different' => 'الرقم الإضافي لازم يكون مختلف عن الأساسي.',
+            'address.max' => 'العنوان طويل جدًا.',
+            'notes.max' => 'الملاحظات طويلة جدًا.',
+        ]);
     }
 
     public function updateNotes(Request $request, Customer $customer)

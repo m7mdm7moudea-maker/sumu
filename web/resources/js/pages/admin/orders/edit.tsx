@@ -38,13 +38,11 @@ export default function OrderEdit({ order, governorates, variants, companies }: 
     return (
         <AdminLayout
             title={`تعديل طلب #${order.invoice_no}`}
-            breadcrumbs={[
+            parents={[
                 { title: 'الطلبات', href: route('admin.orders.index', {}, false) },
                 { title: `#${order.invoice_no}`, href: route('admin.orders.show', order.id, false) },
-                { title: 'تعديل', href: '#' },
             ]}
         >
-            <h1 className="text-xl font-bold">تعديل طلب #{order.invoice_no}</h1>
             <OrderForm
                 mode="edit"
                 initial={initial}

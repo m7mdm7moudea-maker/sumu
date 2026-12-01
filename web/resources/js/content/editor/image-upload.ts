@@ -6,7 +6,7 @@
 const WIDTHS = [500, 1000, 1600];
 const MAX_INPUT = 25 * 1024 * 1024;
 
-function xsrf(): string {
+export function xsrf(): string {
     const m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]+)/);
     return m ? decodeURIComponent(m[1]) : '';
 }
@@ -29,19 +29,21 @@ function encode(canvas: HTMLCanvasElement, type: string, quality: number): Promi
     return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-export async function uploadImage(file: File, onProgress?: (label: string) => void): Promise<string> {
+/** The photo at each width (never upscaled), upright per its EXIF orientation. WebP, or JPEG where the browser can't encode WebP. */
+export async function resizeImage(file: File, widths: number[]): Promise<{ blobs: Blob[]; ext: 'webp' | 'jpg' }> {
     if (!file.type.startsWith('image/')) throw new Error('اختاري ملف صورة.');
     if (file.size > MAX_INPUT) throw new Error('الصورة كبيرة جدًا (أكتر من 25 ميجا).');
 
-    onProgress?.('بنجهّز الصورة…');
-    const source = await decode(file);
+    const source = await decode(file).catch(() => {
+        throw new Error('مش قادرين نقرا الصورة دي.');
+    });
     const sw = 'width' in source ? source.width : 0;
     const sh = 'height' in source ? source.height : 0;
     if (!sw || !sh) throw new Error('مش قادرين نقرا الصورة دي.');
 
-    const form = new FormData();
-    let ext = 'webp';
-    for (const target of WIDTHS) {
+    const blobs: Blob[] = [];
+    let ext: 'webp' | 'jpg' = 'webp';
+    for (const target of widths) {
         const w = Math.min(target, sw);
         const h = Math.round((sh * w) / sw);
         const canvas = document.createElement('canvas');
@@ -56,9 +58,17 @@ export async function uploadImage(file: File, onProgress?: (label: string) => vo
             ext = 'jpg';
         }
         if (!blob) throw new Error('حصلت مشكلة في تجهيز الصورة.');
-        form.append('files[]', blob, `image-${target}.${ext}`);
+        blobs.push(blob);
     }
     if ('close' in source) source.close();
+    return { blobs, ext };
+}
+
+export async function uploadImage(file: File, onProgress?: (label: string) => void): Promise<string> {
+    onProgress?.('بنجهّز الصورة…');
+    const { blobs, ext } = await resizeImage(file, WIDTHS);
+    const form = new FormData();
+    blobs.forEach((blob, i) => form.append('files[]', blob, `image-${WIDTHS[i]}.${ext}`));
 
     onProgress?.('بنرفع الصورة…');
     const res = await fetch(route('admin.content.upload'), {

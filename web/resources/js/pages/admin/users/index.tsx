@@ -41,24 +41,23 @@ export default function UsersIndex({ users, filters, sort, roles }: Props) {
     };
 
     return (
-        <AdminLayout title="المستخدمين والصلاحيات" wide>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="text-xl font-bold">المستخدمين</h1>
-                <div className="flex gap-2">
-                    <Button asChild variant="outline" size="sm">
+        <AdminLayout
+            title="المستخدمين"
+            actions={
+                <>
+                    <Button asChild variant="outline" className="h-10">
                         <Link href={route('admin.roles.index')}>
-                            <ShieldCheck className="size-4" />
-                            الأدوار والصلاحيات
+                            <ShieldCheck /> الأدوار
                         </Link>
                     </Button>
-                    <Button asChild size="sm">
+                    <Button asChild className="bg-plum-700 hover:bg-plum-800 h-10 text-white">
                         <Link href={route('admin.users.create')}>
-                            <UserPlus className="size-4" />
-                            مستخدم جديد
+                            <UserPlus /> مستخدم جديد
                         </Link>
                     </Button>
-                </div>
-            </div>
+                </>
+            }
+        >
 
             {general && (
                 <p role="alert" className="bg-destructive/10 text-destructive rounded-lg px-3 py-2 text-sm">
